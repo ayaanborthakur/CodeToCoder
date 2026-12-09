@@ -1165,3 +1165,18 @@ pre[class*="language-"] {
   .certificate, .certificate * { visibility: visible; }
   .certificate { position: fixed; inset: 0; max-width: none; margin: 0; }
 }
+
+/* Landing page project ticker */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 60s linear infinite;
+}
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none; }
+}
