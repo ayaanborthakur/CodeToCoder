@@ -61,27 +61,27 @@ export const AssignmentDetail: React.FC<{
 
     return (
         <>
-            <Link to={`${base}/assignments`} className="no-hover inline-flex items-center gap-1.5 mb-4 text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" /> All assignments
+            <Link to={`${base}/assignments`} className="no-hover inline-flex items-center gap-1.5 mb-4 text-base font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
+                <ArrowLeft className="w-5 h-5" aria-hidden="true" /> All assignments
             </Link>
 
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
                 <div className="min-w-0">
-                    <h2 className="text-xl font-bold text-gray-900 dark:text-white">{assignmentTitle(a)}</h2>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{assignmentTitle(a)}</h2>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-base text-gray-600 dark:text-gray-400">
                         {assignmentSubtitle(a) && <span>{assignmentSubtitle(a)}</span>}
-                        <Pill tone={due.tone}>{due.text}</Pill>
+                        <Pill tone={due.tone} className="!text-sm !px-2.5">{due.text}</Pill>
                         <span>{points} points</span>
                         <span>{a.studentIds === null ? 'Whole class' : `${a.studentIds.length} selected`}</span>
                     </div>
                 </div>
                 <div className="flex gap-2">
                     <EditAssignment assignment={a} onSave={onUpdate} />
-                    <Button variant="danger" size="sm" icon={<Trash2 className="w-3.5 h-3.5" />} onClick={onDelete}>Delete</Button>
+                    <Button variant="danger" icon={<Trash2 className="w-4 h-4" />} onClick={onDelete}>Delete</Button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
                 <MiniStat label="Handed in" value={`${counts.handedIn} / ${rows.length}`} />
                 <MiniStat label="To grade" value={counts.toGrade} accent={counts.toGrade > 0} />
                 <MiniStat label="Missing" value={counts.missing} danger={counts.missing > 0} />
@@ -91,9 +91,9 @@ export const AssignmentDetail: React.FC<{
             <BulkGrade assignment={a} points={points} rows={rows} onGraded={onGraded} latePolicy={latePolicy} />
 
             {rows.length === 0 ? (
-                <EmptyState title="No students to grade yet" description="Students appear here once they join the class." />
+                <EmptyState size="lg" title="No students to grade yet" description="Students appear here once they join the class." />
             ) : (
-                <div className="grid lg:grid-cols-[280px_minmax(0,1fr)] gap-4 items-start">
+                <div className="grid lg:grid-cols-[320px_minmax(0,1fr)] gap-6 items-start">
                     <Card padded={false} className="overflow-hidden">
                         <ul className="divide-y divide-gray-100 dark:divide-gray-700 max-h-[70vh] overflow-y-auto">
                             {rows.map(r => (
@@ -101,15 +101,15 @@ export const AssignmentDetail: React.FC<{
                                     <button
                                         onClick={() => select(r.student.uid)}
                                         aria-current={r.student.uid === selectedId}
-                                        className={`no-hover w-full flex items-center gap-3 px-4 py-3 text-left ${r.student.uid === selectedId ? 'bg-cyan-50 dark:bg-cyan-900/20' : 'hover:bg-gray-50 dark:hover:bg-gray-700/40'}`}
+                                        className={`no-hover w-full flex items-center gap-3 px-5 py-4 text-left ${r.student.uid === selectedId ? 'bg-cyan-50 dark:bg-cyan-900/20' : 'hover:bg-gray-50 dark:hover:bg-gray-700/40'}`}
                                     >
-                                        <Avatar name={r.student.name} src={r.student.avatar} size="sm" />
+                                        <Avatar name={r.student.name} src={r.student.avatar} size="md" />
                                         <span className="min-w-0 flex-1">
-                                            <span className="block text-sm font-semibold text-gray-900 dark:text-white truncate">{r.student.name}</span>
-                                            <Pill tone={STATE_TONE[r.state]} className="mt-0.5">{STATE_LABEL[r.state]}</Pill>
+                                            <span className="block text-base font-semibold text-gray-900 dark:text-white truncate">{r.student.name}</span>
+                                            <Pill tone={STATE_TONE[r.state]} className="mt-1">{STATE_LABEL[r.state]}</Pill>
                                         </span>
                                         {typeof r.sub?.score === 'number' && (
-                                            <span className="text-sm font-semibold tabular-nums text-gray-700 dark:text-gray-300">{r.sub.score}/{points}</span>
+                                            <span className="text-base font-semibold tabular-nums text-gray-700 dark:text-gray-300">{r.sub.score}/{points}</span>
                                         )}
                                     </button>
                                 </li>
@@ -189,7 +189,7 @@ const BulkGrade: React.FC<{
 
     return (
         <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 mr-1">Quick grade:</span>
+            <span className="text-base font-semibold text-gray-700 dark:text-gray-300 mr-1">Quick grade:</span>
             {passing.length > 0 && (
                 <Button size="sm" icon={<CheckCircle2 className="w-4 h-4" />} loading={busy === 'pass'} disabled={!!busy} onClick={() => run('pass')}>
                     Full credit for passed work ({passing.length})
@@ -206,9 +206,9 @@ const BulkGrade: React.FC<{
 };
 
 const MiniStat: React.FC<{ label: string; value: React.ReactNode; accent?: boolean; danger?: boolean }> = ({ label, value, accent, danger }) => (
-    <Card className="!p-3">
-        <div className="text-xs font-medium text-gray-500 dark:text-gray-400">{label}</div>
-        <div className={`mt-0.5 text-lg font-bold tabular-nums ${danger ? 'text-red-600 dark:text-red-400' : accent ? 'text-cyan-600 dark:text-cyan-400' : 'text-gray-900 dark:text-white'}`}>{value}</div>
+    <Card className="!p-4 sm:!p-5">
+        <div className="text-sm sm:text-base font-medium text-gray-500 dark:text-gray-400">{label}</div>
+        <div className={`mt-1 text-2xl font-bold tabular-nums ${danger ? 'text-red-600 dark:text-red-400' : accent ? 'text-cyan-600 dark:text-cyan-400' : 'text-gray-900 dark:text-white'}`}>{value}</div>
     </Card>
 );
 
@@ -268,23 +268,23 @@ const Grader: React.FC<{
 
     return (
         <Card padded={false} className="overflow-hidden">
-            <div className="flex items-center gap-3 px-5 py-3 border-b border-gray-100 dark:border-gray-700">
+            <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                 <Avatar name={student.name} src={student.avatar} />
                 <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-gray-900 dark:text-white truncate">{student.name}</div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                    <div className="text-lg font-semibold text-gray-900 dark:text-white truncate">{student.name}</div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
                         <Pill tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Pill>
                         {hasCode && <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" />{new Date(sub!.submittedAt).toLocaleString()}</span>}
                         {hasCode && <span>{sub!.attempts} {sub!.attempts === 1 ? 'submission' : 'submissions'}</span>}
                     </div>
                 </div>
                 <div className="flex gap-1">
-                    <Button size="sm" variant="ghost" icon={<ChevronLeft className="w-4 h-4" />} onClick={onPrev} disabled={!onPrev} aria-label="Previous student" />
-                    <Button size="sm" variant="ghost" icon={<ChevronRight className="w-4 h-4" />} onClick={onNext} disabled={!onNext} aria-label="Next student" />
+                    <Button variant="ghost" icon={<ChevronLeft className="w-5 h-5" />} onClick={onPrev} disabled={!onPrev} aria-label="Previous student" />
+                    <Button variant="ghost" icon={<ChevronRight className="w-5 h-5" />} onClick={onNext} disabled={!onNext} aria-label="Next student" />
                 </div>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="p-6 space-y-5">
                 {regraded && (
                     <p className="text-sm text-amber-700 dark:text-amber-400">Resubmitted after you graded it. The earlier grade is shown below.</p>
                 )}
@@ -303,15 +303,15 @@ const Grader: React.FC<{
                     <p className="text-sm text-gray-600 dark:text-gray-400">Nothing handed in yet{state === 'missing' ? ', and it is past due' : ''}.</p>
                 )}
 
-                <div className="grid sm:grid-cols-[140px_minmax(0,1fr)] gap-4 pt-2 border-t border-gray-100 dark:border-gray-700">
+                <div className="grid sm:grid-cols-[160px_minmax(0,1fr)] gap-5 pt-4 border-t border-gray-100 dark:border-gray-700">
                     <Field label="Score" htmlFor="grade-score">
                         <div className="flex items-center gap-2">
-                            <input id="grade-score" type="number" min={0} className={inputClass} value={score} onChange={e => { setScore(e.target.value); setSaved(false); }} />
+                            <input id="grade-score" type="number" min={0} className={`${inputClass} !text-base !py-2.5`} value={score} onChange={e => { setScore(e.target.value); setSaved(false); }} />
                             <span className="text-sm text-gray-500 whitespace-nowrap">/ {points}</span>
                         </div>
                     </Field>
                     <Field label="Feedback for the student" htmlFor="grade-feedback">
-                        <textarea id="grade-feedback" className={`${inputClass} min-h-[80px]`} value={feedback} onChange={e => { setFeedback(e.target.value); setSaved(false); }} placeholder="What went well, and what to try next" />
+                        <textarea id="grade-feedback" className={`${inputClass} !text-base min-h-[110px]`} value={feedback} onChange={e => { setFeedback(e.target.value); setSaved(false); }} placeholder="What went well, and what to try next" />
                     </Field>
                 </div>
                 {sub?.late && !!latePolicy?.penaltyPercent && (

@@ -15,6 +15,8 @@ const PAGE_WIDTHS = {
     narrow: 'max-w-3xl',
     default: 'max-w-5xl',
     wide: 'max-w-7xl',
+    /** Data-heavy tools (class pages, gradebooks): roomy on laptops, still capped on big screens. */
+    full: 'max-w-[1440px]',
 } as const;
 
 /** Scrollable page body with a centred, width-capped column. */
@@ -102,7 +104,7 @@ export const List: React.FC<{ children: React.ReactNode; className?: string }> =
 // ─── Actions ─────────────────────────────────────────────────────────────────
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ink';
-type ButtonSize = 'sm' | 'md';
+type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
     primary: 'bg-cyan-600 hover:bg-cyan-500 text-white border-transparent',
@@ -116,6 +118,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 const BUTTON_SIZES: Record<ButtonSize, string> = {
     sm: 'px-3 py-1.5 text-sm gap-1.5',
     md: 'px-4 py-2.5 text-sm gap-2',
+    lg: 'px-5 py-3 text-base gap-2',
 };
 
 const buttonClass = (variant: ButtonVariant, size: ButtonSize, className?: string) =>
@@ -158,25 +161,29 @@ export const LinkButton: React.FC<{
 
 /** Tabs backed by URLs, so each tab can be linked to and survives reloads. */
 export const RouteTabs: React.FC<{
-    tabs: { to: string; label: string; count?: number; end?: boolean }[];
+    tabs: { to: string; label: string; count?: number; end?: boolean; icon?: React.ReactNode }[];
     className?: string;
-}> = ({ tabs, className }) => (
-    <nav className={cx('flex gap-1 border-b border-gray-200 dark:border-gray-800 overflow-x-auto overflow-y-hidden [scrollbar-width:none]', className)} aria-label="Sections">
+    /** lg: bigger, icon-led tabs for the main sections of a tool (e.g. a class). */
+    size?: 'md' | 'lg';
+}> = ({ tabs, className, size = 'md' }) => (
+    <nav className={cx('flex border-b border-gray-200 dark:border-gray-800 overflow-x-auto overflow-y-hidden [scrollbar-width:none]', size === 'lg' ? 'gap-2' : 'gap-1', className)} aria-label="Sections">
         {tabs.map(tab => (
             <NavLink
                 key={tab.to}
                 to={tab.to}
                 end={tab.end}
                 className={({ isActive }) => cx(
-                    'no-hover relative px-3 sm:px-4 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 -mb-px',
+                    'no-hover relative inline-flex items-center gap-2 font-semibold whitespace-nowrap border-b-[3px] -mb-px',
+                    size === 'lg' ? 'px-4 sm:px-5 py-3.5 text-base' : 'px-3 sm:px-4 py-2.5 text-sm',
                     isActive
                         ? 'text-cyan-700 dark:text-cyan-400 border-cyan-500'
                         : 'text-gray-500 dark:text-gray-400 border-transparent hover:text-gray-800 dark:hover:text-gray-200',
                 )}
             >
+                {tab.icon && <span className="flex-shrink-0 [&>svg]:w-[18px] [&>svg]:h-[18px]" aria-hidden="true">{tab.icon}</span>}
                 {tab.label}
                 {tab.count !== undefined && tab.count > 0 && (
-                    <span className="ml-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+                    <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
                         {tab.count}
                     </span>
                 )}
@@ -209,32 +216,42 @@ export const Pill: React.FC<{ tone?: Tone; children: React.ReactNode; icon?: Rea
     </span>
 );
 
-export const Stat: React.FC<{ label: string; value: React.ReactNode; hint?: React.ReactNode; tone?: 'default' | 'danger' }> = ({
-    label,
-    value,
-    hint,
-    tone = 'default',
-}) => (
-    <Card className="!p-4">
-        <div className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</div>
-        <div className={cx('mt-1 text-2xl font-bold tabular-nums', tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white')}>
+export const Stat: React.FC<{
+    label: string;
+    value: React.ReactNode;
+    hint?: React.ReactNode;
+    tone?: 'default' | 'danger';
+    icon?: React.ReactNode;
+    size?: 'md' | 'lg';
+}> = ({ label, value, hint, tone = 'default', icon, size = 'md' }) => (
+    <Card className={size === 'lg' ? '!p-5' : '!p-4'}>
+        <div className="flex items-center gap-2">
+            {icon && (
+                <span className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300 flex items-center justify-center flex-shrink-0 [&>svg]:w-4 [&>svg]:h-4" aria-hidden="true">
+                    {icon}
+                </span>
+            )}
+            <div className={cx('font-medium text-gray-500 dark:text-gray-400', size === 'lg' ? 'text-base' : 'text-sm')}>{label}</div>
+        </div>
+        <div className={cx('mt-1 font-bold tabular-nums', size === 'lg' ? 'text-3xl mt-2' : 'text-2xl', tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white')}>
             {value}
         </div>
-        {hint && <div className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{hint}</div>}
+        {hint && <div className={cx('mt-0.5 text-gray-500 dark:text-gray-400', size === 'lg' ? 'text-sm' : 'text-xs')}>{hint}</div>}
     </Card>
 );
 
-export const ProgressBar: React.FC<{ value: number; max: number; tone?: 'accent' | 'success'; className?: string; label?: string }> = ({
+export const ProgressBar: React.FC<{ value: number; max: number; tone?: 'accent' | 'success'; className?: string; label?: string; size?: 'md' | 'lg' }> = ({
     value,
     max,
     tone = 'accent',
     className,
     label,
+    size = 'md',
 }) => {
     const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
     return (
         <div
-            className={cx('h-1.5 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden', className)}
+            className={cx(size === 'lg' ? 'h-2.5' : 'h-1.5', 'rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden', className)}
             role="progressbar"
             aria-valuenow={value}
             aria-valuemin={0}
@@ -265,7 +282,16 @@ export const EmptyState: React.FC<{
     title: string;
     description?: React.ReactNode;
     action?: React.ReactNode;
-}> = ({ icon, title, description, action }) => (
+    /** lg: a full-panel empty state for the main area of a tool, with a bigger icon and copy. */
+    size?: 'md' | 'lg';
+}> = ({ icon, title, description, action, size = 'md' }) => size === 'lg' ? (
+    <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 bg-white/60 dark:bg-gray-800/40 px-6 py-14 sm:py-16 text-center">
+        {icon && <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-cyan-50 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 flex items-center justify-center [&>svg]:w-7 [&>svg]:h-7">{icon}</div>}
+        <p className="text-xl font-bold text-gray-900 dark:text-white">{title}</p>
+        {description && <p className="mt-2 text-base text-gray-600 dark:text-gray-400 max-w-lg mx-auto">{description}</p>}
+        {action && <div className="mt-6 flex justify-center">{action}</div>}
+    </div>
+) : (
     <div className="rounded-xl border border-dashed border-gray-300 dark:border-gray-700 px-6 py-10 text-center">
         {icon && <div className="mx-auto mb-3 w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 flex items-center justify-center">{icon}</div>}
         <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{title}</p>

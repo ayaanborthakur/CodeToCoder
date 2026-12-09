@@ -133,15 +133,15 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
 
     return (
         <div className="space-y-8">
-            <section className="rounded-2xl bg-slate-900 dark:bg-gray-800 dark:border dark:border-gray-700 text-white p-6 sm:p-8 flex flex-wrap items-center gap-6">
+            <section className="rounded-2xl bg-white border border-gray-200 border-l-4 border-l-cyan-600 dark:bg-gray-800 dark:border-gray-700 dark:border-l-cyan-500 text-gray-900 dark:text-white p-6 sm:p-8 flex flex-wrap items-center gap-6">
                 <div className="flex-1 min-w-[16rem]">
-                    <div className="text-sm font-semibold text-cyan-300">{teacherClasses.length} {teacherClasses.length === 1 ? 'class' : 'classes'} · {totalStudents} {totalStudents === 1 ? 'student' : 'students'}</div>
+                    <div className="text-sm font-semibold text-cyan-700 dark:text-cyan-300">{teacherClasses.length} {teacherClasses.length === 1 ? 'class' : 'classes'} · {totalStudents} {totalStudents === 1 ? 'student' : 'students'}</div>
                     <h2 className="mt-1 text-2xl sm:text-3xl font-bold">
                         {waiting.length > 0
                             ? `${waiting.length} ${waiting.length === 1 ? 'submission is' : 'submissions are'} ready to grade`
                             : upcoming.length > 0 ? `You're caught up. ${upcoming.length} due this week.` : "You're all caught up"}
                     </h2>
-                    <p className="mt-1 text-slate-300">
+                    <p className="mt-1 text-gray-600 dark:text-slate-300">
                         {waiting.length > 0
                             ? `Oldest handed in ${timeAgo(waiting[0].s.submittedAt, now).toLowerCase()}.`
                             : 'New work shows up here as students hand it in.'}
@@ -149,7 +149,7 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
                 </div>
                 <Link
                     to={waiting.length > 0 ? '/grading' : one ? `/teacher/${first}/assignments/new` : '/lessons'}
-                    className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-900 text-lg font-semibold"
+                    className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-900 text-lg font-semibold"
                 >
                     {waiting.length > 0 ? 'Start grading' : 'Assign something'} <ArrowRight className="w-5 h-5" />
                 </Link>
