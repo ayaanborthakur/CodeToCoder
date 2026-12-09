@@ -111,7 +111,7 @@ export const RegisterSchoolForm: React.FC<{ onDone?: () => void; compact?: boole
                 <input id="rs-website" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} />
             </div>
             {error && <p className="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
-            <Button type="submit" variant="primary" loading={saving} className="w-full sm:w-auto">{isTeacher ? 'Register school' : 'Send'}</Button>
+            <Button type="submit" variant={compact ? 'ink' : 'primary'} loading={saving} className="w-full sm:w-auto">{isTeacher ? 'Register school' : 'Send'}</Button>
         </form>
     );
 };

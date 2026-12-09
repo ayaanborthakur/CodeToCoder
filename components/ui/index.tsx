@@ -101,13 +101,14 @@ export const List: React.FC<{ children: React.ReactNode; className?: string }> =
 
 // ─── Actions ─────────────────────────────────────────────────────────────────
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ink';
 type ButtonSize = 'sm' | 'md';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
     primary: 'bg-cyan-600 hover:bg-cyan-500 text-white border-transparent',
     secondary: 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600',
     ghost: 'bg-transparent text-gray-600 dark:text-gray-300 border-transparent hover:bg-gray-100 dark:hover:bg-gray-800',
+    ink: 'bg-gray-900 hover:bg-gray-700 text-white dark:bg-white dark:hover:bg-gray-200 dark:text-gray-900 border-transparent',
     danger: 'bg-white dark:bg-gray-800 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900 hover:bg-red-50 dark:hover:bg-red-900/20',
 };
 
@@ -119,7 +120,8 @@ const BUTTON_SIZES: Record<ButtonSize, string> = {
 
 const buttonClass = (variant: ButtonVariant, size: ButtonSize, className?: string) =>
     cx(
-        'inline-flex items-center justify-center font-semibold rounded-lg border disabled:opacity-50 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center font-semibold border disabled:opacity-50 disabled:cursor-not-allowed',
+        variant === 'ink' ? 'rounded-full' : 'rounded-lg',
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
         className,

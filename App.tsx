@@ -2222,7 +2222,7 @@ const App: React.FC = () => {
                     }}
                 />
             )}
-            <div className="h-screen flex flex-col bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-sans relative overflow-hidden">
+            <div className={`h-screen flex flex-col bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-sans relative overflow-hidden ${location.pathname === '/' ? 'landing-warm' : ''}`}>
                 {flyingStar && (
                     <FlyingStar
                         start={flyingStar.start}
