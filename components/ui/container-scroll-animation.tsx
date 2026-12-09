@@ -79,8 +79,8 @@ const Card: React.FC<{ rotate: MotionValue<number>; scale: MotionValue<number>; 
             scale,
             boxShadow: '0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003',
         }}
-        className="max-w-5xl mt-10 md:mt-14 mx-auto h-[28rem] md:h-[38rem] w-full border-4 border-stone-400 dark:border-stone-600 p-2 md:p-4 bg-stone-800 rounded-[28px]"
+        className="max-w-5xl mt-10 md:mt-14 mx-auto h-[28rem] md:h-[38rem] w-full border-4 border-stone-400 dark:border-gray-500 p-2 md:p-4 bg-stone-800 dark:bg-gray-800 rounded-[28px]"
     >
-        <div className="h-full w-full overflow-hidden rounded-2xl bg-white dark:bg-stone-950">{children}</div>
+        <div className="h-full w-full overflow-hidden rounded-2xl bg-white dark:bg-gray-900">{children}</div>
     </motion.div>
 );
