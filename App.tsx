@@ -588,11 +588,18 @@ const App: React.FC = () => {
         }
     }, [currentView]);
 
+    // Load a file's code into the editor only when a different file opens. The
+    // file object also changes when its output or a save is written back, and
+    // reloading then would throw away edits that haven't been saved yet.
+    const loadedPlaygroundFileIdRef = useRef<string | null>(null);
     useEffect(() => {
         if (activePlaygroundFile) {
+            if (loadedPlaygroundFileIdRef.current === activePlaygroundFile.id) return;
+            loadedPlaygroundFileIdRef.current = activePlaygroundFile.id;
             setPlaygroundEditorCode(activePlaygroundFile.content);
             setSaveStatus('saved');
         } else {
+            loadedPlaygroundFileIdRef.current = null;
             setPlaygroundEditorCode('');
         }
     }, [activePlaygroundFile]);
@@ -848,6 +855,16 @@ const App: React.FC = () => {
             setActivePlaygroundFileId(null);
         }
     }, [playgroundMatch, location.pathname, activePlaygroundFileId]);
+
+    // The bottom panel always shows `terminalOutput`, so when a playground file
+    // opens, load that file's last saved output into it.
+    const playgroundFileLoaded = !!activePlaygroundFile;
+    useEffect(() => {
+        if (currentView !== 'playground' || !activePlaygroundFileId || !playgroundFileLoaded) return;
+        setTerminalOutput(activePlaygroundFile?.terminalOutput || '> Welcome to the Code2Coder Terminal!\nClick "Run Code" to see your output here.');
+        // Only when a different file opens, not on every save of this one.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentView, activePlaygroundFileId, playgroundFileLoaded]);
 
     // Sync Practice URL
     useEffect(() => {
@@ -1355,7 +1372,7 @@ const App: React.FC = () => {
         if (isTerminalLoading || !activePlaygroundFileId) return;
 
         setIsTerminalLoading(true);
-        updateFile(activePlaygroundFileId, { terminalOutput: 'Running...' });
+        setTerminalOutput('Running code...\n');
         setActiveBottomTab('terminal');
         setLintIssues([]);
 
@@ -1365,17 +1382,28 @@ const App: React.FC = () => {
         });
 
         try {
-            // 1. Run Code Locally
+            // 1. Run Code Locally, streaming output into the terminal (same as lessons,
+            // so input() works here too)
             const { runPythonCode } = await import('./services/pyodideService');
-            const result = await runPythonCode(playgroundEditorCode);
+            const result = await runPythonCode(playgroundEditorCode, {
+                onOutput: (text) => setTerminalOutput(prev => prev + text),
+                onError: (err) => setTerminalOutput(prev => prev + '\nError: ' + err),
+                onInput: (prompt, callback) => {
+                    setTerminalOutput(prev => prev + prompt);
+                    setIsWaitingForInput(true);
+                    setInputPromiseResolve(() => callback);
+                }
+            });
 
-            // 2. Update Output Immediately
+            // 2. Keep the output with the file so it shows next time it opens
             updateFile(activePlaygroundFileId, { terminalOutput: result.output });
 
             // 3. Store context for Hint button (student requests hints explicitly — no auto AI call)
             lastRunContextRef.current = { code: playgroundEditorCode, output: result.output };
         } catch {
-            updateFile(activePlaygroundFileId, { terminalOutput: "An error occurred while running the playground code." });
+            const message = "An error occurred while running the playground code.";
+            setTerminalOutput(message);
+            updateFile(activePlaygroundFileId, { terminalOutput: message });
         } finally {
             setIsTerminalLoading(false);
         }
@@ -1492,6 +1520,7 @@ const App: React.FC = () => {
         if (currentView === 'playground' && activePlaygroundFileId) {
             setPlaygroundEditorCode('');
             updateFile(activePlaygroundFileId, { content: '', terminalOutput: '> Playground cleared.' });
+            setTerminalOutput('> Playground cleared.');
         } else if (currentView === 'classroom' && currentLesson) {
             const resetCode = currentLesson.startingCode;
             setCode(resetCode);
@@ -1578,8 +1607,8 @@ const App: React.FC = () => {
         document.body.removeChild(link);
 
         const message = `\n> Exported to ${filename}`;
-        if (currentView === 'classroom' || currentView === 'practice') setTerminalOutput(prev => prev + message);
-        else if (activePlaygroundFileId) updateFile(activePlaygroundFileId, { terminalOutput: (activePlaygroundFile?.terminalOutput ?? '') + message });
+        setTerminalOutput(prev => prev + message);
+        if (currentView === 'playground' && activePlaygroundFileId) updateFile(activePlaygroundFileId, { terminalOutput: (activePlaygroundFile?.terminalOutput ?? '') + message });
 
     }, [code, playgroundEditorCode, currentView, currentLesson, activePlaygroundFile, activePlaygroundFileId, updateFile, activePracticeItem]);
 
