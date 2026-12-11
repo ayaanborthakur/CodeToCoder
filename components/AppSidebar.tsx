@@ -3,9 +3,11 @@ import { Link, useLocation } from 'react-router-dom';
 import {
     Home, BookOpen, CheckSquare, Code2, Users, Calendar, GraduationCap, ClipboardCheck,
     Star, Sun, Moon, User as UserIcon, ShoppingBag, Trophy, Info, LogOut, ChevronsLeft, ChevronsRight, Library,
+    MessageSquareHeart, ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { formatCompactNumber } from '../utils/formatters';
+import { FEEDBACK_FORM_URL } from '../utils/feedback';
 import type { Classroom } from '../types';
 import Logo from '../assets/logo.svg?react';
 
@@ -142,6 +144,22 @@ export const AppSidebar: React.FC<SidebarProps> = ({
                         {!collapsed && <span className="flex-1">Stars</span>}
                         {!collapsed && <span className="font-bold tabular-nums">{formatCompactNumber(starBalance)}</span>}
                     </Link>
+                )}
+
+                {FEEDBACK_FORM_URL && (
+                    <a
+                        href={FEEDBACK_FORM_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={onNavigated}
+                        className={linkClass(false)}
+                        title={collapsed ? 'Send feedback' : undefined}
+                        aria-label="Send feedback (opens a Google Form in a new tab)"
+                    >
+                        <MessageSquareHeart className={iconClass} />
+                        {!collapsed && <span className="flex-1 truncate">Send feedback</span>}
+                        {!collapsed && <ExternalLink className="w-4 h-4 text-gray-400" aria-hidden="true" />}
+                    </a>
                 )}
 
                 <div ref={menuRef} className="relative">

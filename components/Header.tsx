@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { formatCompactNumber } from '../utils/formatters';
+import { FEEDBACK_FORM_URL } from '../utils/feedback';
 
 // 'classroom' = curriculum/IDE (URL /lessons, labelled "Lessons").
 // 'classhub' = classroom-management tab (URL /classroom, labelled "Classroom").
@@ -30,6 +31,7 @@ import {
   Info,
   LogOut,
   ChevronDown,
+  MessageSquareHeart,
 } from 'lucide-react';
 import { FocusTimer } from './FocusTimer';
 
@@ -171,6 +173,19 @@ export const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, theme, 
 
         {user && <div className="hidden sm:flex"><FocusTimer /></div>}
 
+        {FEEDBACK_FORM_URL && (
+          <a
+            href={FEEDBACK_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="no-hover hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            aria-label="Send feedback (opens a Google Form in a new tab)"
+          >
+            <MessageSquareHeart className="w-4 h-4" aria-hidden="true" />
+            Feedback
+          </a>
+        )}
+
         {user ? (
           <div ref={userMenuRef} className="relative">
             <button
@@ -265,6 +280,18 @@ export const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, theme, 
               <MenuItem onClick={() => go('reference')} icon={<BookOpen className="w-4 h-4" />} label="Reference" />
               <MenuItem onClick={() => go('mission')} icon={<Info className="w-4 h-4" />} label="About" />
             </>
+          )}
+          {FEEDBACK_FORM_URL && (
+            <a
+              href={FEEDBACK_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="no-hover w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-md font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
+              <MessageSquareHeart className="w-4 h-4" aria-hidden="true" />
+              Send feedback
+            </a>
           )}
           {!user && (
             <button
