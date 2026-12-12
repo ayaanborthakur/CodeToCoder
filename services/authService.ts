@@ -137,6 +137,12 @@ export const authService = {
 
       if (userDoc.exists()) {
         const data = userDoc.data();
+        // Teachers read the student's name from this doc, but sign-up only
+        // saves it to the Auth profile. Copy it over whenever they differ.
+        if (firebaseUser.displayName && data.name !== firebaseUser.displayName) {
+          setDoc(userRef, { name: firebaseUser.displayName }, { merge: true })
+            .catch(err => console.error('Failed to save name to profile:', err));
+        }
         // Check if joinedAt is missing (Migration for existing users)
         if (!data.joinedAt) {
           console.log('Migrating joinedAt for user:', firebaseUser.uid);

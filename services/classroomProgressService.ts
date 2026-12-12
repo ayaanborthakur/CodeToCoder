@@ -45,7 +45,7 @@ const loadOne = async (uid: string): Promise<StudentProgress> => {
     return {
         uid,
         username: user.username ?? uid.slice(0, 8),
-        name: user.name ?? 'Unknown student',
+        name: user.name || (user.username ? `@${user.username}` : 'Unknown student'),
         avatar: typeof user.avatar === 'string' ? user.avatar : undefined,
         completedLessons: Array.isArray(lessons.completedLessons) ? lessons.completedLessons : [],
         completedPractice: Array.from(new Set(practiceDocs.flatMap(d => (Array.isArray(d.completed) ? d.completed : [])))),

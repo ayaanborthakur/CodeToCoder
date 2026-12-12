@@ -12,7 +12,7 @@ import {
     deleteDoc,
     writeBatch,
 } from 'firebase/firestore';
-import { db } from './firebase';
+import { auth, db } from './firebase';
 import type { Classroom, UserRole } from '../types';
 
 const CLASSROOMS_COLLECTION = 'classrooms';
@@ -186,7 +186,13 @@ export const joinClassroom = async (
     }
 
     // Write classId + role onto the student's user doc
-    await setDoc(doc(db, 'users', studentId), { classId: classroom.classId, role: 'student' }, { merge: true });
+    // Include the name so the teacher sees it right away (it otherwise lives only in Auth).
+    const displayName = auth.currentUser?.uid === studentId ? auth.currentUser.displayName : null;
+    await setDoc(doc(db, 'users', studentId), {
+        classId: classroom.classId,
+        role: 'student',
+        ...(displayName ? { name: displayName } : {}),
+    }, { merge: true });
 
     return { ...classroom, studentIds: alreadyMember ? classroom.studentIds : [...classroom.studentIds, studentId] };
 };

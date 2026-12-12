@@ -38,7 +38,7 @@ const loadRoster = async (classroom: Classroom): Promise<StudentInfo[]> => {
             const snap = await getDoc(doc(db, 'users', uid));
             if (snap.exists()) {
                 const d = snap.data();
-                return { uid, name: d.name ?? 'Unknown student', username: d.username ?? uid.slice(0, 8) };
+                return { uid, name: d.name || (d.username ? `@${d.username}` : 'Unknown student'), username: d.username ?? uid.slice(0, 8) };
             }
         } catch { /* fall through to a placeholder */ }
         return { uid, name: 'Unknown student', username: uid.slice(0, 8) };
