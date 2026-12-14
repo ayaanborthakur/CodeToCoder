@@ -329,7 +329,7 @@ const App: React.FC = () => {
     // open on wide screens.
     useEffect(() => {
         setIsNavOpen(false);
-        setPanelsCollapsed(prev => ({ ...prev, chat: isMobile || window.innerWidth < 1500 }));
+        setPanelsCollapsed(prev => ({ ...prev, chat: isMobile || window.innerWidth < 1200 }));
     }, [isMobile]);
 
     useEffect(() => {
@@ -365,9 +365,9 @@ const App: React.FC = () => {
     const [panelsCollapsed, setPanelsCollapsed] = useState({
         ide: false,
         bottom: false,
-        // On laptop-size screens the editor needs the room; AI help opens
-        // from its rail when wanted.
-        chat: typeof window !== 'undefined' && window.innerWidth < 1500,
+        // Hints sit open beside the editor on laptops and up (the top bar
+        // freed the old sidebar's width); smaller screens open them from the rail.
+        chat: typeof window !== 'undefined' && window.innerWidth < 1200,
     });
 
     const [activeBottomTab, setActiveBottomTab] = useState<'lesson' | 'terminal' | 'reference'>('lesson');

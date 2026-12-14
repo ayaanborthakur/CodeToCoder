@@ -52,7 +52,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
     };
 
     return (
-        <div className="p-4 h-full font-mono text-sm overflow-auto bg-gray-900 text-gray-300 flex flex-col rounded-2xl border border-gray-800 shadow-inner" onClick={() => isWaitingForInput && inputRef.current?.focus()}>
+        <div className="p-4 h-full font-mono text-sm overflow-auto bg-[#f6f6f4] text-gray-900 dark:bg-gray-900 dark:text-gray-200 flex flex-col leading-[1.7]" onClick={() => isWaitingForInput && inputRef.current?.focus()}>
             {/* Loading Indicator */}
             {isLoading && !output.startsWith('Evaluating') && !output.startsWith('Running') && (
                 <div className="flex items-center gap-2 text-gray-400 mb-2">
@@ -68,14 +68,14 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
                 {/* Input Field (Inline) */}
                 {isWaitingForInput && (
                     <div className="inline-flex items-center ml-1 w-full max-w-md align-top">
-                        <span className="text-cyan-400 mr-2">➜</span>
+                        <span className="text-gray-500 dark:text-gray-400 mr-2">➜</span>
                         <input
                             ref={inputRef}
                             type="text"
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
                             onKeyDown={handleKeyDown}
-                            className="bg-transparent border-none outline-none text-white w-full font-mono p-0 m-0 focus:ring-0"
+                            className="bg-transparent border-none outline-none text-gray-900 dark:text-white w-full font-mono p-0 m-0 focus:ring-0"
                             autoComplete="off"
                             spellCheck="false"
                         />
@@ -85,27 +85,27 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
                 {/* ── Hint Button ─────────────────────────────────────────── */}
                 {/* Appears below the error. Response is sent to the AI chat panel. */}
                 {!isLoading && !isWaitingForInput && onRequestHint && outputHasError(output) && (
-                    <div className="mt-3 border-t border-gray-700 pt-3 flex items-center gap-3">
+                    <div className="mt-3 border-t border-gray-300 dark:border-gray-700 pt-3 flex items-center gap-3">
                         <button
                             onClick={onRequestHint}
                             disabled={isHintLoading || aiCreditsLeft <= 0}
                             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all
                                 ${aiCreditsLeft <= 0
-                                    ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                                    ? 'border border-gray-300 text-gray-500 cursor-not-allowed'
                                     : isHintLoading
-                                        ? 'bg-yellow-500/20 text-yellow-400 cursor-wait'
-                                        : 'bg-yellow-500/15 text-yellow-400 hover:bg-yellow-500/25 active:scale-95'
+                                        ? 'bg-[var(--ink-mark)] text-gray-900 border border-gray-900 cursor-wait'
+                                        : 'bg-[var(--ink-mark)] text-gray-900 border border-gray-900 dark:border-gray-200 dark:text-white hover:brightness-95'
                                 }`}
-                            title={aiCreditsLeft <= 0 ? 'No AI hints left this hour' : 'Get an AI hint — response will appear in the chat panel'}
+                            title={aiCreditsLeft <= 0 ? 'No hints left this hour' : 'Get a hint. It appears in the Hints panel.'}
                         >
                             {isHintLoading
                                 ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                                 : <Lightbulb className="w-3.5 h-3.5" />
                             }
-                            {isHintLoading ? 'Getting hint…' : aiCreditsLeft <= 0 ? 'No hints left' : 'Get Hint'}
+                            {isHintLoading ? 'Getting hint…' : aiCreditsLeft <= 0 ? 'No hints left' : 'Get a hint'}
                         </button>
-                        <span className={`text-xs font-mono ${aiCreditsLeft <= 1 ? 'text-red-400' : 'text-gray-500'}`}>
-                            {aiCreditsLeft} / 5 AI credits left this hour
+                        <span className={`text-xs font-mono ${aiCreditsLeft <= 1 ? 'text-red-700 dark:text-red-400' : 'text-gray-500'}`}>
+                            {aiCreditsLeft} / 5 hints left this hour
                         </span>
                     </div>
                 )}

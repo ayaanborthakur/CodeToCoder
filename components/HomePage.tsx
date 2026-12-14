@@ -79,23 +79,9 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
     const isTeacher = user?.role === 'teacher';
 
     return (
-        <Page width="wide">
+        <Page width={view === 'home' ? 'home' : 'wide'} className={view === 'home' ? 'sm:!pt-12' : undefined}>
             <Helmet><title>Home</title></Helmet>
-            {view === 'home' ? (
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-8 text-sm">
-                    <p className="font-mono text-gray-500 dark:text-gray-400">
-                        {greeting()}, {firstName} · {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
-                    </p>
-                    {!isTeacher && (
-                        <p className="flex gap-5">
-                            <button className="no-hover text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:underline" onClick={() => setView('stats')}>My stats</button>
-                            <button className="no-hover text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:underline" onClick={() => setView('review')}>
-                                Review{dueReviews > 0 && <span className="ink-mark ml-1.5 font-mono text-xs text-gray-900 dark:text-white">{dueReviews}</span>}
-                            </button>
-                        </p>
-                    )}
-                </div>
-            ) : <PageHeader
+            {view === 'home' ? null : <PageHeader
                 title={view === 'stats' ? 'My stats' : 'Review'}
                 description={view === 'home' ? new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) : undefined}
                 actions={!isTeacher && (
@@ -113,7 +99,7 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
 
             {view === 'stats' && <AnalyticsDashboard />}
             {view === 'review' && <ReviewTab onSelectLesson={props.onSelectLesson} />}
-            {view === 'home' && (isTeacher ? <TeacherHome teacherClasses={props.teacherClasses} /> : <StudentHome {...props} />)}
+            {view === 'home' && (isTeacher ? <TeacherHome teacherClasses={props.teacherClasses} /> : <StudentHome {...props} onOpen={setView} dueReviews={dueReviews} />)}
         </Page>
     );
 };
@@ -121,9 +107,9 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
 
 // ─── Student ─────────────────────────────────────────────────────────────────
 
-const StudentHome: React.FC<HomePageProps> = ({
+const StudentHome: React.FC<HomePageProps & { onOpen: (v: HomeView) => void; dueReviews: number }> = ({
     modules, onSelectLesson, completedLessons, completedPracticeItems, practiceItems, mostRecentPlaygroundFile, onPlaygroundResume,
-    currentStreak = 0, dailyChallenges = [], onClaimChallengeReward, assignments, submissions,
+    currentStreak = 0, dailyChallenges = [], onClaimChallengeReward, assignments, submissions, onOpen, dueReviews,
 }) => {
     const { user } = useAuth();
     const next = useMemo(() => nextLessonOf(modules, completedLessons), [modules, completedLessons]);
@@ -153,165 +139,185 @@ const StudentHome: React.FC<HomePageProps> = ({
         .sort((a, b) => (b.gradedAt ?? 0) - (a.gradedAt ?? 0))
         .slice(0, 2), [submissions]);
 
-    const practiceStats = (['quiz', 'problem', 'project'] as const).map(type => {
-        const items = practiceItems.filter(p => p.type === type);
-        return { type, total: items.length, done: items.filter(p => completedPracticeItems.has(p.id)).length };
-    });
+    // The next few practice items not yet done, problems first.
+    const practiceNext = useMemo(() => {
+        const order = { problem: 0, quiz: 1, project: 2 } as const;
+        return practiceItems
+            .filter(p => !completedPracticeItems.has(p.id))
+            .sort((a, b) => order[a.type] - order[b.type])
+            .slice(0, 3);
+    }, [practiceItems, completedPracticeItems]);
 
     const moduleDone = next ? next.module.lessons.filter(l => completedLessons.has(l.id)).length : 0;
-    const hasAside = !!user?.classId || feedback.length > 0 || currentStreak > 0 || dailyChallenges.length > 0;
 
-    const label = 'text-xs font-semibold uppercase tracking-[0.08em] text-gray-900 dark:text-white';
+    const label = 'text-[13px] font-semibold uppercase tracking-[0.08em] text-gray-900 dark:text-white';
     const rule = 'border-t border-gray-900 dark:border-gray-200';
     const row = 'border-b border-gray-200 dark:border-gray-800';
+    const mono = 'font-mono text-[13px]';
+    const typeLabel = { problem: 'Problem', quiz: 'Quiz', project: 'Project' } as const;
+    const streakDays = Math.min(currentStreak, 7);
 
     return (
-        <div className="space-y-12">
+        <div>
             {next ? (
                 <section aria-labelledby="continue-title" className="flex flex-wrap items-end justify-between gap-6 pb-8 border-b border-gray-900 dark:border-gray-200">
-                    <div className="flex-1 min-w-[16rem]">
-                        <p className="font-mono text-sm text-gray-500 dark:text-gray-400">
+                    <div className="flex-[1_1_520px] min-w-0">
+                        <p className={`${mono} mb-2 text-gray-500 dark:text-gray-400`}>
                             {next.module.title} / <span className="ink-mark text-gray-900 dark:text-white">Lesson {next.index + 1} of {next.module.lessons.length}</span>
                         </p>
-                        <h2 id="continue-title" className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">
+                        <h1 id="continue-title" className="text-[34px] sm:text-[44px] leading-[1.1] font-semibold tracking-[-0.02em] text-gray-900 dark:text-white">
                             {next.started ? 'Pick up where you left off: ' : 'Start here: '}{next.lesson.title}
-                        </h2>
-                        <p className="mt-3 font-mono text-sm text-gray-600 dark:text-gray-400">{moduleDone} of {next.module.lessons.length} lessons done in this module</p>
+                        </h1>
+                        <p className="mt-3 text-[17px] text-gray-700 dark:text-gray-300 max-w-[600px]">
+                            {next.started
+                                ? `You've done ${moduleDone} of ${next.module.lessons.length} lessons in ${next.module.title}. This one is next.`
+                                : `The first lesson of ${next.module.title}. It takes about ten minutes.`}
+                        </p>
                     </div>
                     <button
                         onClick={() => onSelectLesson(next.module.id, next.lesson.id)}
-                        className="no-hover inline-flex items-center gap-2.5 min-h-12 px-6 rounded bg-gray-900 hover:bg-gray-700 text-white dark:bg-gray-100 dark:hover:bg-white dark:text-gray-900 text-base font-medium"
+                        className="no-hover inline-flex items-center gap-2.5 min-h-12 px-[22px] rounded-[2px] bg-gray-900 hover:bg-gray-700 text-white dark:bg-gray-100 dark:hover:bg-white dark:text-gray-900 text-base font-medium"
                     >
                         {next.started ? 'Continue lesson' : 'Start lesson'} <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                 </section>
             ) : (
-                <p className="pb-8 border-b border-gray-900 dark:border-gray-200 text-lg text-gray-700 dark:text-gray-300">You've finished every lesson. Try a project in Practice.</p>
+                <section className="pb-8 border-b border-gray-900 dark:border-gray-200">
+                    <h1 className="text-[34px] sm:text-[44px] leading-[1.1] font-semibold tracking-[-0.02em] text-gray-900 dark:text-white">You've finished every lesson.</h1>
+                    <p className="mt-3 text-[17px] text-gray-700 dark:text-gray-300">Try a project in <Link to="/practice">Practice</Link>.</p>
+                </section>
             )}
 
-            <div className={hasAside ? 'grid lg:grid-cols-[minmax(0,1fr)_340px] gap-x-14 gap-y-12 items-start' : ''}>
-                <div className="min-w-0 space-y-12">
-                    <section aria-labelledby="courses-title">
-                        <div className="flex items-end justify-between gap-3 mb-2">
-                            <h2 id="courses-title" className={label}>Your courses</h2>
-                            <Link to="/lessons" className="text-sm">See all</Link>
-                        </div>
-                        <ul className={rule}>
-                            {courses.map(({ course, progress, unlocked }) => {
-                                const pct = progress.total > 0 ? Math.round((progress.completed / progress.total) * 100) : 0;
-                                return (
-                                    <li key={course.id} className={`${row} py-4 grid sm:grid-cols-[minmax(0,1fr)_220px] gap-x-6 gap-y-2 items-center`}>
-                                        <div className="min-w-0">
-                                            {unlocked ? (
-                                                <Link to={`/courses/${course.id}`} className="font-medium text-gray-900 dark:text-white hover:underline">{course.title}</Link>
-                                            ) : (
-                                                <span className="font-medium text-gray-500 dark:text-gray-400">{course.title}</span>
-                                            )}
-                                            <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
-                                                {unlocked ? course.description : 'Unlocks when you finish the course before it.'}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <div className="font-mono text-xs text-gray-600 dark:text-gray-400 mb-1.5">
-                                                {unlocked ? `${progress.completed} / ${progress.total} lessons` : 'Locked'}
-                                            </div>
-                                            <div className="h-1 bg-gray-200 dark:bg-gray-800" role="progressbar" aria-label={`${course.title} progress`} aria-valuenow={progress.completed} aria-valuemin={0} aria-valuemax={progress.total}>
-                                                <div className="h-1 bg-gray-900 dark:bg-gray-100" style={{ width: `${pct}%` }} />
-                                            </div>
-                                        </div>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </section>
+            <div className="flex flex-wrap gap-14 pt-10">
+                <div className="flex-[999_1_560px] min-w-0">
+                    <h2 className={`${label} mb-3`}>Your courses</h2>
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[520px] border-collapse text-[15px] text-left">
+                            <thead>
+                                <tr className="text-[13px] text-gray-500 dark:text-gray-400">
+                                    <th className="font-medium py-2 border-b border-gray-900 dark:border-gray-200">Course</th>
+                                    <th className="font-medium py-2 border-b border-gray-900 dark:border-gray-200 w-[200px]">Progress</th>
+                                    <th className="font-medium py-2 border-b border-gray-900 dark:border-gray-200 w-[120px]">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {courses.map(({ course, progress, unlocked }) => {
+                                    const pct = progress.total > 0 ? Math.round((progress.completed / progress.total) * 100) : 0;
+                                    const done = progress.total > 0 && progress.completed === progress.total;
+                                    return (
+                                        <tr key={course.id}>
+                                            <td className={`${row} py-4 pr-4`}>
+                                                {unlocked
+                                                    ? <Link to={`/courses/${course.id}`} className="font-medium text-gray-900 dark:text-white no-underline hover:underline">{course.title}</Link>
+                                                    : <span className="font-medium text-gray-500 dark:text-gray-400">{course.title}</span>}
+                                                <div className="text-[13px] text-gray-500 dark:text-gray-400 mt-0.5">{unlocked ? course.description : 'Unlocks after the course before it'}</div>
+                                            </td>
+                                            <td className={`${row} py-4 pr-4`}>
+                                                <div className={`${mono} mb-1.5 text-gray-900 dark:text-white`}>{progress.completed} / {progress.total} lessons</div>
+                                                <div className="h-1 bg-gray-200 dark:bg-gray-800" role="progressbar" aria-label={`${course.title} progress`} aria-valuenow={progress.completed} aria-valuemin={0} aria-valuemax={progress.total}>
+                                                    <div className="h-1 bg-gray-900 dark:bg-gray-100" style={{ width: `${pct}%` }} />
+                                                </div>
+                                            </td>
+                                            <td className={`${row} py-4 ${mono} text-gray-600 dark:text-gray-400`}>
+                                                {!unlocked ? 'Locked' : done ? 'Done' : progress.completed > 0 ? 'In progress' : 'Not started'}
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
 
-                    <section aria-labelledby="practice-title">
-                        <div className="flex items-end justify-between gap-3 mb-2">
-                            <h2 id="practice-title" className={label}>Practice</h2>
-                            <Link to="/practice" className="text-sm">Open Practice</Link>
-                        </div>
+                    <h2 className={`${label} mt-12 mb-3`}>Practice</h2>
+                    {practiceNext.length === 0 ? (
+                        <p className={`${rule} pt-4 text-gray-600 dark:text-gray-400`}>You've done every practice item.</p>
+                    ) : (
                         <ol className={rule}>
-                            {practiceStats.map((p, i) => (
-                                <li key={p.type} className={row}>
-                                    <Link to="/practice" className="no-hover flex items-baseline gap-4 py-3.5 group">
-                                        <span className="font-mono text-xs text-gray-500 dark:text-gray-400 w-6">{String(i + 1).padStart(2, '0')}</span>
-                                        <span className="flex-1 text-gray-900 dark:text-white group-hover:underline">{p.type === 'quiz' ? 'Quizzes' : p.type === 'problem' ? 'Coding problems' : 'Mini projects'}</span>
-                                        <span className="font-mono text-xs text-gray-500 dark:text-gray-400">{p.done} / {p.total} done</span>
-                                    </Link>
+                            {practiceNext.map((p, i) => (
+                                <li key={p.id} className={`${row} flex gap-4 items-baseline py-3.5`}>
+                                    <span className={`${mono} w-7 text-gray-500 dark:text-gray-400`}>{String(i + 1).padStart(2, '0')}</span>
+                                    <Link to={`/practice/${p.type}/${p.id}`} className="flex-1 min-w-0 truncate text-gray-900 dark:text-white no-underline hover:underline">{p.title}</Link>
+                                    <span className="text-[13px] text-gray-500 dark:text-gray-400 whitespace-nowrap">{typeLabel[p.type]} · {p.difficulty}</span>
                                 </li>
                             ))}
-                            {mostRecentPlaygroundFile && (
-                                <li className={row}>
-                                    <button onClick={() => onPlaygroundResume(mostRecentPlaygroundFile.id)} className="no-hover w-full text-left flex items-baseline gap-4 py-3.5 group">
-                                        <span className="font-mono text-xs text-gray-500 dark:text-gray-400 w-6">{String(practiceStats.length + 1).padStart(2, '0')}</span>
-                                        <span className="flex-1 min-w-0 truncate text-gray-900 dark:text-white group-hover:underline">Playground: {mostRecentPlaygroundFile.name}</span>
-                                        <span className="font-mono text-xs text-gray-500 dark:text-gray-400">Edited {new Date(mostRecentPlaygroundFile.lastModified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
-                                    </button>
-                                </li>
-                            )}
                         </ol>
-                    </section>
+                    )}
+                    <p className="mt-4 text-[15px]">
+                        <Link to="/practice">All practice problems</Link>
+                        {' · '}
+                        {mostRecentPlaygroundFile
+                            ? <button className="no-hover underline text-gray-900 dark:text-white" onClick={() => onPlaygroundResume(mostRecentPlaygroundFile.id)}>Open {mostRecentPlaygroundFile.name} in the playground</button>
+                            : <Link to="/playground">Open the playground</Link>}
+                    </p>
                 </div>
 
-                {hasAside && <aside className="space-y-12">
-                    {user?.classId && (
-                        <section aria-labelledby="todo-title">
-                            <div className="flex items-end justify-between gap-3 mb-2">
-                                <h2 id="todo-title" className={label}>To do</h2>
-                                <Link to="/classroom" className="text-sm">My class</Link>
-                            </div>
-                            {todo.length === 0 ? (
-                                <p className={`${rule} pt-4 text-gray-600 dark:text-gray-400`}>You're all caught up.</p>
-                            ) : (
-                                <ul className={rule}>
-                                    {todo.slice(0, 5).map(a => {
-                                        const due = dueLabel(a.dueAt);
-                                        const urgent = due.tone === 'danger' || due.tone === 'warning';
-                                        return (
-                                            <li key={a.id} className={row}>
-                                                <Link to={assignmentOpenPath(a)} className="no-hover block py-3.5 group">
-                                                    <span className={`font-mono text-xs ${urgent ? 'ink-mark text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{due.text}</span>
-                                                    <span className="block mt-1 font-medium text-gray-900 dark:text-white truncate group-hover:underline">{assignmentTitle(a)}</span>
-                                                    <span className="block text-sm text-gray-500 dark:text-gray-400">{assignmentPoints(a)} pts</span>
-                                                </Link>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            )}
-                        </section>
-                    )}
-
-                    {feedback.length > 0 && (
-                        <section aria-labelledby="feedback-title">
-                            <h2 id="feedback-title" className={`${label} mb-2`}>Recent feedback</h2>
+                <aside className="flex-[1_1_300px] min-w-0 space-y-10">
+                    <section>
+                        <div className="flex items-end justify-between gap-3 mb-3">
+                            <h2 className={label}>{user?.classId ? 'Due for your class' : 'To do'}</h2>
+                            {user?.classId && <Link to="/classroom" className="text-sm">My class</Link>}
+                        </div>
+                        {!user?.classId ? (
+                            <p className={`${rule} pt-4 text-[15px] text-gray-600 dark:text-gray-400`}>Join a class with your teacher's code to see assignments here. <Link to="/classroom">Join a class</Link></p>
+                        ) : todo.length === 0 ? (
+                            <p className={`${rule} pt-4 text-[15px] text-gray-600 dark:text-gray-400`}>You're all caught up.</p>
+                        ) : (
                             <ul className={rule}>
+                                {todo.slice(0, 5).map(a => {
+                                    const due = dueLabel(a.dueAt);
+                                    const urgent = due.tone === 'danger' || due.tone === 'warning';
+                                    return (
+                                        <li key={a.id} className={`${row} py-3.5`}>
+                                            <span className={`${mono} ${urgent ? 'ink-mark text-gray-900 dark:text-white' : 'text-gray-600 dark:text-gray-400'}`}>{due.text}</span>
+                                            <Link to={assignmentOpenPath(a)} className="block mt-1.5 font-medium text-gray-900 dark:text-white no-underline hover:underline truncate">{assignmentTitle(a)}</Link>
+                                            <span className="text-[13px] text-gray-500 dark:text-gray-400">{a.kind === 'practice' ? 'Practice' : 'Lesson'} · {assignmentPoints(a)} pts</span>
+                                        </li>
+                                    );
+                                })}
                                 {feedback.map(s => {
                                     const a = assignments.find(x => x.id === s.assignmentId);
                                     return (
                                         <li key={s.id} className={`${row} py-3.5`}>
-                                            <div className="font-medium text-gray-900 dark:text-white">{a ? assignmentTitle(a) : 'Assignment'} <span className="font-mono text-sm text-gray-500 dark:text-gray-400">{s.score}{a ? ` / ${assignmentPoints(a)}` : ''}</span></div>
-                                            {s.feedback && <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">"{s.feedback}"</p>}
+                                            <span className={`${mono} text-gray-500 dark:text-gray-400`}>Graded</span>
+                                            <span className="block mt-1.5 font-medium text-gray-900 dark:text-white truncate">{a ? assignmentTitle(a) : 'Assignment'}</span>
+                                            <span className="text-[13px] text-gray-500 dark:text-gray-400">{s.score}{a ? ` / ${assignmentPoints(a)}` : ''}{s.feedback ? ` · "${s.feedback}"` : ''}</span>
                                         </li>
                                     );
                                 })}
                             </ul>
-                        </section>
-                    )}
+                        )}
+                    </section>
 
-                    {currentStreak > 0 && (
-                        <section aria-labelledby="streak-title">
-                            <h2 id="streak-title" className={`${label} mb-2`}>Streak</h2>
-                            <p className={`${rule} pt-4 text-gray-700 dark:text-gray-300`}>
-                                <span className="font-mono text-2xl font-medium text-gray-900 dark:text-white">{currentStreak}</span> {currentStreak === 1 ? 'day' : 'days'} in a row. Code a little today to keep it going.
-                            </p>
-                        </section>
-                    )}
+                    <section>
+                        <h2 className={`${label} mb-3`}>Streak</h2>
+                        <div className={`${rule} pt-4 grid grid-cols-7 gap-1.5`} aria-hidden="true">
+                            {Array.from({ length: 7 }, (_, i) => (
+                                <span key={i} className={`h-7 ${i < streakDays ? 'bg-gray-900 dark:bg-gray-100' : 'border border-gray-300 dark:border-gray-700'}`} />
+                            ))}
+                        </div>
+                        <p className="mt-3 text-sm text-gray-700 dark:text-gray-300">
+                            {currentStreak > 0
+                                ? <><span className="font-mono">{currentStreak}</span> {currentStreak === 1 ? 'day' : 'days'} in a row. One more lesson today keeps it going.</>
+                                : 'Do a lesson today to start a streak.'}
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 className={`${label} mb-3`}>More</h2>
+                        <ul className={`${rule} text-[15px]`}>
+                            <li className={row}><button className="no-hover w-full text-left py-3 text-gray-900 dark:text-white hover:underline" onClick={() => onOpen('stats')}>My stats</button></li>
+                            <li className={row}>
+                                <button className="no-hover w-full text-left py-3 text-gray-900 dark:text-white hover:underline" onClick={() => onOpen('review')}>
+                                    Review old lessons{dueReviews > 0 && <span className={`ink-mark ml-2 ${mono}`}>{dueReviews} due</span>}
+                                </button>
+                            </li>
+                        </ul>
+                    </section>
 
                     {dailyChallenges.length > 0 && (
                         <DailyChallengesWidget challenges={dailyChallenges} onClaimReward={onClaimChallengeReward || (() => {})} />
                     )}
-                </aside>}
+                </aside>
             </div>
         </div>
     );

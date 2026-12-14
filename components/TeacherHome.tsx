@@ -90,10 +90,6 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
     const waiting = teacherClasses
         .flatMap(c => c.submissions.filter(s => s.status === 'submitted' && s.submittedAt > 0 && live(c).has(s.assignmentId)).map(s => ({ s, c })))
         .sort((x, y) => x.s.submittedAt - y.s.submittedAt);
-    const recent = teacherClasses
-        .flatMap(c => c.submissions.filter(s => s.submittedAt > 0 && live(c).has(s.assignmentId)).map(s => ({ s, c })))
-        .sort((x, y) => y.s.submittedAt - x.s.submittedAt)
-        .slice(0, 6);
     const upcoming = teacherClasses
         .flatMap(c => c.assignments.filter(a => a.dueAt !== null && a.dueAt >= now && a.dueAt <= now + 7 * DAY).map(a => ({ a, c })))
         .sort((x, y) => x.a.dueAt! - y.a.dueAt!);
@@ -108,26 +104,21 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
     const one = teacherClasses.length === 1;
     const pending = loadingStudents ? '…' : undefined;
 
-    const quickActions = [
-        { to: one ? `/teacher/${first}/assignments/new` : '/lessons', title: 'Assign a lesson', text: 'Pick a lesson or practice item' },
-        { to: one ? `/teacher/${first}/stream` : '/teacher', title: 'Post an announcement', text: 'Shows on the class stream' },
-        { to: one ? `/teacher/${first}/students` : '/teacher', title: 'Add students', text: 'Share the join code or QR' },
-    ];
 
     return (
         <div className="space-y-12">
             <section aria-labelledby="teacher-hero-title">
                 <div className="flex flex-wrap items-end justify-between gap-6">
                     <div className="flex-1 min-w-[16rem]">
-                        <p className="font-mono text-sm text-gray-500 dark:text-gray-400">
-                            {teacherClasses.length} {teacherClasses.length === 1 ? 'class' : 'classes'} · {totalStudents} {totalStudents === 1 ? 'student' : 'students'}
+                        <p className="font-mono text-[13px] mb-2 text-gray-500 dark:text-gray-400">
+                            {new Date(now).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} · {teacherClasses.length} {teacherClasses.length === 1 ? 'class' : 'classes'} · {totalStudents} {totalStudents === 1 ? 'student' : 'students'}
                         </p>
-                        <h2 id="teacher-hero-title" className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">
+                        <h1 id="teacher-hero-title" className="text-[34px] sm:text-[44px] leading-[1.1] font-semibold tracking-[-0.02em] text-gray-900 dark:text-white">
                             {waiting.length > 0
                                 ? <><span className="ink-mark">{waiting.length}</span> {waiting.length === 1 ? 'submission is' : 'submissions are'} ready to grade.</>
                                 : "You're all caught up."}
-                        </h2>
-                        <p className="mt-2 text-gray-600 dark:text-gray-400">
+                        </h1>
+                        <p className="mt-3 text-[17px] text-gray-700 dark:text-gray-300">
                             {waiting.length > 0
                                 ? `Oldest handed in ${timeAgo(waiting[0].s.submittedAt, now).toLowerCase()}.`
                                 : 'New work shows up here as students hand it in.'}
@@ -200,11 +191,13 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
                 <p className="mt-3 text-sm"><Link to="/teacher">+ New class</Link></p>
             </section>
 
-            <div className="grid lg:grid-cols-2 gap-x-14 gap-y-12 items-start">
-                {waiting.length > 0 && (
-                    <section aria-labelledby="grade-title">
-                        <Heading id="grade-title" title="Ready to grade" action={<Link to="/grading" className="text-sm">See all {waiting.length}</Link>} />
-                        <ul className={rule}>
+            <div className="flex flex-wrap gap-14">
+                <section aria-labelledby="grade-title" className="flex-[1_1_440px] min-w-0">
+                    <Heading id="grade-title" title="Ready to grade" />
+                    {waiting.length === 0 ? (
+                        <p className={`${rule} pt-3 text-[15px] text-gray-600 dark:text-gray-400`}>Nothing waiting. New hand-ins show up here.</p>
+                    ) : (
+                        <ul className={`${rule} text-[15px]`}>
                             {waiting.slice(0, 5).map(({ s, c }) => (
                                 <li key={s.id} className={row}>
                                     <Link to={`/teacher/${c.classroom.classId}/assignments/${s.assignmentId}?student=${s.studentId}`} className="no-hover flex items-baseline gap-3 py-3 group">
@@ -213,76 +206,33 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
                                             <span className="text-gray-500 dark:text-gray-400"> · {assignmentTitle(assignmentOf(c, s.assignmentId)!)}{one ? '' : ` · ${c.classroom.className}`}</span>
                                         </span>
                                         {s.late && <span className="ink-mark font-mono text-xs text-gray-900 dark:text-white">late</span>}
-                                        <span className="font-mono text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{timeAgo(s.submittedAt, now)}</span>
+                                        <span className="font-mono text-[13px] text-gray-500 dark:text-gray-400 whitespace-nowrap">{timeAgo(s.submittedAt, now)}</span>
                                     </Link>
                                 </li>
                             ))}
                         </ul>
-                    </section>
-                )}
-
-                {(loadingStudents || attention.length > 0) && (
-                    <section aria-labelledby="check-title">
-                        <Heading id="check-title" title="Students to check on" />
-                        {loadingStudents ? (
-                            <p className={`${rule} pt-3 text-gray-600 dark:text-gray-400`}>Loading students…</p>
-                        ) : (
-                            <ul className={rule}>
-                                {attention.slice(0, 8).map(({ student, missing: m, inactiveDays, c }) => (
-                                    <li key={`${c.classroom.classId}-${student.uid}`} className={row}>
-                                        <Link to={`/teacher/${c.classroom.classId}/students`} className="no-hover flex items-baseline gap-3 py-3 group">
-                                            <span className="flex-1 min-w-0 truncate text-gray-900 dark:text-white group-hover:underline">{student.name}</span>
-                                            <span className="text-sm text-gray-500 dark:text-gray-400 text-right">
-                                                {[
-                                                    m > 0 ? `${m} missing` : null,
-                                                    inactiveDays === null ? 'never active' : inactiveDays >= 7 ? `away ${inactiveDays} days` : null,
-                                                ].filter(Boolean).join(' · ')}
-                                            </span>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </section>
-                )}
-
-                <section aria-labelledby="due-title">
-                    <Heading id="due-title" title="Due this week" action={<Link to="/calendar" className="text-sm">Calendar</Link>} />
-                    {upcoming.length === 0 ? (
-                        <p className={`${rule} pt-3 text-gray-600 dark:text-gray-400`}>Nothing due in the next 7 days.</p>
-                    ) : (
-                        <ul className={rule}>
-                            {upcoming.slice(0, 6).map(({ a, c }) => {
-                                const handed = c.submissions.filter(s => s.assignmentId === a.id && s.submittedAt > 0).length;
-                                const target = a.studentIds === null ? (c.classroom.studentIds?.length ?? 0) : a.studentIds.length;
-                                return (
-                                    <li key={a.id} className={row}>
-                                        <Link to={`/teacher/${c.classroom.classId}/assignments/${a.id}`} className="no-hover flex items-baseline gap-3 py-3 group">
-                                            <span className="font-mono text-xs text-gray-500 dark:text-gray-400 w-24 flex-shrink-0">{new Date(a.dueAt!).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</span>
-                                            <span className="flex-1 min-w-0 truncate text-gray-900 dark:text-white group-hover:underline">{assignmentTitle(a)}</span>
-                                            <span className="font-mono text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{handed}/{target} in</span>
-                                        </Link>
-                                    </li>
-                                );
-                            })}
-                        </ul>
                     )}
+                    {waiting.length > 5 && <p className="mt-3 text-[15px]"><Link to="/grading">See all {waiting.length}</Link></p>}
                 </section>
 
-                <section aria-labelledby="recent-title">
-                    <Heading id="recent-title" title="Recently handed in" />
-                    {recent.length === 0 ? (
-                        <p className={`${rule} pt-3 text-gray-600 dark:text-gray-400`}>No work handed in yet.</p>
+                <section aria-labelledby="check-title" className="flex-[1_1_440px] min-w-0">
+                    <Heading id="check-title" title="Students to check on" />
+                    {loadingStudents ? (
+                        <p className={`${rule} pt-3 text-[15px] text-gray-600 dark:text-gray-400`}>Loading students…</p>
+                    ) : attention.length === 0 ? (
+                        <p className={`${rule} pt-3 text-[15px] text-gray-600 dark:text-gray-400`}>Everyone is keeping up. Students with missing work or a week away show up here.</p>
                     ) : (
-                        <ul className={rule}>
-                            {recent.map(({ s, c }) => (
-                                <li key={s.id} className={row}>
-                                    <Link to={`/teacher/${c.classroom.classId}/assignments/${s.assignmentId}?student=${s.studentId}`} className="no-hover flex items-baseline gap-3 py-3 group">
-                                        <span className="flex-1 min-w-0 truncate">
-                                            <span className="text-gray-900 dark:text-white group-hover:underline">{s.studentName}</span>
-                                            <span className="text-gray-500 dark:text-gray-400"> · {assignmentTitle(assignmentOf(c, s.assignmentId)!)}</span>
+                        <ul className={`${rule} text-[15px]`}>
+                            {attention.slice(0, 6).map(({ student, missing: m, inactiveDays, c }) => (
+                                <li key={`${c.classroom.classId}-${student.uid}`} className={row}>
+                                    <Link to={`/teacher/${c.classroom.classId}/students`} className="no-hover flex items-baseline gap-3 py-3 group">
+                                        <span className="flex-1 min-w-0 truncate text-gray-900 dark:text-white group-hover:underline">{student.name}</span>
+                                        <span className="text-[13px] text-gray-500 dark:text-gray-400 text-right">
+                                            {[
+                                                m > 0 ? `${m} ${m === 1 ? 'assignment' : 'assignments'} missing` : null,
+                                                inactiveDays === null ? 'Never active' : inactiveDays >= 7 ? `Not active in ${inactiveDays} days` : null,
+                                            ].filter(Boolean).join(' · ')}
                                         </span>
-                                        <span className="font-mono text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{s.status === 'graded' ? 'graded' : timeAgo(s.submittedAt, now)}</span>
                                     </Link>
                                 </li>
                             ))}
@@ -290,20 +240,6 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
                     )}
                 </section>
             </div>
-
-            <section aria-labelledby="actions-title">
-                <Heading id="actions-title" title="Quick actions" />
-                <ul className={`${rule} grid sm:grid-cols-3`}>
-                    {quickActions.map(q => (
-                        <li key={q.title} className={`${row} sm:border-b-0 sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:pl-5`}>
-                            <Link to={q.to} className="no-hover block py-4 group">
-                                <span className="block font-medium text-gray-900 dark:text-white group-hover:underline">{q.title}</span>
-                                <span className="block text-sm text-gray-500 dark:text-gray-400">{q.text}</span>
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            </section>
         </div>
     );
 };
@@ -316,7 +252,7 @@ const btn = 'no-hover inline-flex items-center gap-2.5 min-h-12 px-5 rounded tex
 
 const Heading: React.FC<{ id: string; title: string; action?: React.ReactNode }> = ({ id, title, action }) => (
     <div className="flex items-end justify-between gap-3 mb-2">
-        <h2 id={id} className="text-xs font-semibold uppercase tracking-[0.08em] text-gray-900 dark:text-white">{title}</h2>
+        <h2 id={id} className="text-[13px] font-semibold uppercase tracking-[0.08em] text-gray-900 dark:text-white">{title}</h2>
         {action}
     </div>
 );

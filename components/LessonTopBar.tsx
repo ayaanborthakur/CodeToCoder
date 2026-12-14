@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
 import type { Module } from '../types';
 
 /**
@@ -22,32 +22,41 @@ export const LessonTopBar: React.FC<{
 }> = ({ courseTitle, courseHref, module, lessonId, completedLessons, hasPrevious, hasNext, onPrevious, onNext, onToggleOutline, outlineOpen }) => {
     const index = module.lessons.findIndex(l => l.id === lessonId);
     const lesson = module.lessons[index];
-    const navButton = 'no-hover inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed';
+    const navButton = 'no-hover inline-flex items-center gap-1.5 min-h-9 px-3 rounded-[2px] border border-gray-300 dark:border-gray-700 text-[14px] text-gray-800 dark:text-gray-200 hover:border-gray-900 dark:hover:border-gray-200 disabled:opacity-40 disabled:cursor-not-allowed';
 
     return (
-        <header data-tour="lesson-bar" className="flex-shrink-0 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
-            <Link to={courseHref} className={navButton}>
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">{courseTitle}</span><span className="sm:hidden">Course</span>
-            </Link>
-            <button onClick={onToggleOutline} className={`${navButton} ${outlineOpen ? '!bg-cyan-50 !border-cyan-300 !text-cyan-800 dark:!bg-cyan-900/30 dark:!text-cyan-300' : ''}`} aria-pressed={outlineOpen} title="Show all lessons">
-                <ListTree className="w-4 h-4" aria-hidden="true" /><span className="hidden lg:inline">All lessons</span>
-            </button>
-            <div className="flex-1 min-w-[12rem]">
-                <div className="font-bold text-lg leading-tight text-gray-900 dark:text-white truncate">{lesson?.title}</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">{module.title} · Lesson {index + 1} of {module.lessons.length}</div>
+        <header data-tour="lesson-bar" className="flex-shrink-0 flex flex-wrap items-center gap-x-6 gap-y-2 px-4 sm:px-6 py-2.5 bg-white dark:bg-gray-950 border-b border-gray-900 dark:border-gray-200">
+            <div className="flex-1 min-w-[14rem]">
+                <p className="font-mono text-[13px] text-gray-500 dark:text-gray-400 truncate">
+                    <Link to={courseHref} className="no-hover text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:underline">{courseTitle}</Link>
+                    {' / '}{module.title !== courseTitle && <>{module.title}{' / '}</>}
+                    <span className="text-gray-900 dark:text-white">{lesson?.title}</span>
+                </p>
             </div>
-            <ol className="hidden md:flex items-center gap-1.5" aria-label="Lessons in this module">
-                {module.lessons.map((l, i) => (
-                    <li
-                        key={l.id}
-                        title={l.title}
-                        className={`h-2 w-7 ${i === index ? 'bg-[var(--ink-mark)] outline outline-1 outline-gray-900 dark:outline-gray-200' : completedLessons.has(l.id) ? 'bg-gray-900 dark:bg-gray-200' : 'bg-gray-200 dark:bg-gray-700'}`}
-                    >
-                        <span className="sr-only">{l.title}{completedLessons.has(l.id) ? ' (done)' : i === index ? ' (current)' : ''}</span>
-                    </li>
-                ))}
+            <ol className="hidden md:flex items-center gap-1 font-mono text-[13px]" aria-label="Lessons in this module">
+                {module.lessons.map((l, i) => {
+                    const done = completedLessons.has(l.id);
+                    const current = i === index;
+                    return (
+                        <li
+                            key={l.id}
+                            title={l.title}
+                            className={`w-7 h-7 grid place-items-center ${current
+                                ? 'bg-[var(--ink-mark)] border border-gray-900 dark:border-gray-200 text-gray-900 dark:text-white'
+                                : done
+                                    ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
+                                    : 'border border-gray-300 dark:border-gray-700 text-gray-500 dark:text-gray-400'}`}
+                        >
+                            <span aria-hidden="true">{i + 1}</span>
+                            <span className="sr-only">Lesson {i + 1}: {l.title}{done ? ' (done)' : current ? ' (current)' : ''}</span>
+                        </li>
+                    );
+                })}
             </ol>
             <div className="flex gap-2">
+                <button onClick={onToggleOutline} className={`${navButton} ${outlineOpen ? '!border-gray-900 dark:!border-gray-200 !bg-gray-100 dark:!bg-gray-800' : ''}`} aria-pressed={outlineOpen} title="Show all lessons">
+                    <ListTree className="w-4 h-4" aria-hidden="true" /><span className="hidden lg:inline">All lessons</span>
+                </button>
                 <button onClick={onPrevious} disabled={!hasPrevious} className={navButton}><ChevronLeft className="w-4 h-4" aria-hidden="true" />Previous</button>
                 <button onClick={onNext} disabled={!hasNext} className={navButton}>Next<ChevronRight className="w-4 h-4" aria-hidden="true" /></button>
             </div>

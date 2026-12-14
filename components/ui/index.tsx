@@ -16,6 +16,8 @@ const PAGE_WIDTHS = {
     narrow: 'max-w-3xl',
     default: 'max-w-5xl',
     wide: 'max-w-7xl',
+    /** Home pages: the width the ink-look mockups were drawn at. */
+    home: 'max-w-[1120px]',
     /** Data-heavy tools (class pages, gradebooks): roomy on laptops, still capped on big screens. */
     full: 'max-w-[1440px]',
 } as const;

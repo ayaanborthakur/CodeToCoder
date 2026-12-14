@@ -175,7 +175,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
         return (
             <button
                 onClick={onToggleCollapse}
-                className="no-hover h-full w-14 flex flex-col items-center gap-3 py-5 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-950/40"
+                className="no-hover h-full w-14 flex flex-col items-center gap-3 py-5 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-900 border-gray-900 dark:border-gray-200"
                 aria-label="Open hints"
                 title="Open hints"
             >
@@ -186,36 +186,23 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
     }
 
     return (
-        <div className="flex flex-col h-full bg-gray-50 dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm">
+        <div className="flex flex-col h-full bg-white dark:bg-gray-950 overflow-hidden border-l border-gray-900 dark:border-gray-200">
             {/* Header */}
-            <div className={`h-12 px-4 flex items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 ${isCollapsed ? 'justify-end' : 'justify-between'} flex-shrink-0 z-10`}>
+            <div className={`h-12 px-5 flex items-center bg-white dark:bg-gray-950 border-b border-gray-900 dark:border-gray-200 ${isCollapsed ? 'justify-end' : 'justify-between'} flex-shrink-0 z-10`}>
                 {!isCollapsed && (
                     <div className="flex items-center justify-between w-full pr-2">
-                        <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300">Hints</h3>
+                        <h3 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-gray-900 dark:text-white">Hints</h3>
                         {user && (
-                            <div className={`px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide border flex items-center gap-1.5 transition-all ${
-                                isLocked 
-                                    ? 'bg-red-50 text-red-600 border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-900/50' 
-                                    : questionsLeft <= 2
-                                        ? 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/50'
-                                        : 'bg-cyan-50 text-cyan-600 border-cyan-200 dark:bg-cyan-950/20 dark:text-cyan-400 dark:border-cyan-900/50'
-                            }`}>
-                                <span className={`w-1.5 h-1.5 rounded-full ${
-                                    isLocked 
-                                        ? 'bg-red-500 animate-pulse' 
-                                        : questionsLeft <= 2
-                                            ? 'bg-amber-500 animate-pulse'
-                                            : 'bg-cyan-500'
-                                }`} />
-                                {isLocked ? `Locked: ${formatCountdown(secondsUntilNext)}` : `${optimisticCredits ?? questionsLeft} / ${maxRequests} Left`}
-                            </div>
+                            <span className={`font-mono text-xs ${isLocked || questionsLeft <= 2 ? 'ink-mark text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+                                {isLocked ? `next in ${formatCountdown(secondsUntilNext)}` : `${optimisticCredits ?? questionsLeft} / ${maxRequests} left`}
+                            </span>
                         )}
                     </div>
                 )}
                 <button
                     onClick={onToggleCollapse}
                     className="p-1 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800 hover:text-black dark:hover:text-white transition-colors"
-                    aria-label={isCollapsed ? "Expand AI assistant panel" : "Collapse AI assistant panel"}
+                    aria-label={isCollapsed ? "Open hints" : "Close hints"}
                 >
                     <CollapseIcon isCollapsed={isCollapsed} />
                 </button>
@@ -224,16 +211,16 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
             {!isCollapsed && (
                 <>
                     {/* Content Area */}
-                    <div className="flex-1 overflow-y-auto p-6 space-y-8">
+                    <div className="flex-1 overflow-y-auto px-5 py-4">
                         {messages.map((msg, index) => (
-                            <div key={index} className="animate-fade-in">
+                            <div key={index} className="animate-fade-in border-b border-gray-200 dark:border-gray-800 py-3 first:pt-0">
                                 {msg.role === 'user' ? (
-                                    <div className="mb-2 pb-2 border-b border-gray-200 dark:border-gray-800">
-                                        <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block mb-1">You Asked</span>
-                                        <p className="text-gray-800 dark:text-gray-200 font-medium">{msg.content}</p>
+                                    <div>
+                                        <span className="font-mono text-xs text-gray-500 dark:text-gray-400 block mb-1">You asked</span>
+                                        <p className="text-[15px] text-gray-700 dark:text-gray-300">{msg.content}</p>
                                     </div>
                                 ) : (
-                                    <div className="prose prose-sm max-w-none dark:prose-invert text-gray-600 dark:text-gray-300 leading-relaxed prose-code:text-cyan-600 dark:prose-code:text-cyan-400 prose-code:bg-white dark:prose-code:bg-gray-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-medium prose-code:before:content-none prose-code:after:content-none">
+                                    <div className="prose prose-sm max-w-none dark:prose-invert text-[15px] text-gray-900 dark:text-gray-200 leading-relaxed prose-code:text-gray-900 dark:prose-code:text-gray-100 prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-medium prose-code:before:content-none prose-code:after:content-none">
                                         {index === lastAnimatedIndex ? (
                                             <TypewriterText
                                                 content={msg.content}
@@ -249,23 +236,19 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                         ))}
 
                         {isLoading && (
-                            <div className="flex items-center gap-3 text-gray-400 italic animate-pulse">
-                                <div className="w-2 h-2 bg-cyan-500 rounded-full"></div>
-                                <span>Thinking...</span>
+                            <div className="py-3 font-mono text-xs text-gray-500 dark:text-gray-400 animate-pulse">
+                                <span>Writing a hint…</span>
                             </div>
                         )}
                         <div ref={messagesEndRef} />
                     </div>
 
                     {/* Footer Action Area */}
-                    <div className="p-4 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+                    <div className="p-4 border-t border-gray-900 dark:border-gray-200 bg-white dark:bg-gray-950">
                         {isLocked ? (
-                            <div className="p-4 bg-red-50/50 dark:bg-red-950/10 border border-red-100 dark:border-red-900/30 rounded-xl flex flex-col items-center justify-center text-center gap-2 shadow-inner">
-                                <div className="p-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full animate-bounce">
-                                    <Lock className="w-5 h-5" />
-                                </div>
+                            <div className="text-left">
                                 <div className="space-y-0.5">
-                                    <h4 className="text-xs font-bold text-red-700 dark:text-red-400">AI Limit Reached</h4>
+                                    <h4 className="text-sm font-medium text-gray-900 dark:text-white">No hints left this hour</h4>
                                     <p className="text-xs text-gray-500 dark:text-gray-400 max-w-[260px]">
                                         You have asked 5 questions this hour. Your next question will unlock in <span className="font-bold text-gray-700 dark:text-gray-200">{formatCountdown(secondsUntilNext)}</span>.
                                     </p>
@@ -277,7 +260,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                                     <button
                                         onClick={onOpenFlowchart}
                                         disabled={isLoading}
-                                        className="p-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm text-gray-700 dark:text-gray-200 hover:border-purple-500 dark:hover:border-purple-400 hover:text-purple-600 dark:hover:text-purple-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="p-2 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-gray-900 dark:hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
                                         title="Build flowchart and generate code"
                                     >
                                         <Workflow className="w-5 h-5" />
@@ -285,10 +268,9 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                                 )}
                                 <button
                                     onClick={() => setIsInputOpen(true)}
-                                    className="flex-1 flex items-center justify-center gap-2 py-2 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm text-gray-700 dark:text-gray-200 font-medium hover:border-cyan-500 dark:hover:border-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-all group"
+                                    className="flex-1 flex items-center justify-start gap-2 min-h-10 px-3 border border-gray-900 dark:border-gray-200 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-left"
                                 >
-                                    <Lightbulb className="w-4 h-4 text-gray-400 group-hover:text-cyan-500 transition-colors" />
-                                    <span className="text-sm">Ask a Question</span>
+                                    <span className="text-[15px]">Ask about your code…</span>
                                 </button>
                             </div>
                         ) : (
@@ -299,8 +281,8 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                                         value={input}
                                         onChange={(e) => setInput(e.target.value)}
                                         onKeyDown={handleKeyDown}
-                                        placeholder="Type your question here..."
-                                        className="w-full p-4 pr-12 bg-gray-50 dark:bg-gray-800 border border-cyan-500 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none shadow-md resize-none min-h-[100px]"
+                                        placeholder="e.g. My loop never ends, why?"
+                                        className="w-full p-3 pr-10 bg-white dark:bg-gray-900 border border-gray-900 dark:border-gray-200 text-[15px] text-gray-900 dark:text-white focus:outline-none resize-none min-h-[88px]"
                                     />
                                     <button
                                         type="button"
@@ -312,11 +294,11 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                                     </button>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                    <span className="text-xs text-gray-400 hidden sm:inline">Press Enter to send</span>
+                                    <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">Hints point the way. They won't write the answer.</span>
                                     <button
                                         type="submit"
                                         disabled={!input.trim() || isLoading}
-                                        className="w-full sm:w-auto bg-cyan-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-cyan-500 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors shadow-sm flex items-center justify-center gap-2"
+                                        className="w-full sm:w-auto bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900 px-5 min-h-10 font-medium hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                     >
                                         <Send className="w-4 h-4" />
                                         <span>{isLoading ? 'Sending...' : 'Send'}</span>
