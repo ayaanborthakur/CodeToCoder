@@ -124,7 +124,7 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
                         </p>
                         <h2 id="teacher-hero-title" className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">
                             {waiting.length > 0
-                                ? `${waiting.length} ${waiting.length === 1 ? 'submission is' : 'submissions are'} ready to grade.`
+                                ? <><span className="ink-mark">{waiting.length}</span> {waiting.length === 1 ? 'submission is' : 'submissions are'} ready to grade.</>
                                 : "You're all caught up."}
                         </h2>
                         <p className="mt-2 text-gray-600 dark:text-gray-400">

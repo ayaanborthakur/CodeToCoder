@@ -1323,3 +1323,4 @@ html.ink-ui.dark .back-btn { color: #f4f4f4; background-color: #171717; border-c
   background-color: var(--ink-mark, #ffe45c);
   padding: 0 0.3em;
 }
+html.ink-ui ::selection { background: #ffe45c; color: #111; }

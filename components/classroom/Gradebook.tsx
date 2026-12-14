@@ -11,22 +11,15 @@ import { Button, EmptyState, LinkButton } from '../ui';
 
 interface Cell { state: AssignmentState | 'not-assigned'; score: number | null }
 
-// CodeHS-style status colours, so a teacher can read the grid at a glance.
+// Plain ruled grid: scores in mono, and only missing work highlighted.
 const CELL_TONE: Record<Cell['state'], string> = {
-    graded: 'bg-green-50 dark:bg-green-900/25',
-    submitted: 'bg-cyan-50 dark:bg-cyan-900/30',
-    late: 'bg-amber-50 dark:bg-amber-900/25',
-    missing: 'bg-red-50 dark:bg-red-900/25',
+    graded: '',
+    submitted: '',
+    late: '',
+    missing: '',
     todo: '',
-    'not-assigned': 'bg-gray-50 dark:bg-gray-900/40',
+    'not-assigned': '',
 };
-const LEGEND: { state: Cell['state']; label: string; swatch: string }[] = [
-    { state: 'graded', label: 'Graded', swatch: 'bg-green-100 border-green-300 dark:bg-green-900/50 dark:border-green-700' },
-    { state: 'submitted', label: 'To grade', swatch: 'bg-cyan-100 border-cyan-300 dark:bg-cyan-900/50 dark:border-cyan-700' },
-    { state: 'late', label: 'Late', swatch: 'bg-amber-100 border-amber-300 dark:bg-amber-900/50 dark:border-amber-700' },
-    { state: 'missing', label: 'Missing', swatch: 'bg-red-100 border-red-300 dark:bg-red-900/50 dark:border-red-700' },
-    { state: 'todo', label: 'Not started', swatch: 'bg-white border-gray-300 dark:bg-gray-800 dark:border-gray-600' },
-];
 const PRACTICE = '__practice';
 
 const pct = (earned: number, possible: number) => (possible > 0 ? Math.round((earned / possible) * 100) : null);
@@ -129,54 +122,51 @@ export const Gradebook: React.FC<{
                             </select>
                         </label>
                     )}
-                    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-gray-600 dark:text-gray-400" aria-label="Key">
-                        {LEGEND.map(l => (
-                            <li key={l.state} className="flex items-center gap-1.5"><span className={`w-4 h-4 rounded border ${l.swatch}`} aria-hidden="true" />{l.label}</li>
-                        ))}
-                    </ul>
+                    <p className="text-sm text-gray-600 dark:text-gray-400"><span className="ink-mark font-mono text-xs text-gray-900 dark:text-white">missing</span> past due, not handed in</p>
                 </div>
                 <Button icon={<Download className="w-4 h-4" />} onClick={exportCsv}>Export CSV</Button>
             </div>
             <p className="text-base text-gray-500 dark:text-gray-400 mb-4">Click a cell to grade it. Missing work counts as zero in the total.</p>
-            <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+            <div className="overflow-x-auto border-t border-gray-900 dark:border-gray-200">
                 <table className="min-w-full text-base border-separate border-spacing-0">
                     <thead>
                         <tr>
-                            <th scope="col" className="sticky left-0 z-10 bg-gray-50 dark:bg-gray-900 text-left px-5 py-4 font-semibold text-gray-700 dark:text-gray-300 border-b border-r border-gray-200 dark:border-gray-700 min-w-[220px] align-bottom">Student</th>
+                            <th scope="col" className="sticky left-0 z-10 bg-white dark:bg-gray-950 text-left px-5 py-4 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-900 dark:border-gray-200 min-w-[220px] align-bottom">Student</th>
                             {columns.map(a => (
-                                <th key={a.id} scope="col" className="bg-gray-50 dark:bg-gray-900 px-4 py-4 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 min-w-[140px] max-w-[200px] text-left align-bottom">
-                                    <button onClick={() => navigate(`${base}/assignments/${a.id}`)} className="no-hover block w-full text-left hover:text-cyan-600 dark:hover:text-cyan-400">
+                                <th key={a.id} scope="col" className="bg-white dark:bg-gray-950 px-4 py-4 font-medium text-sm text-gray-500 dark:text-gray-400 border-b border-gray-900 dark:border-gray-200 min-w-[140px] max-w-[200px] text-left align-bottom">
+                                    <button onClick={() => navigate(`${base}/assignments/${a.id}`)} className="no-hover block w-full text-left hover:text-gray-900 dark:hover:text-white hover:underline">
                                         <span className="block truncate" title={assignmentTitle(a)}>{assignmentTitle(a)}</span>
-                                        <span className="block mt-0.5 text-sm font-normal text-gray-500 dark:text-gray-400">
+                                        <span className="block mt-0.5 font-mono text-xs font-normal text-gray-500 dark:text-gray-400">
                                             {a.dueAt ? new Date(a.dueAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'No due date'} · {assignmentPoints(a)} pts
                                         </span>
                                     </button>
                                 </th>
                             ))}
-                            <th scope="col" className="bg-gray-50 dark:bg-gray-900 px-5 py-4 font-semibold text-gray-700 dark:text-gray-300 border-b border-l border-gray-200 dark:border-gray-700 text-right align-bottom">Total</th>
+                            <th scope="col" className="bg-white dark:bg-gray-950 px-5 py-4 font-medium text-sm text-gray-500 dark:text-gray-400 border-b border-gray-900 dark:border-gray-200 text-right align-bottom">Total</th>
                         </tr>
                     </thead>
                     <tbody>
                         {grid.map(r => (
                             <tr key={r.student.uid} className="group">
-                                <th scope="row" className="sticky left-0 z-10 bg-white dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-700/60 text-left px-5 py-4 font-semibold text-gray-900 dark:text-white border-b border-r border-gray-100 dark:border-gray-700 whitespace-nowrap">
+                                <th scope="row" className="sticky left-0 z-10 bg-white dark:bg-gray-950 group-hover:bg-gray-50 dark:group-hover:bg-gray-900 text-left px-5 py-3 font-medium text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-800 whitespace-nowrap">
                                     {r.student.name}
+                                    {!r.student.name.startsWith('@') && <span className="block text-sm font-normal text-gray-500 dark:text-gray-400">@{r.student.username}</span>}
                                 </th>
                                 {r.cells.map((c, i) => (
-                                    <td key={columns[i].id} className={`border-b border-r border-white dark:border-gray-800 p-0 ${CELL_TONE[c.score !== null ? 'graded' : c.state]}`}>
+                                    <td key={columns[i].id} className={`border-b border-gray-200 dark:border-gray-800 p-0 font-mono text-sm group-hover:bg-gray-50 dark:group-hover:bg-gray-900 ${CELL_TONE[c.score !== null ? 'graded' : c.state]}`}>
                                         {c.state === 'not-assigned' ? (
                                             <span className="block px-4 py-4 text-gray-300 dark:text-gray-600" aria-label="Not assigned">·</span>
                                         ) : (
                                             <button
                                                 onClick={() => navigate(`${base}/assignments/${columns[i].id}?student=${r.student.uid}`)}
-                                                className="no-hover block w-full px-4 py-4 text-left hover:ring-2 hover:ring-inset hover:ring-cyan-500"
+                                                className="no-hover block w-full px-4 py-4 text-left hover:ring-1 hover:ring-inset hover:ring-gray-900 dark:hover:ring-gray-200"
                                             >
                                                 <CellLabel cell={c} points={assignmentPoints(columns[i])} />
                                             </button>
                                         )}
                                     </td>
                                 ))}
-                                <td className="border-b border-l border-gray-100 dark:border-gray-700 px-5 py-4 text-right font-bold tabular-nums text-gray-900 dark:text-white group-hover:bg-gray-50 dark:group-hover:bg-gray-700/60">
+                                <td className="border-b border-gray-200 dark:border-gray-800 px-5 py-4 text-right font-mono font-medium tabular-nums text-gray-900 dark:text-white group-hover:bg-gray-50 dark:group-hover:bg-gray-900">
                                     {r.total === null ? '—' : `${r.total}%`}
                                 </td>
                             </tr>
@@ -184,12 +174,12 @@ export const Gradebook: React.FC<{
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th scope="row" className="sticky left-0 z-10 bg-gray-50 dark:bg-gray-900 text-left px-5 py-4 font-semibold text-gray-600 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">Class average</th>
+                            <th scope="row" className="sticky left-0 z-10 bg-white dark:bg-gray-950 text-left px-5 py-4 font-medium text-gray-600 dark:text-gray-400 border-b border-gray-900 dark:border-gray-200">Class average</th>
                             {columns.map((a, i) => {
                                 const avg = columnAverage(i);
-                                return <td key={a.id} className="bg-gray-50 dark:bg-gray-900 px-4 py-4 font-semibold tabular-nums text-gray-600 dark:text-gray-400">{avg === null ? '—' : `${avg}%`}</td>;
+                                return <td key={a.id} className="bg-white dark:bg-gray-950 px-4 py-4 font-mono text-sm tabular-nums text-gray-600 dark:text-gray-400 border-b border-gray-900 dark:border-gray-200">{avg === null ? '—' : `${avg}%`}</td>;
                             })}
-                            <td className="bg-gray-50 dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700" />
+                            <td className="bg-white dark:bg-gray-950 border-b border-gray-900 dark:border-gray-200" />
                         </tr>
                     </tfoot>
                 </table>
@@ -199,11 +189,11 @@ export const Gradebook: React.FC<{
 };
 
 const CellLabel: React.FC<{ cell: Cell; points: number }> = ({ cell, points }) => {
-    if (cell.score !== null) return <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{cell.score}<span className="text-gray-400 font-normal">/{points}</span></span>;
+    if (cell.score !== null) return <span className="tabular-nums text-gray-900 dark:text-white">{cell.score} / {points}</span>;
     switch (cell.state) {
-        case 'submitted': return <span className="text-cyan-700 dark:text-cyan-400 font-medium">To grade</span>;
-        case 'late': return <span className="text-amber-700 dark:text-amber-400 font-medium">Late</span>;
-        case 'missing': return <span className="text-red-600 dark:text-red-400 font-medium">Missing</span>;
+        case 'submitted': return <span className="underline text-gray-900 dark:text-white">grade</span>;
+        case 'late': return <span className="underline text-gray-900 dark:text-white">grade (late)</span>;
+        case 'missing': return <span className="ink-mark text-gray-900 dark:text-white">missing</span>;
         default: return <span className="text-gray-400">—</span>;
     }
 };

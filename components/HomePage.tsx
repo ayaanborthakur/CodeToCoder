@@ -81,8 +81,22 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
     return (
         <Page width="wide">
             <Helmet><title>Home</title></Helmet>
-            <PageHeader
-                title={view === 'stats' ? 'My stats' : view === 'review' ? 'Review' : `${greeting()}, ${firstName}`}
+            {view === 'home' ? (
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-8 text-sm">
+                    <p className="font-mono text-gray-500 dark:text-gray-400">
+                        {greeting()}, {firstName} · {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
+                    </p>
+                    {!isTeacher && (
+                        <p className="flex gap-5">
+                            <button className="no-hover text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:underline" onClick={() => setView('stats')}>My stats</button>
+                            <button className="no-hover text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:underline" onClick={() => setView('review')}>
+                                Review{dueReviews > 0 && <span className="ink-mark ml-1.5 font-mono text-xs text-gray-900 dark:text-white">{dueReviews}</span>}
+                            </button>
+                        </p>
+                    )}
+                </div>
+            ) : <PageHeader
+                title={view === 'stats' ? 'My stats' : 'Review'}
                 description={view === 'home' ? new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) : undefined}
                 actions={!isTeacher && (
                     <>
@@ -95,7 +109,7 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
                         )}
                     </>
                 )}
-            />
+            />}
 
             {view === 'stats' && <AnalyticsDashboard />}
             {view === 'review' && <ReviewTab onSelectLesson={props.onSelectLesson} />}
@@ -157,7 +171,7 @@ const StudentHome: React.FC<HomePageProps> = ({
                 <section aria-labelledby="continue-title" className="flex flex-wrap items-end justify-between gap-6 pb-8 border-b border-gray-900 dark:border-gray-200">
                     <div className="flex-1 min-w-[16rem]">
                         <p className="font-mono text-sm text-gray-500 dark:text-gray-400">
-                            {next.module.title} / Lesson {next.index + 1} of {next.module.lessons.length}
+                            {next.module.title} / <span className="ink-mark text-gray-900 dark:text-white">Lesson {next.index + 1} of {next.module.lessons.length}</span>
                         </p>
                         <h2 id="continue-title" className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">
                             {next.started ? 'Pick up where you left off: ' : 'Start here: '}{next.lesson.title}
