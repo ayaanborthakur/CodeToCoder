@@ -41,7 +41,7 @@ export const LessonTopBar: React.FC<{
                     <li
                         key={l.id}
                         title={l.title}
-                        className={`h-2 w-7 rounded-full ${i === index ? 'bg-cyan-700 dark:bg-cyan-400' : completedLessons.has(l.id) ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'}`}
+                        className={`h-2 w-7 ${i === index ? 'bg-[var(--ink-mark)] outline outline-1 outline-gray-900 dark:outline-gray-200' : completedLessons.has(l.id) ? 'bg-gray-900 dark:bg-gray-200' : 'bg-gray-200 dark:bg-gray-700'}`}
                     >
                         <span className="sr-only">{l.title}{completedLessons.has(l.id) ? ' (done)' : i === index ? ' (current)' : ''}</span>
                     </li>

@@ -158,6 +158,13 @@ const App: React.FC = () => {
     const location = useLocation();
     const [searchParams, setSearchParams] = useSearchParams();
 
+    // The ink look (index.css) covers every page but the landing page. It sits
+    // on <html> so modals rendered outside the app root pick it up too.
+    const isLandingPage = location.pathname === '/';
+    useEffect(() => {
+        document.documentElement.classList.toggle('ink-ui', !isLandingPage);
+    }, [isLandingPage]);
+
     const currentView = useMemo(() => {
         const path = location.pathname;
         if (path === '/') return 'mission';
@@ -217,7 +224,7 @@ const App: React.FC = () => {
     const loadedCodeRef = useRef<string | null>(null);
     const [terminalOutput, setTerminalOutput] = useState<string>('> Welcome to the Code2Coder Terminal!\nClick "Run Code" to see your output here.');
     const [chatHistory, setChatHistory] = useState<ChatMessage[]>([
-        { role: 'model', content: "Hello! I'm your AI assistant. I'm here to help you learn Python. What's your first question?" }
+        { role: 'model', content: "Stuck? Ask about your code and you'll get a hint, not the answer." }
     ]);
     const [showCompletionModal, setShowCompletionModal] = useState(false);
     const [hasCelebrated, setHasCelebrated] = useState(false);
@@ -392,7 +399,7 @@ const App: React.FC = () => {
         setCurrentLessonId(null);
         setCurrentModuleId(null);
 
-        setChatHistory([{ role: 'model', content: "Hello! I'm your AI assistant. I'm here to help you learn Python. What's your first question?" }]);
+        setChatHistory([{ role: 'model', content: "Stuck? Ask about your code and you'll get a hint, not the answer." }]);
         setActivePlaygroundFileId(null);
         setPlaygroundView('dashboard');
     }, [user?.id]);
@@ -930,7 +937,7 @@ const App: React.FC = () => {
             setCurrentLessonId(lessonId);
             setSessionRunCount(0); // Reset run count for new lesson
             setChatHistory([
-                { role: 'model', content: `Hello! I'm your AI assistant for "${lesson.title}". How can I help you with this topic?` }
+                { role: 'model', content: `Stuck on "${lesson.title}"? Ask about your code and you'll get a hint, not the answer.` }
             ]);
             setLessonStartTime(Date.now());
         }

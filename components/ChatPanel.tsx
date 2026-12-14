@@ -27,12 +27,13 @@ interface ChatPanelProps {
     optimisticCredits?: number;
 }
 
-import { 
-    Sparkles, 
-    Send, 
-    X, 
-    Workflow, // For flowchart
-    Lock
+import {
+    Lightbulb,
+    Send,
+    X,
+    Workflow,
+    // For flowchart
+    Lock,
 } from 'lucide-react';
 
 
@@ -175,11 +176,11 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
             <button
                 onClick={onToggleCollapse}
                 className="no-hover h-full w-14 flex flex-col items-center gap-3 py-5 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-950/40"
-                aria-label="Open AI help"
-                title="Open AI help"
+                aria-label="Open hints"
+                title="Open hints"
             >
-                <Sparkles className="w-5 h-5" aria-hidden="true" />
-                <span className="text-sm font-semibold" style={{ writingMode: 'vertical-rl' }}>AI help</span>
+                <Lightbulb className="w-5 h-5" aria-hidden="true" />
+                <span className="text-sm font-semibold" style={{ writingMode: 'vertical-rl' }}>Hints</span>
             </button>
         );
     }
@@ -190,7 +191,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
             <div className={`h-12 px-4 flex items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 ${isCollapsed ? 'justify-end' : 'justify-between'} flex-shrink-0 z-10`}>
                 {!isCollapsed && (
                     <div className="flex items-center justify-between w-full pr-2">
-                        <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300">AI help</h3>
+                        <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300">Hints</h3>
                         {user && (
                             <div className={`px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide border flex items-center gap-1.5 transition-all ${
                                 isLocked 
@@ -286,7 +287,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                                     onClick={() => setIsInputOpen(true)}
                                     className="flex-1 flex items-center justify-center gap-2 py-2 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm text-gray-700 dark:text-gray-200 font-medium hover:border-cyan-500 dark:hover:border-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-all group"
                                 >
-                                    <Sparkles className="w-4 h-4 text-gray-400 group-hover:text-cyan-500 transition-colors" />
+                                    <Lightbulb className="w-4 h-4 text-gray-400 group-hover:text-cyan-500 transition-colors" />
                                     <span className="text-sm">Ask a Question</span>
                                 </button>
                             </div>

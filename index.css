@@ -1212,3 +1212,114 @@ pre[class*="language-"] {
   --tw-ring-color: var(--color-stone-400);
   border-color: var(--color-stone-400);
 }
+
+/* ─── Ink look (every page except the landing page) ──────────────────────────
+   App puts .ink-ui on <html> away from "/". Plain black-on-white with thin
+   rules, IBM Plex type, near-square corners and no soft shadows. The old cyan
+   accent becomes ink, and the blue-tinted grays become true neutrals. */
+html.ink-ui {
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f4f4f4;
+  --color-gray-200: #e4e4e4;
+  --color-gray-300: #d0d0d0;
+  --color-gray-400: #a3a3a3;
+  --color-gray-500: #6e6e6e;
+  --color-gray-600: #525252;
+  --color-gray-700: #3d3d3d;
+  --color-gray-800: #262626;
+  --color-gray-900: #171717;
+  --color-gray-950: #0a0a0a;
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f4f4f4;
+  --color-slate-200: #e4e4e4;
+  --color-slate-300: #d0d0d0;
+  --color-slate-400: #a3a3a3;
+  --color-slate-500: #6e6e6e;
+  --color-slate-600: #525252;
+  --color-slate-700: #3d3d3d;
+  --color-slate-800: #262626;
+  --color-slate-900: #171717;
+  --color-slate-950: #0a0a0a;
+  --color-cyan-50: #f4f4f2;
+  --color-cyan-100: #eaeae6;
+  --color-cyan-200: #d8d8d3;
+  --color-cyan-300: #c4c4be;
+  --color-cyan-400: #b0b0aa;
+  --color-cyan-500: #2b2b29;
+  --color-cyan-600: #111111;
+  --color-cyan-700: #111111;
+  --color-cyan-800: #000000;
+  --color-cyan-900: #000000;
+  --color-cyan-950: #000000;
+  --ink-mark: #ffe45c;
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-highlight: #f4f4f4;
+  --text-primary: #111111;
+  --text-secondary: #6e6e6e;
+  --border-default: #e4e4e4;
+}
+html.ink-ui.dark {
+  /* On dark surfaces "ink" buttons turn mid-gray so white text still reads,
+     and accent text turns light. */
+  --color-cyan-50: #262626;
+  --color-cyan-100: #2e2e2e;
+  --color-cyan-200: #e4e4e4;
+  --color-cyan-300: #e4e4e4;
+  --color-cyan-400: #d6d6d6;
+  --color-cyan-500: #5a5a5a;
+  --color-cyan-600: #4a4a4a;
+  --color-cyan-700: #404040;
+  --color-cyan-800: #333333;
+  --color-cyan-900: #262626;
+  --color-cyan-950: #1c1c1c;
+  --ink-mark: #6b5a00;
+  --background: #0a0a0a;
+  --surface: #171717;
+  --surface-highlight: #262626;
+  --text-primary: #f4f4f4;
+  --text-secondary: #a3a3a3;
+  --border-default: #262626;
+}
+html.ink-ui .font-sans,
+html.ink-ui body {
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+html.ink-ui .font-mono,
+html.ink-ui code,
+html.ink-ui pre,
+html.ink-ui kbd {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+html.ink-ui .font-display {
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+/* Near-square corners everywhere; circles (avatars, dots) stay round. */
+html.ink-ui [class*="rounded"]:not([class*="rounded-full"]):not([class*="rounded-none"]) {
+  border-radius: 3px;
+}
+/* Flat surfaces: no soft drop shadows on cards and buttons. Overlays keep theirs. */
+html.ink-ui .shadow-xs,
+html.ink-ui .shadow-sm,
+html.ink-ui .shadow,
+html.ink-ui .shadow-md,
+html.ink-ui [class*="hover:shadow"]:hover {
+  --tw-shadow: 0 0 #0000;
+}
+html.ink-ui .nav-tab:hover {
+  background-color: #f4f4f4 !important;
+  color: #111 !important;
+}
+html.ink-ui.dark .nav-tab:hover {
+  background-color: #262626 !important;
+  color: #fff !important;
+}
+html.ink-ui .back-btn { color: #111; border-color: #d0d0d0; }
+html.ink-ui.dark .back-btn { color: #f4f4f4; background-color: #171717; border-color: #3d3d3d; }
+/* Highlighter mark for things that need attention (due soon, missing). */
+.ink-mark {
+  background-color: var(--ink-mark, #ffe45c);
+  padding: 0 0.3em;
+}

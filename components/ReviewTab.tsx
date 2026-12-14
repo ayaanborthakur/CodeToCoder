@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, BookOpen, ArrowRight, Brain, Sparkles, AlertCircle } from 'lucide-react';
+import { Clock, BookOpen, ArrowRight, Brain, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { getDueReviews } from '../services/learningService';
 import { ReviewHistory } from './ReviewHistory';
@@ -114,7 +114,7 @@ export const ReviewTab: React.FC<ReviewTabProps> = ({ onSelectLesson }) => {
                         ) : (
                             <div className="flex flex-col items-center justify-center py-12 text-center">
                                 <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-900/20 rounded-full flex items-center justify-center mb-4">
-                                    <Sparkles className="w-8 h-8 text-emerald-500" />
+                                    <CheckCircle2 className="w-8 h-8 text-emerald-500" />
                                 </div>
                                 <h4 className="font-bold text-gray-900 dark:text-white mb-1">Your memory is sharp!</h4>
                                 <p className="text-gray-500 text-sm max-w-xs">

@@ -19,13 +19,12 @@ export const IconButton: React.FC<IconButtonProps> = ({
     variant = 'default',
     className = ''
 }) => {
-    // Added transition, hover shadow, and active scale
-    const baseStyles = "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed border active:scale-95 hover:shadow-sm";
+        const baseStyles = "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed border";
     
     const variants = {
         default: "text-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 border-gray-200 dark:border-gray-700",
-        primary: "text-white bg-green-600 hover:bg-green-500 border-transparent disabled:bg-gray-400 dark:disabled:bg-gray-500",
-        secondary: "text-white bg-blue-600 hover:bg-blue-500 border-transparent disabled:bg-gray-400 dark:disabled:bg-gray-500"
+        primary: "text-white bg-gray-900 hover:bg-gray-700 dark:bg-gray-100 dark:hover:bg-white dark:text-gray-900 border-transparent disabled:bg-gray-400 dark:disabled:bg-gray-500",
+        secondary: "text-gray-900 bg-white hover:bg-gray-100 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-800 border-gray-900 dark:border-gray-200 disabled:bg-gray-400 dark:disabled:bg-gray-500"
     };
 
     return (

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, User, Bot, Sparkles, Lock } from 'lucide-react';
+import { Send, User, MessageSquare, Lock } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { getChatResponse } from '../services/geminiService';
 import type { ChatMessage } from '../types';
@@ -137,7 +137,7 @@ export const AIChatPage: React.FC = () => {
             {/* Header */}
             <div className="p-4 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center gap-3 sticky top-0 z-10 backdrop-blur-md bg-opacity-80 dark:bg-opacity-80">
                 <div className="w-10 h-10 rounded-full bg-cyan-500 flex items-center justify-center text-white shadow-lg">
-                    <Sparkles className="w-5 h-5" />
+                    <MessageSquare className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
                     <h1 className="text-xl font-bold text-gray-900 dark:text-white">AI Mentor</h1>
@@ -169,7 +169,7 @@ export const AIChatPage: React.FC = () => {
                                 ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400'
                                 : 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400'
                         }`}>
-                            {msg.role === 'user' ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
+                            {msg.role === 'user' ? <User className="w-5 h-5" /> : <MessageSquare className="w-5 h-5" />}
                         </div>
 
                         {/* Content */}
@@ -224,7 +224,7 @@ export const AIChatPage: React.FC = () => {
                 {isLoading && (
                     <div className="flex gap-4">
                         <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
-                            <Bot className="w-5 h-5" />
+                            <MessageSquare className="w-5 h-5" />
                         </div>
                         <div className="bg-white dark:bg-gray-800 px-5 py-4 rounded-2xl rounded-tl-none border border-gray-100 dark:border-gray-700 shadow-sm flex items-center gap-1">
                             <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />

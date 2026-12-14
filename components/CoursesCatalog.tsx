@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ArrowRight, CheckCircle2, Lock, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lock, Clock } from 'lucide-react';
 import type { Module } from '../types';
 import { COURSES, getCourseProgress, isCourseUnlocked, resolveCourseModuleIds } from '../data/coursesData';
 import { Page, PageHeader, Pill, ProgressBar } from './ui';
@@ -67,7 +67,7 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ modules, complet
                                 <p className="text-gray-600 dark:text-gray-400 flex-1">{course.description}</p>
 
                                 {course.comingSoon || (unlocked && progress.total === 0) ? (
-                                    <Pill tone="warning" icon={<Sparkles className="w-3.5 h-3.5" />} className="self-start">{course.comingSoon ? 'Coming soon' : 'Lessons on the way'}</Pill>
+                                    <Pill tone="warning" icon={<Clock className="w-3.5 h-3.5" />} className="self-start">{course.comingSoon ? 'Coming soon' : 'Lessons on the way'}</Pill>
                                 ) : !unlocked ? (
                                     <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400"><Lock className="w-4 h-4" />Finish {prereq} to open</p>
                                 ) : (

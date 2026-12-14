@@ -22,16 +22,16 @@ interface PracticeDashboardProps {
 }
 
 
-import { 
-    BrainCircuit, 
-    Terminal, 
-    Rocket, 
-    BookOpen, 
-    Sparkles, 
+import {
+    BrainCircuit,
+    Terminal,
+    Rocket,
+    BookOpen,
+    ListChecks,
     Star,
     History,
     CheckCircle2,
-    ChevronRight
+    ChevronRight,
 } from 'lucide-react';
 import { Page, PageHeader, Button, List, ProgressBar } from './ui';
 import type { UserActivity } from '../types';
@@ -154,7 +154,7 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                         >
                             <div className="flex items-center gap-4">
                                 <div className="p-3 bg-white/20 rounded-xl backdrop-blur-md">
-                                    <Sparkles className="w-6 h-6 text-white" />
+                                    <ListChecks className="w-6 h-6 text-white" />
                                 </div>
                                 <div>
                                     <h3 className="text-xl font-bold text-white mb-0.5">
@@ -304,7 +304,7 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                                 {filteredItems.length === 0 && (
                                     <div className="py-20 text-center animate-fade-in">
                                         <div className="p-6 bg-gray-100 dark:bg-gray-800 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4 text-gray-400">
-                                            <Sparkles className="w-10 h-10" />
+                                            <ListChecks className="w-10 h-10" />
                                         </div>
                                         <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No {typeLabel} found</h3>
                                         <p className="text-gray-500 dark:text-gray-400 max-w-xs mx-auto">
@@ -341,7 +341,7 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                     <>
                         <Button icon={<BookOpen className="w-4 h-4" />} onClick={() => onNavigate?.('/reference')}>Reference</Button>
                         {onAddCustomItem && (
-                            <Button variant="primary" icon={<Sparkles className="w-4 h-4" />} onClick={() => { onSelectType('quiz'); setIsGenerateModalOpen(true); }}>
+                            <Button variant="primary" icon={<ListChecks className="w-4 h-4" />} onClick={() => { onSelectType('quiz'); setIsGenerateModalOpen(true); }}>
                                 Make a quiz with AI
                             </Button>
                         )}

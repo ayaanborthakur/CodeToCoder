@@ -1,7 +1,8 @@
 /**
  * Shared building blocks for app pages. Every screen should be assembled from
  * these so spacing, type and colour stay consistent across the product.
- * Colours follow the original palette: cyan accent on gray surfaces.
+ * Colours follow the ink look: black on white, thin rules, one highlighter
+ * mark for things that need attention (see .ink-mark in index.css).
  */
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
@@ -25,7 +26,7 @@ export const Page: React.FC<{
     children: React.ReactNode;
     className?: string;
 }> = ({ width = 'default', children, className }) => (
-    <div className="h-full w-full overflow-y-auto overflow-x-hidden bg-gray-50 dark:bg-gray-900">
+    <div className="h-full w-full overflow-y-auto overflow-x-hidden bg-white dark:bg-gray-950">
         <div className={cx(PAGE_WIDTHS[width], 'mx-auto px-4 sm:px-6 py-6 sm:py-8', className)}>{children}</div>
     </div>
 );
@@ -42,7 +43,7 @@ export const PageHeader: React.FC<{
     actions?: React.ReactNode;
     back?: { to: string; label: string };
 }> = ({ title, description, eyebrow, actions, back }) => (
-    <header className="mb-6 pb-4 border-b border-gray-200 dark:border-gray-800">
+    <header className="mb-6 pb-4 border-b border-gray-900 dark:border-gray-200">
         {back ? (
             <Link
                 to={back.to}
@@ -73,8 +74,8 @@ export const Section: React.FC<{
 }> = ({ title, action, children, className }) => (
     <section className={cx('mb-8 last:mb-0', className)}>
         {(title || action) && (
-            <div className="flex items-center justify-between gap-3 mb-3">
-                {title && <h2 className="text-base font-bold text-gray-900 dark:text-white">{title}</h2>}
+            <div className="flex items-end justify-between gap-3 mb-3 pb-2 border-b border-gray-900 dark:border-gray-200">
+                {title && <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-gray-900 dark:text-white">{title}</h2>}
                 {action}
             </div>
         )}
@@ -107,7 +108,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ink';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-    primary: 'bg-cyan-600 hover:bg-cyan-500 text-white border-transparent',
+    primary: 'bg-gray-900 hover:bg-gray-700 text-white dark:bg-gray-100 dark:hover:bg-white dark:text-gray-900 border-transparent',
     secondary: 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600',
     ghost: 'bg-transparent text-gray-600 dark:text-gray-300 border-transparent hover:bg-gray-100 dark:hover:bg-gray-800',
     ink: 'bg-gray-900 hover:bg-gray-700 text-white dark:bg-white dark:hover:bg-gray-200 dark:text-gray-900 border-transparent',
@@ -124,7 +125,7 @@ const BUTTON_SIZES: Record<ButtonSize, string> = {
 const buttonClass = (variant: ButtonVariant, size: ButtonSize, className?: string) =>
     cx(
         'inline-flex items-center justify-center font-semibold border disabled:opacity-50 disabled:cursor-not-allowed',
-        variant === 'ink' ? 'rounded-full' : 'rounded-lg',
+        'rounded-lg',
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
         className,
@@ -176,7 +177,7 @@ export const RouteTabs: React.FC<{
                     'no-hover relative inline-flex items-center gap-2 font-semibold whitespace-nowrap border-b-[3px] -mb-px',
                     size === 'lg' ? 'px-4 sm:px-5 py-3.5 text-base' : 'px-3 sm:px-4 py-2.5 text-sm',
                     isActive
-                        ? 'text-cyan-700 dark:text-cyan-400 border-cyan-500'
+                        ? 'text-gray-900 dark:text-white border-gray-900 dark:border-white'
                         : 'text-gray-500 dark:text-gray-400 border-transparent hover:text-gray-800 dark:hover:text-gray-200',
                 )}
             >
@@ -198,7 +199,7 @@ export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 const TONES: Record<Tone, string> = {
     neutral: 'bg-gray-100 text-gray-700 dark:bg-gray-700/60 dark:text-gray-300',
-    info: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300',
+    info: 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100',
     success: 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     warning: 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
     danger: 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400',
@@ -210,7 +211,7 @@ export const Pill: React.FC<{ tone?: Tone; children: React.ReactNode; icon?: Rea
     icon,
     className,
 }) => (
-    <span className={cx('inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap', TONES[tone], className)}>
+    <span className={cx('inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium whitespace-nowrap', TONES[tone], className)}>
         {icon}
         {children}
     </span>
@@ -227,7 +228,7 @@ export const Stat: React.FC<{
     <Card className={size === 'lg' ? '!p-5' : '!p-4'}>
         <div className="flex items-center gap-2">
             {icon && (
-                <span className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300 flex items-center justify-center flex-shrink-0 [&>svg]:w-4 [&>svg]:h-4" aria-hidden="true">
+                <span className="text-gray-500 dark:text-gray-400 flex items-center justify-center flex-shrink-0 [&>svg]:w-4 [&>svg]:h-4" aria-hidden="true">
                     {icon}
                 </span>
             )}
@@ -251,14 +252,14 @@ export const ProgressBar: React.FC<{ value: number; max: number; tone?: 'accent'
     const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
     return (
         <div
-            className={cx(size === 'lg' ? 'h-2.5' : 'h-1.5', 'rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden', className)}
+            className={cx(size === 'lg' ? 'h-2.5' : 'h-1.5', 'bg-gray-200 dark:bg-gray-700 overflow-hidden', className)}
             role="progressbar"
             aria-valuenow={value}
             aria-valuemin={0}
             aria-valuemax={max}
             aria-label={label}
         >
-            <div className={cx('h-full rounded-full', tone === 'success' ? 'bg-green-500' : 'bg-cyan-500')} style={{ width: `${pct}%` }} />
+            <div className={cx('h-full', tone === 'success' ? 'bg-green-600' : 'bg-gray-900 dark:bg-gray-100')} style={{ width: `${pct}%` }} />
         </div>
     );
 };
@@ -268,7 +269,7 @@ export const Avatar: React.FC<{ name: string; src?: string; size?: 'sm' | 'md' |
     return src ? (
         <img src={src} alt="" className={cx(dims, 'rounded-full object-cover flex-shrink-0')} />
     ) : (
-        <span className={cx(dims, 'rounded-full bg-cyan-400 text-white font-bold flex items-center justify-center flex-shrink-0')} aria-hidden="true">
+        <span className={cx(dims, 'rounded-full bg-gray-900 text-white dark:bg-gray-200 dark:text-gray-900 font-semibold flex items-center justify-center flex-shrink-0')} aria-hidden="true">
             {(name || '?').charAt(0).toUpperCase()}
         </span>
     );
@@ -285,8 +286,8 @@ export const EmptyState: React.FC<{
     /** lg: a full-panel empty state for the main area of a tool, with a bigger icon and copy. */
     size?: 'md' | 'lg';
 }> = ({ icon, title, description, action, size = 'md' }) => size === 'lg' ? (
-    <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 bg-white/60 dark:bg-gray-800/40 px-6 py-14 sm:py-16 text-center">
-        {icon && <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-cyan-50 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 flex items-center justify-center [&>svg]:w-7 [&>svg]:h-7">{icon}</div>}
+    <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 px-6 py-14 sm:py-16 text-center">
+        {icon && <div className="mx-auto mb-4 w-14 h-14 text-gray-400 dark:text-gray-500 flex items-center justify-center [&>svg]:w-7 [&>svg]:h-7">{icon}</div>}
         <p className="text-xl font-bold text-gray-900 dark:text-white">{title}</p>
         {description && <p className="mt-2 text-base text-gray-600 dark:text-gray-400 max-w-lg mx-auto">{description}</p>}
         {action && <div className="mt-6 flex justify-center">{action}</div>}
@@ -322,7 +323,7 @@ export const Spinner: React.FC<{ label?: string }> = ({ label = 'Loading' }) => 
 // ─── Forms ───────────────────────────────────────────────────────────────────
 
 export const inputClass =
-    'w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500';
+    'w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-900 focus:border-gray-900 dark:focus:ring-gray-200 dark:focus:border-gray-200';
 
 export const Field: React.FC<{ label: string; htmlFor: string; hint?: React.ReactNode; children: React.ReactNode }> = ({
     label,
