@@ -1324,3 +1324,9 @@ html.ink-ui.dark .back-btn { color: #f4f4f4; background-color: #171717; border-c
   padding: 0 0.3em;
 }
 html.ink-ui ::selection { background: #ffe45c; color: #111; }
+/* Plain text links read as links: ink blue, underlined on hover. Links that
+   carry their own classes (nav, buttons, rows) keep their own colour. */
+html.ink-ui a:not([class]), html.ink-ui .ink-link { color: #1f3a93; text-underline-offset: 3px; }
+html.ink-ui a:not([class]):hover, html.ink-ui .ink-link:hover { color: #14286a; text-decoration: underline; }
+html.ink-ui.dark a:not([class]), html.ink-ui.dark .ink-link { color: #9db4ff; }
+html.ink-ui.dark a:not([class]):hover, html.ink-ui.dark .ink-link:hover { color: #c4d2ff; }

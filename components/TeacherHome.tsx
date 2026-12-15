@@ -147,7 +147,7 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
             </section>
 
             <section aria-labelledby="classes-title">
-                <Heading id="classes-title" title="Your classes" action={<Link to="/teacher" className="text-sm">Manage classes</Link>} />
+                <Heading id="classes-title" title="Your classes" action={<Link to="/teacher" className="ink-link text-sm">Manage classes</Link>} />
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[44rem] border-collapse text-left">
                         <thead>

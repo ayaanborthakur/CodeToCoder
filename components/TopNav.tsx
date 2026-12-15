@@ -36,6 +36,8 @@ const useDismiss = (open: boolean, close: () => void, ref: React.RefObject<HTMLE
 export const TopNav: React.FC<TopNavProps> = ({ theme, setTheme, starTargetRef, starBalance, todoCount, toGradeCount }) => {
     const { user, logout } = useAuth();
     const { pathname } = useLocation();
+    // The editor screens use the whole window; everywhere else the bar lines up with the page column.
+    const fullWidth = /^\/(lessons|practice\/|playground|ide|chat)/.test(pathname);
     const [menuOpen, setMenuOpen] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
@@ -83,7 +85,7 @@ export const TopNav: React.FC<TopNavProps> = ({ theme, setTheme, starTargetRef, 
 
     return (
         <header data-tour="sidebar" className="flex-shrink-0 bg-white dark:bg-gray-950 border-b border-gray-900 dark:border-gray-200 relative z-40">
-            <div className="px-4 sm:px-6 lg:px-8 flex items-center gap-6 lg:gap-8 h-[60px]">
+            <div className={`px-4 sm:px-6 flex items-center gap-6 lg:gap-8 h-[60px] ${fullWidth ? 'lg:px-8' : 'max-w-[1120px] mx-auto'}`}>
                 <Link to="/dashboard" className="no-hover font-mono text-[17px] font-medium text-gray-900 dark:text-white" aria-label="code2coder home">
                     code2coder
                 </Link>
