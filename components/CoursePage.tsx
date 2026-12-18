@@ -29,7 +29,7 @@ const LESSON_KIND: Record<string, string> = { learn: 'Read', quiz: 'Quiz', proje
 const kindOf = (l: Lesson) => LESSON_KIND[l.type ?? ''] ?? 'Code';
 
 const StatusIcon: React.FC<{ state: 'done' | 'current' | 'todo' }> = ({ state }) => state === 'done' ? (
-    <svg width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="Done" className="flex-shrink-0"><circle cx="12" cy="12" r="11" fill="#067647" /><path d="m7 12.5 3.2 3L17 9" fill="none" stroke="#fff" strokeWidth="2.4" /></svg>
+    <svg width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="Done" className="flex-shrink-0"><circle cx="12" cy="12" r="11" fill="currentColor" className="text-gray-900 dark:text-white" /><path d="m7 12.5 3.2 3L17 9" fill="none" stroke="currentColor" className="text-white dark:text-gray-900" strokeWidth="2.4" /></svg>
 ) : state === 'current' ? (
     <svg width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="Up next" className="flex-shrink-0 text-cyan-700 dark:text-cyan-400"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor" /></svg>
 ) : (

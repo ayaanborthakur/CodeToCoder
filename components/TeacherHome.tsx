@@ -116,7 +116,7 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
                         <h1 id="teacher-hero-title" className="text-[34px] sm:text-[44px] leading-[1.1] font-semibold tracking-[-0.02em] text-gray-900 dark:text-white">
                             {waiting.length > 0
                                 ? <><span className="ink-mark">{waiting.length}</span> {waiting.length === 1 ? 'submission is' : 'submissions are'} ready to grade.</>
-                                : "You're all caught up."}
+                                : <>You're all <span className="ink-mark">caught up</span>.</>}
                         </h1>
                         <p className="mt-3 text-[17px] text-gray-700 dark:text-gray-300">
                             {waiting.length > 0
@@ -171,7 +171,7 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
                                     <tr key={classroom.classId}>
                                         <td className={td}><Link to={`${base}/overview`} className="font-medium text-gray-900 dark:text-white hover:underline">{classroom.className}</Link></td>
                                         <td className={`${td} font-mono text-sm`}>{classroom.studentIds?.length ?? 0}</td>
-                                        <td className={`${td} font-mono text-sm`}>{classroom.joinCode}</td>
+                                        <td className={`${td} font-mono text-sm`}><span className="ink-mark text-gray-900 dark:text-white" title="Students type this code to join">{classroom.joinCode}</span></td>
                                         <td className={td}>
                                             <div className="font-mono text-xs text-gray-600 dark:text-gray-400 mb-1.5">{rate === null ? 'Nothing past due' : `${rate}%`}</div>
                                             <div className="h-1 bg-gray-200 dark:bg-gray-800" role="progressbar" aria-label="Past-due work handed in" aria-valuenow={rate ?? 0} aria-valuemin={0} aria-valuemax={100}>

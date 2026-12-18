@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 
 interface LoadingScreenProps {
@@ -11,76 +10,67 @@ interface LoadingScreenProps {
   };
 }
 
+/**
+ * Shown while the app loads: the wordmark, a thin moving bar, and a short
+ * checklist of what has finished loading. Black and white to match the app.
+ */
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({ status }) => {
   const [showSlowMessage, setShowSlowMessage] = useState(false);
 
   useEffect(() => {
-    // Show slow network message after 8 seconds
+    // After 8 seconds, say that the network is slow.
     const timer = setTimeout(() => setShowSlowMessage(true), 8000);
     return () => clearTimeout(timer);
   }, []);
 
+  const steps = status
+    ? [
+        { label: 'signing in', done: !status.auth },
+        { label: 'your progress', done: !status.progress },
+        { label: 'lessons', done: !status.playground && !status.quizzes },
+      ]
+    : [];
+
   return (
-    <div className="fixed inset-0 bg-gray-50 dark:bg-gray-950 flex flex-col items-center justify-center z-[9999] transition-colors duration-300">
-      
-      {/* Animated Logo Container */}
-      <div className="relative w-24 h-24 mb-12">
-        {/* Pulsing Glow */}
-        <div className="absolute inset-0 bg-cyan-500/20 rounded-full blur-2xl animate-pulse-slow"></div>
-        
-        {/* Rotating Outer Ring */}
-        <div className="absolute inset-0 border-4 border-cyan-500/20 border-t-cyan-500 rounded-full animate-spin"></div>
-        
-        {/* Inner Static/Logo Element */}
-        <div className="absolute inset-4 bg-white dark:bg-gray-900 rounded-full shadow-lg flex items-center justify-center p-4 border border-gray-100 dark:border-gray-800 z-10">
-           <svg 
-             viewBox="0 0 24 24" 
-             className="w-full h-full fill-current text-cyan-600 dark:text-cyan-400"
-           >
-             <path fill="currentColor" d="M14.25 2.25H9.75v3.75h4.5v-3.75zM5.63 4.88L2.25 8.25l2.65 2.65 3.38-3.37-2.65-2.65zM18.37 4.88l-2.65 2.65 3.38 3.37 2.65-2.65-3.38-3.37zM2.25 15.75l3.38 3.38 2.65-2.65-3.38-3.38-2.65 2.65zM18.37 19.13l3.38-3.38-2.65-2.65-3.38 3.38 2.65 2.65zM12 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-           </svg>
-        </div>
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed inset-0 bg-white dark:bg-gray-950 flex flex-col items-center justify-center z-[9999] text-gray-900 dark:text-white"
+      style={{ fontFamily: "'IBM Plex Sans', system-ui, sans-serif" }}
+    >
+      <p className="text-2xl font-medium mb-6" style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>
+        code2coder
+      </p>
+
+      <div className="relative w-48 h-[3px] bg-gray-200 dark:bg-gray-800 overflow-hidden mb-6" aria-hidden="true">
+        <div className="loading-bar absolute inset-y-0 w-1/3 bg-gray-900 dark:bg-white" />
       </div>
 
-      {/* Loading Text */}
-      <h2 className="text-2xl font-bold mb-6 tracking-tight text-cyan-600 dark:text-cyan-400">
-        Code2Coder
-      </h2>
-
-      {/* Status Indicators */}
-      {status && (
-        <div className="flex gap-2 mb-8">
-          <StatusDot active={!status.auth} label="Auth" />
-          <StatusDot active={!status.progress} label="Data" />
-          <StatusDot active={!status.playground || !status.quizzes} label="Assets" />
-        </div>
+      {steps.length > 0 && (
+        <ul
+          className="text-[13px] text-gray-500 dark:text-gray-400 space-y-1"
+          style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}
+        >
+          {steps.map(step => (
+            <li key={step.label} className={step.done ? 'text-gray-900 dark:text-white' : undefined}>
+              {step.done ? '[x]' : '[ ]'} {step.label}
+            </li>
+          ))}
+        </ul>
       )}
 
-      {/* Slow Message (Conditional) */}
-      <div className={`transition-all duration-500 overflow-hidden ${showSlowMessage ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'}`}>
-        <p className="text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800/50 px-4 py-2 rounded-full border border-gray-200 dark:border-gray-800">
-          Taking longer than usual... hang tight! 🚀
+      {showSlowMessage && (
+        <p className="mt-6 text-sm">
+          <span className="px-1.5 py-0.5" style={{ background: '#ffe45c', color: '#111' }}>Taking longer than usual.</span>{' '}
+          <span className="text-gray-500 dark:text-gray-400">Your connection may be slow.</span>
         </p>
-      </div>
+      )}
 
       <style>{`
-        @keyframes pulse-slow {
-          0%, 100% { opacity: 0.2; transform: scale(1); }
-          50% { opacity: 0.5; transform: scale(1.2); }
-        }
-        .animate-pulse-slow {
-          animation: pulse-slow 3s ease-in-out infinite;
-        }
+        @keyframes loading-bar { 0% { left: -33%; } 100% { left: 100%; } }
+        .loading-bar { animation: loading-bar 1.1s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .loading-bar { animation: none; left: 0; width: 100%; } }
       `}</style>
     </div>
   );
 };
-
-const StatusDot: React.FC<{ active: boolean; label: string }> = ({ active, label }) => (
-  <div className="flex flex-col items-center gap-2 w-16">
-    <div className={`w-2 h-2 rounded-full transition-all duration-500 ${active ? 'bg-cyan-500 animate-ping' : 'bg-green-500'}`}></div>
-    <span className={`text-xs font-medium uppercase tracking-wider transition-colors duration-300 ${active ? 'text-cyan-600 dark:text-cyan-400' : 'text-green-600 dark:text-green-400'}`}>
-      {label}
-    </span>
-  </div>
-);

@@ -1,6 +1,5 @@
 import React from 'react';
 import type { DailyChallenge } from '../types';
-import { Target, Gift, Clock, CheckCircle } from 'lucide-react';
 
 interface DailyChallengesWidgetProps {
     challenges: DailyChallenge[];
@@ -30,107 +29,46 @@ export const DailyChallengesWidget: React.FC<DailyChallengesWidgetProps> = ({
 
     if (isLoading) {
         return (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
-                <div className="animate-pulse space-y-3">
-                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
-                    <div className="h-12 bg-gray-200 dark:bg-gray-700 rounded"></div>
-                    <div className="h-12 bg-gray-200 dark:bg-gray-700 rounded"></div>
-                </div>
-            </div>
+            <section aria-busy="true" className="animate-pulse">
+                <div className="h-4 w-1/2 bg-gray-200 dark:bg-gray-800 mb-3" />
+                <div className="h-10 border-t border-gray-900 dark:border-gray-200" />
+            </section>
         );
     }
 
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                    <Target className="w-4 h-4 text-cyan-500" />
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">Today's Challenges</h3>
-                </div>
-                <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                    <Clock className="w-3 h-3" />
-                    <span>{getTimeUntilReset()}</span>
-                </div>
+        <section aria-labelledby="challenges-title">
+            <div className="flex items-baseline justify-between pb-2 border-b border-gray-900 dark:border-gray-200">
+                <h2 id="challenges-title" className="text-[13px] font-semibold uppercase tracking-[0.08em] text-gray-900 dark:text-white">Today's challenges</h2>
+                <span className="font-mono text-xs text-gray-500 dark:text-gray-400">resets in {getTimeUntilReset()}</span>
             </div>
-
-            {/* Challenges List */}
-            <div className="space-y-2">
-                {challenges.length === 0 ? (
-                    <p className="text-xs text-gray-500 dark:text-gray-400 text-center py-2">
-                        No challenges available
-                    </p>
-                ) : (
-                    challenges.slice(0, 3).map((challenge) => (
-                        <div
-                            key={challenge.id}
-                            className={`p-2 rounded-lg border ${
-                                challenge.completed
-                                    ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                                    : 'bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-600'
-                            }`}
-                        >
-                            <div className="flex items-start justify-between gap-2">
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-1.5">
-                                        {challenge.completed ? (
-                                            <CheckCircle className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
-                                        ) : (
-                                            <div className="w-3.5 h-3.5 rounded-full border-2 border-gray-300 dark:border-gray-500 flex-shrink-0" />
-                                        )}
-                                        <span className={`text-xs font-medium truncate ${
-                                            challenge.completed
-                                                ? 'text-green-700 dark:text-green-400 line-through'
-                                                : 'text-gray-700 dark:text-gray-300'
-                                        }`}>
-                                            {challenge.title}
-                                        </span>
-                                    </div>
-                                    
-                                    {/* Progress bar */}
-                                    {!challenge.completed && (
-                                        <div className="mt-1.5 ml-5">
-                                            <div className="flex items-center gap-2">
-                                                <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
-                                                    <div
-                                                        className="h-full bg-cyan-500 rounded-full transition-all duration-300"
-                                                        style={{ width: `${(challenge.progress / challenge.requirement.count) * 100}%` }}
-                                                    />
-                                                </div>
-                                                <span className="text-xs text-gray-500 dark:text-gray-400">
-                                                    {challenge.progress}/{challenge.requirement.count}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Reward/Claim button */}
-                                <div className="flex-shrink-0">
-                                    {challenge.completed && !challenge.claimed ? (
-                                        <button
-                                            onClick={() => onClaimReward(challenge.id)}
-                                            className="flex items-center gap-1 px-2 py-1 bg-yellow-400 hover:bg-yellow-300 text-yellow-900 rounded text-xs font-bold transition-colors"
-                                        >
-                                            <Gift className="w-3 h-3" />
-                                            +{challenge.reward}⭐
-                                        </button>
-                                    ) : challenge.claimed ? (
-                                        <span className="text-xs text-green-600 dark:text-green-400 font-medium">
-                                            ✓ Claimed
-                                        </span>
-                                    ) : (
-                                        <span className="text-xs text-gray-400 dark:text-gray-500">
-                                            +{challenge.reward}⭐
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    ))
-                )}
-            </div>
-        </div>
+            {challenges.length === 0 ? (
+                <p className="py-3 text-[15px] text-gray-600 dark:text-gray-400">No challenges today.</p>
+            ) : (
+                <ul>
+                    {challenges.slice(0, 3).map((challenge) => (
+                        <li key={challenge.id} className="flex items-center gap-3 py-3 border-b border-gray-200 dark:border-gray-800 text-[15px]">
+                            <span aria-hidden="true" className="font-mono text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap shrink-0">{challenge.completed ? '[x]' : '[ ]'}</span>
+                            <span className={`flex-1 min-w-0 truncate ${challenge.completed ? 'text-gray-500 dark:text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>
+                                {challenge.title}
+                            </span>
+                            {challenge.completed && !challenge.claimed ? (
+                                <button
+                                    onClick={() => onClaimReward(challenge.id)}
+                                    className="no-hover ink-mark font-mono text-xs text-gray-900 border border-gray-900 py-0.5 hover:bg-gray-900 hover:text-white"
+                                >
+                                    claim +{challenge.reward} stars
+                                </button>
+                            ) : (
+                                <span className="font-mono text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                    {challenge.claimed ? 'claimed' : `${challenge.progress}/${challenge.requirement.count} · +${challenge.reward}`}
+                                </span>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
     );
 };
 

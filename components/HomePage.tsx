@@ -246,7 +246,7 @@ const StudentHome: React.FC<HomePageProps & { onOpen: (v: HomeView) => void; due
                         <Link to="/practice">All practice problems</Link>
                         {' · '}
                         {mostRecentPlaygroundFile
-                            ? <button className="no-hover underline text-gray-900 dark:text-white" onClick={() => onPlaygroundResume(mostRecentPlaygroundFile.id)}>Open {mostRecentPlaygroundFile.name} in the playground</button>
+                            ? <button className="no-hover ink-link" onClick={() => onPlaygroundResume(mostRecentPlaygroundFile.id)}>Open {mostRecentPlaygroundFile.name} in the playground</button>
                             : <Link to="/playground">Open the playground</Link>}
                     </p>
                 </div>
@@ -255,7 +255,7 @@ const StudentHome: React.FC<HomePageProps & { onOpen: (v: HomeView) => void; due
                     <section>
                         <div className="flex items-end justify-between gap-3 mb-3">
                             <h2 className={label}>{user?.classId ? 'Due for your class' : 'To do'}</h2>
-                            {user?.classId && <Link to="/classroom" className="text-sm">My class</Link>}
+                            {user?.classId && <Link to="/classroom" className="ink-link text-sm">My class</Link>}
                         </div>
                         {!user?.classId ? (
                             <p className={`${rule} pt-4 text-[15px] text-gray-600 dark:text-gray-400`}>Join a class with your teacher's code to see assignments here. <Link to="/classroom">Join a class</Link></p>

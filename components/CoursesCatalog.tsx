@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { ArrowRight, CheckCircle2, Lock, Clock } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { Module } from '../types';
 import { COURSES, getCourseProgress, isCourseUnlocked, resolveCourseModuleIds } from '../data/coursesData';
-import { Page, PageHeader, Pill, ProgressBar } from './ui';
+import { Page, PageHeader } from './ui';
 
 interface CoursesCatalogProps {
     modules: Module[];
@@ -14,7 +14,7 @@ interface CoursesCatalogProps {
 }
 
 /**
- * Every course in order, as cards: what it covers, how far along you are,
+ * Every course in order, as a ruled list: what it covers, how far along you are,
  * and whether it's open yet.
  */
 export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ modules, completedLessons, onSelectCourse, unlockedCourseIds, isTeacher = false }) => {
@@ -41,56 +41,49 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ modules, complet
                     ? 'Every course your students can take. Open one to preview lessons and assign them.'
                     : `Take them in order: each course opens when you finish most of the one before.${total ? ` You've done ${done} of ${total} lessons.` : ''}`}
             />
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            <ol>
                 {rows.map(({ course, progress, unlocked, moduleCount, complete, open }, i) => {
                     const pct = progress.total ? Math.round(progress.fraction * 100) : 0;
                     const started = progress.completed > 0;
                     const prereq = COURSES.find(c => c.id === course.prerequisiteCourseId)?.title;
+                    const soon = course.comingSoon || (unlocked && progress.total === 0);
+                    const action = complete && !isTeacher ? 'Review' : isTeacher ? 'Preview and assign' : started ? 'Continue' : 'Start';
                     return (
-                        <button
-                            key={course.id}
-                            onClick={() => open && onSelectCourse(course.id)}
-                            disabled={!open}
-                            className={`no-hover group text-left rounded-2xl border overflow-hidden flex flex-col ${open
-                                ? 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-cyan-600 hover:shadow-md'
-                                : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 cursor-not-allowed'}`}
-                        >
-                            <div className={`h-2 ${course.accentColor} ${open ? '' : 'opacity-30'}`} />
-                            <div className="p-6 flex flex-col gap-4 flex-1">
-                                <div className="flex items-start gap-4">
-                                    <span className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 bg-gray-100 dark:bg-gray-700 ${open ? '' : 'grayscale opacity-60'}`} aria-hidden="true">{course.icon}</span>
-                                    <span className="min-w-0">
-                                        <span className="block text-sm font-semibold text-gray-500 dark:text-gray-400">Course {i + 1}</span>
-                                        <span className={`block text-xl font-bold ${open ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{course.title}</span>
-                                    </span>
-                                </div>
-                                <p className="text-gray-600 dark:text-gray-400 flex-1">{course.description}</p>
-
-                                {course.comingSoon || (unlocked && progress.total === 0) ? (
-                                    <Pill tone="warning" icon={<Clock className="w-3.5 h-3.5" />} className="self-start">{course.comingSoon ? 'Coming soon' : 'Lessons on the way'}</Pill>
-                                ) : !unlocked ? (
-                                    <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400"><Lock className="w-4 h-4" />Finish {prereq} to open</p>
-                                ) : (
-                                    <div>
-                                        <div className="flex justify-between text-sm mb-1.5">
-                                            <span className="text-gray-600 dark:text-gray-400">{moduleCount} {moduleCount === 1 ? 'module' : 'modules'} · {progress.total} lessons</span>
-                                            {!isTeacher && <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{pct}%</span>}
-                                        </div>
-                                        {!isTeacher && <ProgressBar value={progress.completed} max={Math.max(progress.total, 1)} tone={complete ? 'success' : 'accent'} label={`${course.title} progress`} />}
-                                    </div>
-                                )}
-
-                                {open && !course.comingSoon && progress.total > 0 && (
-                                    <span className="inline-flex items-center gap-1.5 font-semibold text-cyan-700 dark:text-cyan-400">
-                                        {complete && !isTeacher ? <><CheckCircle2 className="w-4 h-4 text-green-600" />Review</> : isTeacher ? 'Preview and assign' : started ? 'Continue' : 'Start'}
-                                        <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                                    </span>
-                                )}
-                            </div>
-                        </button>
+                        <li key={course.id} className="border-b border-gray-200 dark:border-gray-800">
+                            <button
+                                onClick={() => open && onSelectCourse(course.id)}
+                                disabled={!open}
+                                className={`no-hover group w-full text-left grid grid-cols-[3rem_1fr] sm:grid-cols-[3rem_1fr_14rem_11rem] gap-x-4 gap-y-2 items-center py-5 ${open ? 'hover:bg-gray-50 dark:hover:bg-gray-900' : 'cursor-not-allowed'}`}
+                            >
+                                <span className="font-mono text-sm text-gray-500 dark:text-gray-400 self-start pt-1">{String(i + 1).padStart(2, '0')}</span>
+                                <span className="min-w-0">
+                                    <span className={`block text-lg font-semibold ${open && !soon ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{course.title}</span>
+                                    <span className="block text-[15px] text-gray-600 dark:text-gray-400">{course.description}</span>
+                                </span>
+                                <span className="col-start-2 sm:col-start-auto font-mono text-[13px] text-gray-600 dark:text-gray-400">
+                                    {soon ? (
+                                        <span className="ink-mark text-gray-900 dark:text-white">{course.comingSoon ? 'coming soon' : 'lessons on the way'}</span>
+                                    ) : !unlocked ? (
+                                        <>locked · finish {prereq} first</>
+                                    ) : (
+                                        <>
+                                            <span className="block mb-1.5">{isTeacher ? `${moduleCount} modules · ${progress.total} lessons` : `${progress.completed} / ${progress.total} lessons · ${pct}%`}</span>
+                                            {!isTeacher && <span className="block h-1 bg-gray-200 dark:bg-gray-800"><span className="block h-1 bg-gray-900 dark:bg-white" style={{ width: `${pct}%` }} /></span>}
+                                        </>
+                                    )}
+                                </span>
+                                <span className="col-start-2 sm:col-start-auto sm:text-right text-[15px]">
+                                    {open && !soon && (
+                                        <span className="inline-flex items-center gap-1.5 font-medium text-gray-900 dark:text-white group-hover:underline underline-offset-4">
+                                            {action}<ArrowRight className="w-4 h-4" aria-hidden="true" />
+                                        </span>
+                                    )}
+                                </span>
+                            </button>
+                        </li>
                     );
                 })}
-            </div>
+            </ol>
         </Page>
     );
 };
