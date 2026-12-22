@@ -51,26 +51,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[9999]" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[9999]" onClick={onClose}>
       <div
-        className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-8 max-w-md w-full border border-gray-200 dark:border-gray-800 animate-scale-in relative overflow-hidden"
+        className="bg-white dark:bg-gray-900 rounded-lg p-8 max-w-sm w-full border border-gray-200 dark:border-gray-800 relative"
         onClick={e => e.stopPropagation()}
       >
         {/* Decorative background elements */}
-        <div className="absolute top-0 left-0 w-full h-1 bg-cyan-500"></div>
-        <div className="absolute -top-24 -right-24 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="relative z-10">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2 text-center tracking-tight">
-            Welcome Back
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+            Sign in to code2coder
           </h2>
-          <p className="text-gray-500 dark:text-gray-400 text-center mb-8">
-            Sign in to continue your coding journey
-          </p>
 
           {error && (
-            <div className="mb-6 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 rounded-xl text-sm font-medium flex items-center gap-2">
+            <div className="mb-6 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 rounded-md text-sm font-medium flex items-center gap-2">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               {error}
             </div>
@@ -80,7 +74,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             <button
               onClick={handleGoogleLogin}
               disabled={isLoading}
-              className="w-full py-2.5 px-4 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 font-medium rounded-xl transition-all flex items-center justify-center gap-3 group hover:shadow-md transform hover:-translate-y-0.5 active:translate-y-0 hover:border-gray-400 dark:hover:border-gray-600"
+              className="w-full py-2.5 px-4 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 font-medium rounded-md transition-all flex items-center justify-center gap-3 group hover:shadow-md transform hover:-translate-y-0.5 active:translate-y-0 hover:border-gray-400 dark:hover:border-gray-600"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -104,7 +98,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 outline-none text-gray-900 dark:text-white transition-all placeholder-gray-400"
+                  className="w-full px-4 py-2.5 rounded-md bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 outline-none text-gray-900 dark:text-white transition-all placeholder-gray-400"
                   placeholder="hello@example.com"
                   required
                 />
@@ -116,7 +110,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   type="password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 outline-none text-gray-900 dark:text-white transition-all placeholder-gray-400"
+                  className="w-full px-4 py-2.5 rounded-md bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 outline-none text-gray-900 dark:text-white transition-all placeholder-gray-400"
                   placeholder="••••••••"
                   required
                   minLength={6}
@@ -126,7 +120,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-bold rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+                className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-semibold rounded-md disabled:opacity-70 disabled:cursor-not-allowed mt-2"
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center gap-2">

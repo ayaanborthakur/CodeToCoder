@@ -24,10 +24,10 @@ export const LessonTopBar: React.FC<{
     const navButton = 'no-hover inline-flex items-center h-8 px-3 rounded-md border border-gray-200 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed';
 
     return (
-        <header data-tour="lesson-bar" className="flex-shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 h-12 bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 text-sm">
-            <Link to="/dashboard" className="no-hover font-bold text-gray-900 dark:text-white mr-1">code2coder</Link>
-            <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
-            <Link to={courseHref} className="no-hover text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white truncate max-w-[12rem]">
+        <header data-tour="lesson-bar" className="flex-shrink-0 flex flex-nowrap items-center gap-x-2 sm:gap-x-3 px-3 sm:px-4 h-12 min-w-0 overflow-hidden bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 text-sm">
+            <Link to="/dashboard" className="no-hover hidden sm:inline font-bold text-gray-900 dark:text-white mr-1">code2coder</Link>
+            <span className="hidden sm:inline text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
+            <Link to={courseHref} className="no-hover flex-shrink-0 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white truncate max-w-[12rem]">
                 <span className="hidden sm:inline">{courseTitle}</span><span className="sm:hidden">Course</span>
             </Link>
             {module.title !== courseTitle && <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>}
@@ -50,7 +50,7 @@ export const LessonTopBar: React.FC<{
             </ol>
             <span className="flex-1" />
             <span className="hidden lg:inline font-mono text-xs text-gray-500">{index + 1} / {module.lessons.length}</span>
-            <div className="flex gap-2">
+            <div className="flex gap-2 flex-shrink-0">
                 <button onClick={onPrevious} disabled={!hasPrevious} className={navButton}>Back</button>
                 <button onClick={onNext} disabled={!hasNext} className={`${navButton} !border-transparent !bg-gray-900 !text-white dark:!bg-gray-100 dark:!text-gray-950`}>Next</button>
             </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookPlus, Megaphone, Plus, QrCode, Users } from 'lucide-react';
+import { Plus, Users } from 'lucide-react';
 import type { TeacherClassData } from '../hooks/useTeacherClasses';
 import type { StudentProgress } from '../services/classroomProgressService';
 import { assignmentState, assignmentTargets, isAssignmentDone, loadClassroomStudents } from '../services/classroomProgressService';
@@ -109,45 +109,32 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
     const pending = loadingStudents ? '…' : undefined;
 
     const quickActions = [
-        { to: one ? `/teacher/${first}/assignments/new` : '/lessons', icon: <BookPlus className="w-5 h-5" />, title: 'Assign a lesson', text: 'Pick a lesson or practice item' },
-        { to: one ? `/teacher/${first}/stream` : '/teacher', icon: <Megaphone className="w-5 h-5" />, title: 'Post an announcement', text: 'Shows on the class stream' },
-        { to: one ? `/teacher/${first}/students` : '/teacher', icon: <QrCode className="w-5 h-5" />, title: 'Add students', text: 'Share the join code or QR' },
+        { to: one ? `/teacher/${first}/assignments/new` : '/lessons', title: 'Assign a lesson', text: 'Pick a lesson or practice item' },
+        { to: one ? `/teacher/${first}/stream` : '/teacher', title: 'Post an announcement', text: 'Shows on the class stream' },
+        { to: one ? `/teacher/${first}/students` : '/teacher', title: 'Add students', text: 'Share the join code or QR' },
     ];
 
     return (
+        <>
+            <header className="mb-6 min-h-[3rem] pb-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-gray-200 dark:border-gray-800 text-sm">
+                <h1 className="text-[0.9375rem] font-semibold text-gray-900 dark:text-white">Today</h1>
+                <span className="font-mono text-xs text-gray-500">{new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                <span className="hidden sm:block w-px h-4 bg-gray-200 dark:bg-gray-800" aria-hidden="true" />
+                <HeroStat to="/grading" label="To grade" value={waiting.length} />
+                <HeroStat to={one ? `/teacher/${first}/gradebook` : '/teacher'} label="Missing" value={pending ?? missing} warn={!pending && missing > 0} />
+                <HeroStat to={one ? `/teacher/${first}/activity` : '/teacher'} label="Active today" value={pending ?? `${activeToday}/${totalStudents}`} />
+                <HeroStat to="/calendar" label="Due this week" value={upcoming.length} />
+                {waiting.length > 0 && <span className="font-mono text-xs text-gray-500">oldest {timeAgo(waiting[0].s.submittedAt, now).toLowerCase()}</span>}
+                <span className="flex-1" />
+                <Link
+                    to={waiting.length > 0 ? '/grading' : one ? `/teacher/${first}/assignments/new` : '/lessons'}
+                    className="no-hover inline-flex items-center justify-center h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold w-full sm:w-auto"
+                >
+                    {waiting.length > 0 ? 'Start grading' : 'Assign something'}
+                </Link>
+            </header>
         <div className="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-8 items-start">
             <div className="min-w-0 space-y-10">
-                <section aria-labelledby="teacher-hero-title" className="rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-6 sm:p-8">
-                    <div className="flex flex-wrap items-center gap-6">
-                        <div className="flex-1 min-w-[16rem]">
-                            <div className="text-sm font-semibold text-cyan-700 dark:text-cyan-400">
-                                {teacherClasses.length} {teacherClasses.length === 1 ? 'class' : 'classes'} · {totalStudents} {totalStudents === 1 ? 'student' : 'students'}
-                            </div>
-                            <h2 id="teacher-hero-title" className="mt-1 text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-                                {waiting.length > 0
-                                    ? `${waiting.length} ${waiting.length === 1 ? 'submission is' : 'submissions are'} ready to grade`
-                                    : "You're all caught up"}
-                            </h2>
-                            <p className="mt-1 text-gray-600 dark:text-gray-400">
-                                {waiting.length > 0
-                                    ? `Oldest handed in ${timeAgo(waiting[0].s.submittedAt, now).toLowerCase()}.`
-                                    : 'New work shows up here as students hand it in.'}
-                            </p>
-                        </div>
-                        <Link
-                            to={waiting.length > 0 ? '/grading' : one ? `/teacher/${first}/assignments/new` : '/lessons'}
-                            className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-lg font-semibold"
-                        >
-                            {waiting.length > 0 ? 'Start grading' : 'Assign something'} <ArrowRight className="w-5 h-5" />
-                        </Link>
-                    </div>
-                    <dl className="mt-6 pt-5 border-t border-gray-100 dark:border-gray-700 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        <HeroStat to="/grading" label="To grade" value={waiting.length} />
-                        <HeroStat to={one ? `/teacher/${first}/gradebook` : '/teacher'} label="Missing work" value={pending ?? missing} warn={!pending && missing > 0} />
-                        <HeroStat to={one ? `/teacher/${first}/activity` : '/teacher'} label="Active today" value={pending ?? `${activeToday} / ${totalStudents}`} />
-                        <HeroStat to="/calendar" label="Due this week" value={upcoming.length} />
-                    </dl>
-                </section>
 
                 <Section title="Your classes" action={<Link to="/teacher" className="font-semibold">Manage classes</Link>}>
                     <div className="grid sm:grid-cols-2 gap-4">
@@ -159,9 +146,9 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
                             const base = `/teacher/${classroom.classId}`;
                             const rate = st?.handedInRate ?? null;
                             return (
-                                <div key={classroom.classId} className="rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-cyan-600 dark:hover:border-cyan-500 p-6 flex flex-col gap-3">
+                                <div key={classroom.classId} className="rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-gray-400 dark:hover:border-gray-600 p-5 flex flex-col gap-3">
                                     <div className="flex items-center justify-between gap-3">
-                                        <Link to={`${base}/overview`} className="no-hover text-xl font-bold text-gray-900 dark:text-white hover:text-cyan-700 dark:hover:text-cyan-400 truncate">{classroom.className}</Link>
+                                        <Link to={`${base}/overview`} className="no-hover text-base font-semibold text-gray-900 dark:text-white hover:underline truncate">{classroom.className}</Link>
                                         <Pill tone={toGrade > 0 ? 'info' : 'success'}>{toGrade > 0 ? `${toGrade} to grade` : 'All graded'}</Pill>
                                     </div>
                                     <span className="text-gray-600 dark:text-gray-400">
@@ -234,8 +221,7 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
                 <Section title="Quick actions">
                     <div className="grid sm:grid-cols-3 gap-4">
                         {quickActions.map(q => (
-                            <Link key={q.title} to={q.to} className="no-hover rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-cyan-600 dark:hover:border-cyan-500 p-5 flex items-center gap-4">
-                                <span className="w-11 h-11 rounded-xl bg-cyan-50 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 flex items-center justify-center flex-shrink-0">{q.icon}</span>
+                            <Link key={q.title} to={q.to} className="no-hover rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-gray-400 dark:hover:border-gray-600 px-4 py-3 flex items-center gap-4">
                                 <span className="min-w-0">
                                     <span className="block font-semibold text-gray-900 dark:text-white">{q.title}</span>
                                     <span className="block text-sm text-gray-600 dark:text-gray-400">{q.text}</span>
@@ -293,20 +279,21 @@ export const TeacherHome: React.FC<{ teacherClasses: TeacherClassData[] }> = ({ 
                 </SideCard>
             </aside>
         </div>
+        </>
     );
 };
 
 const HeroStat: React.FC<{ to: string; label: string; value: React.ReactNode; warn?: boolean }> = ({ to, label, value, warn }) => (
-    <Link to={to} className="no-hover group">
-        <dt className="text-sm text-gray-600 dark:text-gray-400 group-hover:text-cyan-700 dark:group-hover:text-cyan-400">{label}</dt>
-        <dd className={`mt-0.5 text-2xl font-bold tabular-nums ${warn ? 'text-red-700 dark:text-red-400' : 'text-gray-900 dark:text-white'}`}>{value}</dd>
+    <Link to={to} className="no-hover hover:underline underline-offset-2">
+        <span className="text-gray-500 dark:text-gray-400">{label}</span>{' '}
+        <span className={`font-mono ${warn ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'}`}>{value}</span>
     </Link>
 );
 
 const SideCard: React.FC<{ title: string; action?: React.ReactNode; children: React.ReactNode }> = ({ title, action, children }) => (
     <Card padded={false} className="overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-gray-700">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">{title}</h2>
+        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h2>
             {action}
         </div>
         {children}

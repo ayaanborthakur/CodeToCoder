@@ -63,7 +63,7 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
             {view === 'stats' && <><PageHeader title="My stats" /><AnalyticsDashboard /></>}
             {view === 'review' && <><PageHeader title="Review" description="Lessons worth another look, based on your quiz answers." /><ReviewTab onSelectLesson={props.onSelectLesson} /></>}
             {view === 'home' && (isTeacher
-                ? <><PageHeader title="Today" meta={new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} /><TeacherHome teacherClasses={props.teacherClasses} /></>
+                ? <><TeacherHome teacherClasses={props.teacherClasses} /></>
                 : <StudentHome {...props} />)}
         </Page>
     );
@@ -160,7 +160,7 @@ const StudentHome: React.FC<HomePageProps> = ({
                 <span className="flex-1" />
                 {next && (
                     <button onClick={() => onSelectLesson(next.module.id, next.lesson.id)}
-                        className="no-hover inline-flex items-center h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold max-w-full">
+                        className="no-hover inline-flex items-center justify-center h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold w-full sm:w-auto max-w-full">
                         <span className="truncate">{next.started ? `Resume: ${next.lesson.title}` : 'Start lesson 1'}</span>
                     </button>
                 )}

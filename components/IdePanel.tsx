@@ -25,6 +25,8 @@ interface IdePanelProps {
     backButtonLabel?: string;
     enableAutocomplete?: boolean;
     onToggleAutocomplete?: () => void;
+    /** Shown after Run, e.g. Submit for assigned work. */
+    extraAction?: React.ReactNode;
 }
 
 
@@ -74,6 +76,7 @@ const FileNameEditor: React.FC<{ name: string; onChange: (newName: string) => vo
 
 
 export const IdePanel: React.FC<IdePanelProps> = ({
+    extraAction,
     code,
     setCode,
     onRunCode,
@@ -351,6 +354,7 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                             label={isLoading ? 'Running…' : 'Run'}
                             variant="primary"
                         />
+                        {extraAction}
                     </div>
                 )}
             </div>

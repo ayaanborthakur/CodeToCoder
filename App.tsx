@@ -11,7 +11,7 @@ import { LessonSidePanel, type SideTab } from './components/LessonSidePanel';
 import { LessonTopBar } from './components/LessonTopBar';
 import { LessonCompleteCard, type LessonCompleteInfo } from './components/LessonCompleteCard';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { AssignmentBar } from './components/AssignmentBar';
+import { AssignmentBar, AssignmentSubmitButton } from './components/AssignmentBar';
 import { useClassAssignments } from './hooks/useClassAssignments';
 import { isClosed } from './hooks/useClassAssignments';
 import { useTeacherClasses } from './hooks/useTeacherClasses';
@@ -242,6 +242,8 @@ const App: React.FC = () => {
     const [isResetModalOpen, setIsResetModalOpen] = useState(false);
     const [isChatLoading, setIsChatLoading] = useState<boolean>(false);
     const [isTerminalLoading, setIsTerminalLoading] = useState<boolean>(false);
+    /** How long the last run took, shown in the console header. Includes time waiting on input(). */
+    const [lastRunMs, setLastRunMs] = useState<number | null>(null);
     const [isNavOpen, setIsNavOpen] = useState<boolean>(false);
     const [showTutorial, setShowTutorial] = useState<boolean>(false);
     const [isFlowchartMode, setIsFlowchartMode] = useState(false);
@@ -1182,6 +1184,7 @@ const App: React.FC = () => {
         if (!contextItem && currentView !== 'practice') return;
 
         setIsTerminalLoading(true);
+        setLastRunMs(null);
         setTerminalOutput('Running code...\n');
         setActiveBottomTab('terminal');
         setLintIssues([]);
@@ -1191,6 +1194,7 @@ const App: React.FC = () => {
             const { runPythonCode } = await import('./services/pyodideService');
 
             // We use callbacks to stream output and handle input
+            const runStart = performance.now();
             const result = await runPythonCode(code, {
                 onOutput: (text) => setTerminalOutput(prev => prev + text),
                 onError: (err) => setTerminalOutput(prev => prev + '\nError: ' + err),
@@ -1200,6 +1204,7 @@ const App: React.FC = () => {
                     setInputPromiseResolve(() => callback);
                 }
             });
+            setLastRunMs(Math.round(performance.now() - runStart));
 
             // 2. Store context for the Hint button (no auto AI call — student requests hints explicitly)
             {
@@ -1375,6 +1380,7 @@ const App: React.FC = () => {
         if (isTerminalLoading || !activePlaygroundFileId) return;
 
         setIsTerminalLoading(true);
+        setLastRunMs(null);
         setTerminalOutput('Running code...\n');
         setActiveBottomTab('terminal');
         setLintIssues([]);
@@ -1388,6 +1394,7 @@ const App: React.FC = () => {
             // 1. Run Code Locally, streaming output into the terminal (same as lessons,
             // so input() works here too)
             const { runPythonCode } = await import('./services/pyodideService');
+            const runStart = performance.now();
             const result = await runPythonCode(playgroundEditorCode, {
                 onOutput: (text) => setTerminalOutput(prev => prev + text),
                 onError: (err) => setTerminalOutput(prev => prev + '\nError: ' + err),
@@ -1397,6 +1404,7 @@ const App: React.FC = () => {
                     setInputPromiseResolve(() => callback);
                 }
             });
+            setLastRunMs(Math.round(performance.now() - runStart));
 
             // 2. Keep the output with the file so it shows next time it opens
             updateFile(activePlaygroundFileId, { terminalOutput: result.output });
@@ -1818,11 +1826,9 @@ const App: React.FC = () => {
     const openItemFinished = isClassroom
         ? !!currentLesson && completedLessons.has(currentLesson.id)
         : !!activePracticeItem && completedPracticeItems.has(activePracticeItem.id);
-    const assignmentBar = openAssignment && (
-        <AssignmentBar
-            assignment={openAssignment}
+    const assignmentSubmit = openAssignment && (
+        <AssignmentSubmitButton
             submission={classAssignments.submissions.get(openAssignment.id)}
-            finished={openItemFinished}
             closed={isClosed(openAssignment, classAssignments.classroom)}
             onSubmit={() => classAssignments.submit(openAssignment, {
                 code,
@@ -1842,6 +1848,15 @@ const App: React.FC = () => {
     const isQuizMode = (isClassroom && activeLesson?.type === 'quiz') || (isPractice && activePracticeItem?.type === 'quiz');
     const isLearnMode = isClassroom && activeLesson?.type === 'learn';
     const isClassroomQuiz = isClassroom && activeLesson?.type === 'quiz';
+    const assignmentBar = openAssignment && (
+        <AssignmentBar
+            assignment={openAssignment}
+            submission={classAssignments.submissions.get(openAssignment.id)}
+            finished={openItemFinished}
+            closed={isClosed(openAssignment, classAssignments.classroom)}
+            action={isQuizMode ? assignmentSubmit : undefined}
+        />
+    );
 
     const isPracticeQuiz = isPractice && activePracticeItem?.type === 'quiz';
 
@@ -2028,14 +2043,12 @@ const App: React.FC = () => {
                                                 setActivePracticeItem(null);
                                                 navigate('/practice');
                                             }}
-                                            className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-cyan-600 dark:text-gray-400 dark:hover:text-cyan-400 transition-colors border border-transparent hover:border-gray-200 dark:hover:border-gray-700 rounded-md"
+                                            className="no-hover px-2 py-1 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                                         >
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-                                            </svg>
-                                            Back
+                                            Practice
                                         </button>
-                                        <h2 className="font-bold text-gray-800 dark:text-gray-200 text-sm mr-4">{activeContentItem.title}</h2>
+                                        <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
+                                        <h2 className="font-semibold text-gray-900 dark:text-white text-sm mr-4">{activeContentItem.title}</h2>
                                     </div>
                                 )}
                                 {assignmentBar}
@@ -2125,6 +2138,7 @@ const App: React.FC = () => {
                                         backButtonLabel={isPlayground ? "Files" : (isPractice ? "Back" : undefined)}
                                         enableAutocomplete={isPlayground && isPlaygroundAutocompleteEnabled}
                                         onToggleAutocomplete={isPlayground ? () => setIsPlaygroundAutocompleteEnabled(prev => !prev) : undefined}
+                                        extraAction={isPlayground ? undefined : assignmentSubmit}
                                     />
                                 </div>
 
@@ -2146,6 +2160,7 @@ const App: React.FC = () => {
                                         onRequestHint={handleRequestHint}
                                         isHintLoading={isHintLoading}
                                         aiCreditsLeft={aiCreditsLeft}
+                                        lastRunMs={lastRunMs}
                                     />
                                 </div>
                             </div>
@@ -2170,12 +2185,10 @@ const App: React.FC = () => {
                             {isMobile && panelsCollapsed.chat && !isQuizMode && (
                                 <button
                                     onClick={() => handleToggleCollapse('chat')}
-                                    className="fixed bottom-20 right-4 z-20 bg-amber-500 text-[#1A1206] p-3 rounded-full shadow-lg hover:bg-amber-400 transition-colors"
-                                    aria-label="Open AI Chat"
+                                    className="no-hover fixed bottom-20 right-4 z-20 h-9 px-3 rounded-md text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900 border border-gray-700 dark:border-gray-300"
+                                    aria-label="Open the tutor"
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z" />
-                                    </svg>
+                                    Tutor
                                 </button>
                             )}
 
@@ -2352,7 +2365,7 @@ const App: React.FC = () => {
                         <button onClick={() => setMobileNavOpen(true)} className="no-hover p-2.5 -ml-1 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Open navigation">
                             <Menu className="w-6 h-6" />
                         </button>
-                        <span className="font-bold text-lg text-gray-900 dark:text-white">Code2Coder</span>
+                        <span className="font-bold text-base text-gray-900 dark:text-white">code2coder</span>
                     </div>
                 )}
                 <div className="flex-1 flex overflow-hidden relative">

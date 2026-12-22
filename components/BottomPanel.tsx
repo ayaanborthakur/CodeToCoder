@@ -20,6 +20,8 @@ interface BottomPanelProps {
     onRequestHint?: () => void;
     isHintLoading?: boolean;
     aiCreditsLeft?: number;
+    /** Milliseconds the last run took. */
+    lastRunMs?: number | null;
 }
 
 
@@ -67,6 +69,7 @@ export const BottomPanel: React.FC<BottomPanelProps & {
     onRequestHint,
     isHintLoading = false,
     aiCreditsLeft = 5,
+    lastRunMs = null,
 }) => {
 
     const isTerminal = activeTab === 'terminal';
@@ -101,7 +104,12 @@ export const BottomPanel: React.FC<BottomPanelProps & {
                         )}
                     </div>
                 )}
-                <div className={`${isCollapsed ? 'w-full flex justify-end' : ''}`}>
+                <div className={`flex items-center gap-3 ${isCollapsed ? 'w-full justify-end' : ''}`}>
+                    {!isCollapsed && isTerminal && (
+                        <span className="font-mono text-xs text-gray-500" aria-live="polite">
+                            {isTerminalLoading ? 'running…' : lastRunMs != null ? `ran in ${lastRunMs < 1000 ? `${lastRunMs} ms` : `${(lastRunMs / 1000).toFixed(1)} s`}` : ''}
+                        </span>
+                    )}
                     <button
                         onClick={onToggleCollapse}
                         className={`p-1 rounded-md transition-colors ${isTerminal
