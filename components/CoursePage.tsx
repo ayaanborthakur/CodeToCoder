@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award, BookOpen, ClipboardCheck, Lock } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Lock } from 'lucide-react';
 import type { Assignment, Lesson, Module, Submission } from '../types';
 import { COURSES, resolveCourseModuleIds, getCourseProgress, isCourseUnlocked } from '../data/coursesData';
 import { AssignDialog } from './AssignDialog';
@@ -90,33 +90,27 @@ export const CoursePage: React.FC<CoursePageProps> = ({
 
     return (
         <Page width="wide">
-            <nav aria-label="Breadcrumb" className="mb-4 text-gray-600 dark:text-gray-400">
-                <button onClick={onBackToCatalog} className="no-hover font-medium text-cyan-700 dark:text-cyan-400 hover:underline">Courses</button>
-                <span className="mx-2" aria-hidden="true">/</span>{course.title}
-            </nav>
-
-            <header className="rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-6 sm:p-8 flex flex-wrap items-center gap-6 mb-8">
-                <div className="flex-1 min-w-[18rem]">
-                    <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white">{course.title}</h1>
-                    <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">{course.description}</p>
-                    {unlocked && !course.comingSoon && progress.total > 0 && (
-                        <div className="mt-5 flex items-center gap-3 max-w-xl">
-                            <ProgressBar value={progress.completed} max={progress.total} className="flex-1 !h-2.5" label="Course progress" />
-                            <span className="font-medium text-gray-600 dark:text-gray-400 tabular-nums">{progress.completed} of {progress.total} lessons</span>
-                        </div>
-                    )}
-                </div>
+            <header className="mb-6 min-h-[3rem] pb-3 flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-gray-200 dark:border-gray-800 text-[0.9375rem]">
+                <button onClick={onBackToCatalog} className="no-hover text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Courses</button>
+                <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
+                <h1 className="font-semibold text-gray-900 dark:text-white truncate min-w-0">{course.title}</h1>
+                {unlocked && !course.comingSoon && progress.total > 0 && (
+                    <span className="ml-2 flex items-center gap-2">
+                        <ProgressBar value={progress.completed} max={progress.total} className="w-28 !h-1" label="Course progress" />
+                        <span className="font-mono text-xs text-gray-500">{progress.completed}/{progress.total}</span>
+                    </span>
+                )}
+                <span className="flex-1" />
                 {unlocked && next && !isTeacher && (
-                    <Link to={`/lessons/${next.module.id}/${next.lesson.id}`} className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-lg font-semibold">
-                        {progress.completed > 0 ? 'Continue' : 'Start'}: {next.lesson.title} <ArrowRight className="w-5 h-5" />
+                    <Link to={`/lessons/${next.module.id}/${next.lesson.id}`} className="no-hover inline-flex items-center h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">
+                        {progress.completed > 0 ? 'Continue' : 'Start'}: {next.lesson.title}
                     </Link>
                 )}
                 {unlocked && !isTeacher && progress.total > 0 && progress.completed === progress.total && (
-                    <Link to={`/certificate/${course.id}`} className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-lg font-semibold">
-                        <Award className="w-5 h-5" /> Get your certificate
-                    </Link>
+                    <Link to={`/certificate/${course.id}`} className="no-hover inline-flex items-center h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">Get your certificate</Link>
                 )}
             </header>
+            {course.description && <p className="-mt-2 mb-6 max-w-3xl text-gray-600 dark:text-gray-400">{course.description}</p>}
 
             {!unlocked && (
                 <EmptyState icon={<Lock className="w-5 h-5" />} title="This course is locked" description={<>Finish <span className="font-semibold">{COURSES.find(c => c.id === course.prerequisiteCourseId)?.title}</span> to unlock it.</>} />

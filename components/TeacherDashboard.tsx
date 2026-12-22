@@ -37,6 +37,7 @@ import { assignmentTitle, assignmentSubtitle, dueLabel } from '../utils/assignme
 import { getSchool, listSchoolsForRegistrar, listPendingJoinRequests, approveSchoolJoin, rejectSchoolJoin, type PendingSchoolJoin } from '../services/schoolService';
 import {
     Page,
+    PageHeader,
     Section,
     Card,
     List,
@@ -197,22 +198,11 @@ const ClassesList: React.FC<{
 
     return (
         <Page width="full">
-            <header className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="min-w-0">
-                    <p className="text-base font-medium text-gray-500 dark:text-gray-400">Teacher</p>
-                    <h1 className="mt-1 text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">Your classes</h1>
-                    <p className="mt-2 text-base sm:text-lg text-gray-600 dark:text-gray-400">
-                        {active.length === 0
-                            ? 'Create a class to get a join code for your students.'
-                            : `${active.length} ${active.length === 1 ? 'class' : 'classes'} · ${totalStudents} ${totalStudents === 1 ? 'student' : 'students'}. Open a class to manage students, assignments and grades.`}
-                    </p>
-                </div>
-                {!creating && (
-                    <Button variant="primary" size="lg" icon={<Plus className="w-5 h-5" />} onClick={() => setCreating(true)} className="flex-shrink-0">
-                        Create a class
-                    </Button>
-                )}
-            </header>
+            <PageHeader
+                title="Classes"
+                meta={active.length ? `${active.length} ${active.length === 1 ? 'class' : 'classes'} · ${totalStudents} ${totalStudents === 1 ? 'student' : 'students'}` : undefined}
+                actions={!creating ? <Button variant="primary" onClick={() => setCreating(true)}>Create a class</Button> : undefined}
+            />
 
             {error && <Alert tone="danger" icon={<AlertCircle className="w-4 h-4" />} className="mb-6">{error}</Alert>}
 
@@ -562,40 +552,30 @@ const ClassView: React.FC<{
 
     return (
         <Page width="full">
-            <header className="mb-6">
-                <Link
-                    to="/teacher"
-                    className="no-hover inline-flex items-center gap-1.5 mb-3 text-base font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                >
-                    All classes
-                </Link>
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="min-w-0">
-                        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white truncate">{classroom.className}</h1>
-                        <p className="mt-1.5 text-base sm:text-lg text-gray-600 dark:text-gray-400">
-                            {classroom.archived ? 'Archived class · ' : ''}
-                            {studentCount} {studentCount === 1 ? 'student' : 'students'} · {assignments.length} {assignments.length === 1 ? 'assignment' : 'assignments'}
-                            {classroom.description ? ` · ${classroom.description}` : ''}
-                        </p>
-                    </div>
+            <header className="mb-4 min-h-[3rem] pb-3 flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-gray-200 dark:border-gray-800 text-[0.9375rem]">
+                <Link to="/teacher" className="no-hover text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Classes</Link>
+                <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
+                <h1 className="font-semibold text-gray-900 dark:text-white truncate min-w-0">{classroom.className}</h1>
+                {classroom.archived && <span className="font-mono text-xs text-gray-500 border border-gray-300 dark:border-gray-700 rounded px-1.5">archived</span>}
+                <span className="ml-2 font-mono text-xs text-gray-500">{studentCount} {studentCount === 1 ? 'student' : 'students'} · {assignments.length} {assignments.length === 1 ? 'assignment' : 'assignments'}</span>
+                <span className="flex-1" />
                     <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
                         <button
                             onClick={copyJoinCode}
-                            className="no-hover inline-flex items-center gap-3 h-12 px-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600"
+                            className="no-hover inline-flex items-center gap-2 h-9 px-3 rounded-md border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-gray-300 dark:hover:border-gray-600"
                             title="Copy join code"
                             aria-label={`Copy join code ${classroom.joinCode}`}
                         >
                             <span className="hidden xl:inline text-sm font-semibold text-gray-500 dark:text-gray-400">Join code</span>
-                            <span className="font-mono text-lg font-bold tracking-[0.2em] text-gray-900 dark:text-white">{classroom.joinCode}</span>
+                            <span className="font-mono text-sm font-semibold tracking-[0.15em] text-gray-900 dark:text-white">{classroom.joinCode}</span>
                             {codeCopied ? <span className="font-mono text-xs text-green-600 dark:text-green-400">copied</span> : null}
                         </button>
-                        <Button variant="primary" size="lg" icon={<UserPlus className="w-5 h-5" />} onClick={() => setInviting(true)}>
+                        <Button variant="primary" onClick={() => setInviting(true)}>
                             Invite students
                         </Button>
-                        <Button variant="secondary" size="lg" icon={<RefreshCw className={`w-5 h-5 ${refreshing ? 'animate-spin' : ''}`} />} onClick={load} disabled={refreshing} aria-label="Refresh" title="Refresh" />
+                        <Button variant="secondary" icon={<RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />} onClick={load} disabled={refreshing} aria-label="Refresh" title="Refresh" />
                         {user && <ClassActions classroom={classroom} teacherId={user.id} onChanged={onClassroomChange} onDeleted={() => { onClassroomRemoved(); navigate('/teacher', { replace: true }); }} />}
                     </div>
-                </div>
             </header>
 
             <RouteTabs

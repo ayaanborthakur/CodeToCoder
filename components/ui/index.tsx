@@ -38,29 +38,30 @@ export const Page: React.FC<{
  */
 export const PageHeader: React.FC<{
     title: React.ReactNode;
+    /** Kept for callers; not shown. Pages lead with their content, not a sentence about it. */
     description?: React.ReactNode;
     eyebrow?: React.ReactNode;
+    /** A short count or fact beside the title, e.g. "3 waiting". */
+    meta?: React.ReactNode;
     actions?: React.ReactNode;
     back?: { to: string; label: string };
-}> = ({ title, description, eyebrow, actions, back }) => (
-    <header className="mb-6 pb-4 border-b border-gray-200 dark:border-gray-800">
+}> = ({ title, eyebrow, meta, actions, back }) => (
+    <header className="mb-6 min-h-[3rem] pb-3 flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-gray-200 dark:border-gray-800">
         {back ? (
-            <Link
-                to={back.to}
-                className="no-hover inline-flex items-center gap-1 mb-1.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-            >
-                {back.label}
-            </Link>
+            <>
+                <Link to={back.to} className="no-hover text-[0.9375rem] text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">{back.label}</Link>
+                <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
+            </>
         ) : eyebrow ? (
-            <div className="mb-1 text-sm text-gray-500 dark:text-gray-400">{eyebrow}</div>
+            <>
+                <span className="text-[0.9375rem] text-gray-500 dark:text-gray-400">{eyebrow}</span>
+                <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
+            </>
         ) : null}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white truncate">{title}</h1>
-                {description && <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">{description}</p>}
-            </div>
-            {actions && <div className="flex flex-wrap items-center gap-2 flex-shrink-0">{actions}</div>}
-        </div>
+        <h1 className="text-[0.9375rem] font-semibold text-gray-900 dark:text-white truncate min-w-0">{title}</h1>
+        {meta != null && meta !== '' && <span className="ml-1 font-mono text-xs text-gray-500">{meta}</span>}
+        <span className="flex-1" />
+        {actions && <div className="flex flex-wrap items-center gap-2 flex-shrink-0">{actions}</div>}
     </header>
 );
 

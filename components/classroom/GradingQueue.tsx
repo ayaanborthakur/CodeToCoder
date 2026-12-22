@@ -27,7 +27,7 @@ export const GradingQueue: React.FC<{ classes: TeacherClassData[]; loaded: boole
 
     return (
         <Page width="default">
-            <PageHeader title="To grade" description={total ? `${total} ${total === 1 ? 'submission is' : 'submissions are'} waiting, oldest first.` : undefined} />
+            <PageHeader title="To grade" meta={total ? `${total} waiting · oldest first` : undefined} />
             {!loaded ? <Spinner label="Loading submissions" /> : groups.length === 0 ? (
                 <EmptyState icon={<ClipboardCheck className="w-5 h-5" />} title="Nothing to grade" description="When students hand in work, it shows up here." />
             ) : (

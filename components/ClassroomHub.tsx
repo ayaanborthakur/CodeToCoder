@@ -75,7 +75,7 @@ export const ClassroomHub: React.FC<ClassroomHubProps> = ({ onNavigate, complete
     if (!user.role) {
         return (
             <Page width="narrow">
-                <PageHeader title="Class" description="Are you a teacher or a student? This sets up the right class tools for you." />
+                <PageHeader title="Class" />
                 <div className="grid sm:grid-cols-2 gap-3">
                     {([
                         { role: 'student' as const, title: "I'm a student", body: "Join your teacher's class with a 6-letter code.", icon: <Users className="w-5 h-5" /> },
@@ -144,12 +144,12 @@ const JoinClass: React.FC<{ error: string | null; onJoined: () => Promise<void> 
 
     return (
         <Page width="narrow">
-            <PageHeader title="Join your class" description="Your teacher will give you a 6-letter code. Enter it here to see your assignments and class announcements." />
+            <PageHeader eyebrow="Class" title="Join a class" />
             <SchoolPending />
             {error && <Alert tone="danger" icon={<AlertCircle className="w-4 h-4" />} className="mb-4">{error}</Alert>}
             <Card>
                 <form onSubmit={handleJoin} className="space-y-4">
-                    <Field label="Class code" htmlFor="join-code">
+                    <Field label="Class code" htmlFor="join-code" hint="6 letters, from your teacher.">
                         <input
                             id="join-code"
                             type="text"
@@ -250,7 +250,7 @@ const StudentClassPage: React.FC<{
 
     return (
         <Page width="default">
-            <PageHeader eyebrow="Your class" title={classroom.className} description={`Taught by ${classroom.teacherName}`} />
+            <PageHeader eyebrow="Class" title={classroom.className} meta={classroom.teacherName ? `taught by ${classroom.teacherName}` : undefined} />
             <SchoolPending />
             <RouteTabs
                 className="mb-6"

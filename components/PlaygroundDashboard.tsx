@@ -235,7 +235,7 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
             <div className="w-full space-y-6">
                 <PageHeader
                     title="Playground"
-                    description={`Write and run any Python you like. ${files.length} ${files.length === 1 ? 'file' : 'files'} saved.`}
+                    meta={`${files.length} ${files.length === 1 ? 'file' : 'files'}`}
                     actions={<>
                         <button onClick={onImportFile} className="no-hover h-10 px-4 rounded-md border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Import .py</button>
                         <button onClick={handleCreateNew} className="no-hover h-10 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">New file</button>

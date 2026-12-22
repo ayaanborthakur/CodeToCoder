@@ -107,15 +107,14 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                     onGenerate={handleGenerateQuiz}
                 />
 
-                <div className="mb-6 flex flex-wrap items-end gap-4">
-                    <div>
-                        <button onClick={handleBack} className="no-hover text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white">Practice</button>
-                        <h2 className="mt-1 font-display text-2xl font-medium tracking-tight text-gray-900 dark:text-white capitalize">{typeLabel}</h2>
-                    </div>
-                    <div className="flex-1" />
-                    <span className="font-mono text-xs text-gray-500">{filteredItems.filter(i => completedItems.has(i.id)).length} of {filteredItems.length} done</span>
+                <div className="mb-6 min-h-[3rem] pb-3 flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-gray-200 dark:border-gray-800 text-[0.9375rem]">
+                    <button onClick={handleBack} className="no-hover text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Practice</button>
+                    <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
+                    <h1 className="font-semibold text-gray-900 dark:text-white capitalize">{typeLabel}</h1>
+                    <span className="ml-1 font-mono text-xs text-gray-500">{filteredItems.filter(i => completedItems.has(i.id)).length} / {filteredItems.length} done</span>
+                    <span className="flex-1" />
                     {currentType === 'quiz' && onAddCustomItem && (
-                        <button onClick={() => setIsGenerateModalOpen(true)} className="no-hover h-10 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">Make a quiz on any topic</button>
+                        <button onClick={() => setIsGenerateModalOpen(true)} className="no-hover h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">Make a quiz on any topic</button>
                     )}
                 </div>
 
@@ -228,7 +227,7 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
             </Helmet>
             <PageHeader
                 title="Practice"
-                description={`${formatCompactNumber(completedCount)} of ${formatCompactNumber(allItems.length)} done. Work through them in order, or jump in anywhere.`}
+                meta={`${formatCompactNumber(completedCount)} / ${formatCompactNumber(allItems.length)} done`}
                 actions={
                     <>
                         <Button icon={<BookOpen className="w-4 h-4" />} onClick={() => onNavigate?.('/reference')}>Reference</Button>

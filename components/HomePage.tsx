@@ -39,11 +39,6 @@ interface HomePageProps {
 
 type HomeView = 'home' | 'stats' | 'review';
 
-const greeting = () => {
-    const h = new Date().getHours();
-    return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-};
-
 /** The first lesson not yet done, in course order. */
 const nextLessonOf = (modules: Module[], done: Set<string>) => {
     for (const module of modules) {
@@ -59,8 +54,8 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
     const viewParam = searchParams.get('view');
     const view: HomeView = viewParam === 'stats' || viewParam === 'review' ? viewParam : 'home';
 
-    const firstName = user?.name?.split(' ')[0] ?? 'there';
-    const isTeacher = user?.role === 'teacher';
+    // Local dev only: /dashboard?preview=student shows a teacher the student Today page.
+    const isTeacher = user?.role === 'teacher' && !(import.meta.env.DEV && searchParams.get('preview') === 'student');
 
     return (
         <Page width="wide">
@@ -68,7 +63,7 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
             {view === 'stats' && <><PageHeader title="My stats" /><AnalyticsDashboard /></>}
             {view === 'review' && <><PageHeader title="Review" description="Lessons worth another look, based on your quiz answers." /><ReviewTab onSelectLesson={props.onSelectLesson} /></>}
             {view === 'home' && (isTeacher
-                ? <><PageHeader title={`${greeting()}, ${firstName}`} description={new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })} /><TeacherHome teacherClasses={props.teacherClasses} /></>
+                ? <><PageHeader title="Today" meta={new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} /><TeacherHome teacherClasses={props.teacherClasses} /></>
                 : <StudentHome {...props} />)}
         </Page>
     );
@@ -142,37 +137,34 @@ const StudentHome: React.FC<HomePageProps> = ({
         .sort((a, b) => (b.gradedAt ?? 0) - (a.gradedAt ?? 0))
         .slice(0, 2), [submissions]);
 
-    const firstName = user?.name?.split(' ')[0] ?? 'there';
     const dueThisWeek = todo.filter(a => a.dueAt && a.dueAt - Date.now() < 7 * 864e5).length;
-    const summary = [
-        !next ? "You've finished every lesson."
-            : next.index === 0 ? `Next up: ${next.module.title}.`
-            : `You're ${next.index} ${next.index === 1 ? 'lesson' : 'lessons'} into ${next.module.title}.`,
-        user?.classId ? (dueThisWeek === 0 ? 'Nothing is due this week.' : `${dueThisWeek} ${dueThisWeek === 1 ? 'thing is' : 'things are'} due this week.`) : null,
-    ].filter(Boolean).join(' ');
-    const mono = 'font-mono text-gray-900 dark:text-white';
+    // Counters in the GitHub style: a label, then the number. No sentences.
+    const stat = (label: string, value: React.ReactNode, to?: string) => {
+        const body = <><span className="text-gray-500 dark:text-gray-400">{label}</span> <span className="font-mono text-gray-900 dark:text-white">{value}</span></>;
+        return to ? <Link to={to} className="no-hover hover:underline underline-offset-2">{body}</Link> : <span>{body}</span>;
+    };
 
     return (
-        <div className="space-y-7">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 className="font-display text-2xl font-medium tracking-tight text-gray-900 dark:text-white">{greeting()}, {firstName}</h1>
-                    <p className="mt-1 text-gray-600 dark:text-gray-400">{summary}</p>
+        <div className="space-y-6">
+            <header className="min-h-[3rem] pb-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-gray-200 dark:border-gray-800 text-[0.9375rem]">
+                <h1 className="font-semibold text-gray-900 dark:text-white">Today</h1>
+                <span className="font-mono text-xs text-gray-500">{new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                <span className="hidden sm:block w-px h-4 bg-gray-200 dark:bg-gray-800" aria-hidden="true" />
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+                    {stat(course.course.title, `${course.progress.completed}/${course.progress.total}`)}
+                    {currentStreak > 0 && stat('Streak', `${currentStreak}d`)}
+                    {user?.classId && stat('Due this week', dueThisWeek)}
+                    {starBalance !== undefined && starBalance > 0 && stat('Stars', starBalance, '/market')}
+                    {dueReviews > 0 && stat('Review', dueReviews, '/dashboard?view=review')}
                 </div>
+                <span className="flex-1" />
                 {next && (
                     <button onClick={() => onSelectLesson(next.module.id, next.lesson.id)}
-                        className="no-hover inline-flex items-center h-10 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-semibold">
-                        {next.started ? `Resume: ${next.lesson.title}` : 'Start lesson 1'}
+                        className="no-hover inline-flex items-center h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold max-w-full">
+                        <span className="truncate">{next.started ? `Resume: ${next.lesson.title}` : 'Start lesson 1'}</span>
                     </button>
                 )}
-            </div>
-
-            <p className="py-3 border-y border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400">
-                {course.course.title} <span className={mono}>{course.progress.completed} of {course.progress.total}</span> lessons
-                {currentStreak > 0 && <> · practiced <span className={mono}>{currentStreak}</span> {currentStreak === 1 ? 'day' : 'days'} in a row</>}
-                {starBalance !== undefined && starBalance > 0 && <> · <span className={mono}>{starBalance}</span> stars to spend</>}
-                {dueReviews > 0 && <> · <Link to="/dashboard?view=review"><span className="font-mono">{dueReviews}</span> to review</Link></>}
-            </p>
+            </header>
 
             <div className="flex flex-wrap gap-6 items-start">
                 <Panel title={course.course.title} action={<Link to="/lessons">All courses</Link>} className="flex-[2_1_30rem] min-w-0 overflow-hidden">
