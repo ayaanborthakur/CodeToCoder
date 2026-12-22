@@ -95,11 +95,11 @@ export const CurriculumPicker: React.FC<{
                         const doneAssigning = module.lessons.filter(l => assigned.has(l.id)).length;
                         return (
                             <section key={module.id} className="border-b last:border-b-0 border-gray-200 dark:border-gray-800">
-                                <div className={`flex items-center gap-3 px-4 h-12 ${open ? 'bg-gray-50 dark:bg-gray-800/50' : ''}`}>
+                                <div className="flex items-center gap-3 px-4 h-14 bg-gray-100 dark:bg-gray-800/70">
                                     <Checkbox checked={all} mixed={some} onChange={() => toggleModule(module)} label={`Select every lesson in ${module.title}`} />
                                     <button onClick={() => toggleOpen(module.id)} aria-expanded={open} className="no-hover flex-1 min-w-0 flex items-center gap-4 text-left h-full">
-                                        <span className="w-6 font-mono text-sm text-gray-400">{String(mi + 1).padStart(2, '0')}</span>
-                                        <span className="flex-1 min-w-0 truncate text-gray-900 dark:text-white">{module.title}</span>
+                                        <span className="w-6 font-mono text-sm text-amber-600 dark:text-amber-500">{String(mi + 1).padStart(2, '0')}</span>
+                                        <span className="flex-1 min-w-0 truncate font-display text-[0.95rem] font-medium tracking-tight text-gray-900 dark:text-white">{module.title}</span>
                                         {picked > 0 && <span className="font-mono text-xs text-amber-600 dark:text-amber-400">{picked} picked</span>}
                                         {doneAssigning > 0 && <span className="hidden sm:inline font-mono text-xs text-gray-500">{doneAssigning} assigned</span>}
                                         <span className="w-10 text-right font-mono text-xs text-gray-500">{module.lessons.length}</span>
@@ -107,14 +107,14 @@ export const CurriculumPicker: React.FC<{
                                     </button>
                                 </div>
                                 {open && (
-                                    <ul>
+                                    <ul className="ml-[1.5rem] border-l border-gray-300 dark:border-gray-700">
                                         {module.lessons.map((lesson, i) => {
                                             const on = selected.has(lesson.id);
                                             return (
                                                 <li key={lesson.id}>
                                                     <label className={`flex items-center gap-3 px-4 h-10 border-t border-gray-100 dark:border-gray-800/80 cursor-pointer text-sm ${on ? 'bg-amber-500/[0.07]' : 'hover:bg-gray-50 dark:hover:bg-gray-800/40'}`}>
                                                         <Checkbox checked={on} onChange={() => toggle(module, lesson)} label={lesson.title} />
-                                                        <span className="w-10 pl-4 font-mono text-xs text-gray-400">{mi + 1}.{i + 1}</span>
+                                                        <span className="w-14 font-mono text-xs text-gray-400"><span className="text-gray-400 dark:text-gray-600 mr-1.5" aria-hidden="true">{i === module.lessons.length - 1 ? '└' : '├'}</span>{mi + 1}.{i + 1}</span>
                                                         <span className="flex-1 min-w-0 text-gray-800 dark:text-gray-200 truncate">{lesson.title}</span>
                                                         {assigned.has(lesson.id) && <span className="hidden sm:inline font-mono text-xs text-green-600 dark:text-green-400">assigned</span>}
                                                         <span className="w-16 text-right font-mono text-xs text-gray-500">{kindOf(lesson)}</span>

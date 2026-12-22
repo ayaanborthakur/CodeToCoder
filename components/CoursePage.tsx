@@ -114,7 +114,7 @@ export const CoursePage: React.FC<CoursePageProps> = ({
             {unlocked && !course.comingSoon && courseModules.length > 0 && (
                 <div className={assignedHere.length > 0 ? 'grid lg:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start' : ''}>
                     <div className="min-w-0 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
-                        <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_6rem_7rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_9rem_auto] items-center px-4 h-9 text-xs text-gray-500 border-b border-gray-200 dark:border-gray-800">
+                        <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_6rem_7rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_9rem_auto] items-center pl-[2.95rem] pr-4 h-9 text-xs text-gray-500 border-b border-gray-200 dark:border-gray-800">
                             <span>#</span><span>Lesson</span><span>Type</span><span>Status</span>{teacherId && <span className="hidden sm:block w-16" />}
                         </div>
                         {courseModules.map((module, index) => {
@@ -129,10 +129,10 @@ export const CoursePage: React.FC<CoursePageProps> = ({
                                         onClick={() => !locked && setOpenOverride(prev => ({ ...prev, [module.id]: !open }))}
                                         disabled={locked}
                                         aria-expanded={open}
-                                        className={`no-hover w-full flex items-center gap-4 px-4 h-12 text-left disabled:cursor-not-allowed ${open ? 'bg-gray-50 dark:bg-gray-800/50' : 'hover:bg-gray-50 dark:hover:bg-gray-800/40'}`}
+                                        className="no-hover w-full flex items-center gap-4 px-4 h-14 text-left disabled:cursor-not-allowed bg-gray-100 dark:bg-gray-800/70 hover:bg-gray-200/70 dark:hover:bg-gray-800"
                                     >
-                                        <span className="w-10 font-mono text-sm text-gray-400">{n}</span>
-                                        <span className={`flex-1 min-w-0 truncate ${locked ? 'text-gray-400 dark:text-gray-600' : containsNext ? 'font-semibold text-gray-900 dark:text-white' : 'text-gray-800 dark:text-gray-200'}`}>{module.title}</span>
+                                        <span className="w-10 font-mono text-sm text-amber-600 dark:text-amber-500">{n}</span>
+                                        <span className={`flex-1 min-w-0 truncate font-display text-[0.95rem] font-medium tracking-tight ${locked ? 'text-gray-400 dark:text-gray-600' : 'text-gray-900 dark:text-white'}`}>{module.title}<span className="ml-2 font-sans text-xs font-normal text-gray-500">{module.lessons.length} lessons</span></span>
                                         {locked ? (
                                             <span className="font-mono text-xs text-gray-500">{teacherLocked(index) ? 'locked by teacher' : 'locked'}</span>
                                         ) : (
@@ -146,7 +146,7 @@ export const CoursePage: React.FC<CoursePageProps> = ({
                                         )}
                                     </button>
                                     {open && (
-                                        <ol>
+                                        <ol className="ml-[1.9rem] border-l border-gray-300 dark:border-gray-700">
                                             {module.lessons.map((lesson, li) => {
                                                 const isDone = completedLessons.has(lesson.id);
                                                 const isNext = next?.lesson.id === lesson.id;
@@ -162,8 +162,8 @@ export const CoursePage: React.FC<CoursePageProps> = ({
                                                     : isNext ? { text: 'next', cls: 'text-amber-600 dark:text-amber-400' }
                                                     : { text: '', cls: '' };
                                                 return (
-                                                    <li key={lesson.id} className={`grid grid-cols-[3.5rem_minmax(0,1fr)_6rem_7rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_9rem_auto] items-center px-4 h-10 border-t border-gray-100 dark:border-gray-800/80 text-sm ${isNext ? 'bg-amber-500/[0.06]' : ''}`}>
-                                                        <span className="font-mono text-xs text-gray-400">{index + 1}.{li + 1}</span>
+                                                    <li key={lesson.id} className={`grid grid-cols-[3.5rem_minmax(0,1fr)_6rem_7rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_9rem_auto] items-center pl-4 pr-4 h-10 border-t border-gray-100 dark:border-gray-800/80 text-sm ${isNext ? 'bg-amber-500/[0.06]' : ''}`}>
+                                                        <span className="font-mono text-xs text-gray-400"><span className="text-gray-400 dark:text-gray-600 mr-1.5" aria-hidden="true">{li === module.lessons.length - 1 ? '└' : '├'}</span>{index + 1}.{li + 1}</span>
                                                         <Link to={`/lessons/${module.id}/${lesson.id}`} className={`no-hover truncate hover:underline underline-offset-2 ${isNext ? 'font-semibold text-gray-900 dark:text-white' : isDone ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200'}`}>
                                                             {lesson.title}
                                                         </Link>
