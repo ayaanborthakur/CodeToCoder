@@ -90,7 +90,7 @@ export const CurriculumPicker: React.FC<{
                                 <span className="block font-bold text-gray-900 dark:text-white truncate">{course.title}</span>
                                 <span className="block text-sm text-gray-600 dark:text-gray-400">{usable ? `${mods.length} modules · ${mods.reduce((n, m) => n + m.lessons.length, 0)} lessons` : 'Coming soon'}</span>
                             </span>
-                            {count > 0 && <span className="min-w-[1.75rem] h-7 px-2 rounded-full bg-cyan-700 text-white text-sm font-bold flex items-center justify-center">{count}</span>}
+                            {count > 0 && <span className="min-w-[1.75rem] h-7 px-2 rounded-full bg-amber-500 text-[#1A1206] text-sm font-bold flex items-center justify-center">{count}</span>}
                         </button>
                     );
                 })}
@@ -164,7 +164,7 @@ const Checkbox: React.FC<{ checked: boolean; mixed?: boolean; onChange: () => vo
         <span
             aria-hidden="true"
             onClick={(e) => { e.preventDefault(); onChange(); }}
-            className={`w-6 h-6 rounded-md border-2 flex items-center justify-center cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-500 ${checked || mixed ? 'bg-cyan-600 border-cyan-600 text-white' : 'border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800'}`}
+            className={`w-6 h-6 rounded-md border-2 flex items-center justify-center cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-500 ${checked || mixed ? 'bg-amber-500 border-cyan-600 text-[#1A1206]' : 'border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800'}`}
         >
             {checked ? <Check className="w-4 h-4" strokeWidth={3} /> : mixed ? <span className="w-2.5 h-0.5 bg-white rounded" /> : null}
         </span>

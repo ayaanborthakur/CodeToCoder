@@ -250,7 +250,7 @@ export const AssignDialog: React.FC<AssignDialogProps> = ({ teacherId, target, c
                                     return (
                                         <label key={st.uid} className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
                                             <input type="checkbox" className="sr-only" checked={on} onChange={() => setPicked(prev => { const n = new Set(prev); if (n.has(st.uid)) n.delete(st.uid); else n.add(st.uid); return n; })} />
-                                            <span className={`w-4 h-4 rounded border flex items-center justify-center ${on ? 'bg-cyan-600 border-cyan-600 text-white' : 'border-gray-300 dark:border-gray-600'}`} aria-hidden="true">{on && <Check className="w-3 h-3" />}</span>
+                                            <span className={`w-4 h-4 rounded border flex items-center justify-center ${on ? 'bg-amber-500 border-cyan-600 text-[#1A1206]' : 'border-gray-300 dark:border-gray-600'}`} aria-hidden="true">{on && <Check className="w-3 h-3" />}</span>
                                             <span className="text-sm text-gray-900 dark:text-white">{st.name}</span>
                                             <span className="text-xs text-gray-500">@{st.username}</span>
                                         </label>

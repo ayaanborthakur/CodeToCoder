@@ -243,7 +243,7 @@ export const ClassroomSettingsModal: React.FC<ClassroomSettingsModalProps> = ({
                                 disabled={archiving}
                                 className={`text-xs font-bold px-3 py-1.5 rounded-md inline-flex items-center gap-1.5 flex-shrink-0 ${
                                     isArchived
-                                        ? 'bg-cyan-600 hover:bg-cyan-500 text-white'
+                                        ? 'bg-amber-500 hover:bg-amber-400 text-[#1A1206]'
                                         : 'bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white'
                                 }`}
                             >
@@ -327,7 +327,7 @@ export const ClassroomSettingsModal: React.FC<ClassroomSettingsModalProps> = ({
                         <button
                             onClick={handleSave}
                             disabled={!dirty || saving}
-                            className="px-4 py-1.5 text-sm font-bold text-white bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 rounded-md inline-flex items-center gap-1.5"
+                            className="px-4 py-1.5 text-sm font-bold text-[#1A1206] bg-amber-500 hover:bg-amber-400 disabled:opacity-50 rounded-md inline-flex items-center gap-1.5"
                         >
                             {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                             Save changes

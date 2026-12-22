@@ -38,7 +38,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
                     <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Your work is saved. Try again, or reload the page if it keeps happening.</p>
                     <button
                         onClick={() => this.setState({ error: null })}
-                        className="mt-4 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-cyan-600 hover:bg-cyan-500"
+                        className="mt-4 px-4 py-2 rounded-lg text-sm font-semibold text-[#1A1206] bg-amber-500 hover:bg-amber-400"
                     >
                         Try again
                     </button>

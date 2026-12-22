@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, BarChart3, BrainCircuit, Code2, Flame, Rocket, Repeat, Terminal } from 'lucide-react';
 import type { Assignment, DailyChallenge, Module, PlaygroundFile, PracticeItem, Submission } from '../types';
@@ -53,7 +53,10 @@ const nextLessonOf = (modules: Module[], done: Set<string>) => {
 
 export const HomePage: React.FC<HomePageProps> = (props) => {
     const { user } = useAuth();
-    const [view, setView] = useState<HomeView>('home');
+    const [searchParams] = useSearchParams();
+    const viewParam = searchParams.get('view');
+    const [view, setView] = useState<HomeView>(viewParam === 'stats' || viewParam === 'review' ? viewParam : 'home');
+    useEffect(() => { setView(viewParam === 'stats' || viewParam === 'review' ? viewParam : 'home'); }, [viewParam]);
     const [dueReviews, setDueReviews] = useState(0);
 
     useEffect(() => {
@@ -90,7 +93,7 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
                         {view !== 'stats' && <Button size="sm" icon={<BarChart3 className="w-4 h-4" />} onClick={() => setView('stats')}>My stats</Button>}
                         {view !== 'review' && (
                             <Button size="sm" icon={<Repeat className="w-4 h-4" />} onClick={() => setView('review')}>
-                                Review{dueReviews > 0 && <span className="ml-1 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-cyan-700 text-white text-xs font-semibold inline-flex items-center justify-center">{dueReviews}</span>}
+                                Review{dueReviews > 0 && <span className="ml-1 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-amber-500 text-[#1A1206] text-xs font-semibold inline-flex items-center justify-center">{dueReviews}</span>}
                             </Button>
                         )}
                     </>
@@ -163,7 +166,7 @@ const StudentHome: React.FC<HomePageProps> = ({
                         </div>
                         <button
                             onClick={() => onSelectLesson(next.module.id, next.lesson.id)}
-                            className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-lg font-semibold"
+                            className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-lg font-semibold"
                         >
                             {next.started ? 'Resume lesson' : 'Start'} <ArrowRight className="w-5 h-5" />
                         </button>

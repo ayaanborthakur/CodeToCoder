@@ -107,7 +107,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ink';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-    primary: 'bg-cyan-600 hover:bg-cyan-500 text-white border-transparent',
+    primary: 'bg-amber-500 hover:bg-amber-400 text-[#1A1206] border-transparent',
     secondary: 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600',
     ghost: 'bg-transparent text-gray-600 dark:text-gray-300 border-transparent hover:bg-gray-100 dark:hover:bg-gray-800',
     ink: 'bg-gray-900 hover:bg-gray-700 text-white dark:bg-white dark:hover:bg-gray-200 dark:text-gray-900 border-transparent',

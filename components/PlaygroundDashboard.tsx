@@ -189,7 +189,7 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
                             </button>
                             <button
                                 onClick={confirmCreateNew}
-                                className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg transition-colors font-semibold"
+                                className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#1A1206] rounded-lg transition-colors font-semibold"
                                 disabled={!createFileName.trim()}
                             >
                                 Create File
@@ -224,7 +224,7 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
                             </button>
                             <button
                                 onClick={handleRename}
-                                className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg transition-colors font-semibold"
+                                className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#1A1206] rounded-lg transition-colors font-semibold"
                             >
                                 Rename
                             </button>
@@ -246,7 +246,7 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
                     {lastActiveFile && onResume && (
                         <button
                             onClick={() => onResume(lastActiveFile.id)}
-                            className="bg-cyan-600 text-white rounded-lg p-4 shadow-lg hover:shadow-xl transition-all text-left flex flex-col justify-between min-h-[120px]"
+                            className="bg-amber-500 text-[#1A1206] rounded-lg p-4 shadow-lg hover:shadow-xl transition-all text-left flex flex-col justify-between min-h-[120px]"
                         >
                             <div className="bg-white/20 w-10 h-10 rounded-lg flex items-center justify-center mb-2">
                                 <Play className="w-5 h-5" />

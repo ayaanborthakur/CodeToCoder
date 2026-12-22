@@ -107,12 +107,12 @@ export const CoursePage: React.FC<CoursePageProps> = ({
                     )}
                 </div>
                 {unlocked && next && !isTeacher && (
-                    <Link to={`/lessons/${next.module.id}/${next.lesson.id}`} className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-lg font-semibold">
+                    <Link to={`/lessons/${next.module.id}/${next.lesson.id}`} className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-lg font-semibold">
                         {progress.completed > 0 ? 'Continue' : 'Start'}: {next.lesson.title} <ArrowRight className="w-5 h-5" />
                     </Link>
                 )}
                 {unlocked && !isTeacher && progress.total > 0 && progress.completed === progress.total && (
-                    <Link to={`/certificate/${course.id}`} className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-lg font-semibold">
+                    <Link to={`/certificate/${course.id}`} className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-lg font-semibold">
                         <Award className="w-5 h-5" /> Get your certificate
                     </Link>
                 )}

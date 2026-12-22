@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from './ui';
 import { Helmet } from 'react-helmet-async';
 
@@ -28,7 +29,10 @@ interface MarketplacePageProps {
 
 export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate, onOpenAuth, starBalance }) => {
     const { user } = useAuth();
-    const [activeTab, setActiveTab] = useState<'market' | 'collection'>('market');
+    const [searchParams] = useSearchParams();
+    const tabParam = searchParams.get('tab');
+    const [activeTab, setActiveTab] = useState<'market' | 'collection'>(tabParam === 'collection' ? 'collection' : 'market');
+    useEffect(() => { setActiveTab(tabParam === 'collection' ? 'collection' : 'market'); }, [tabParam]);
     const [stars, setStars] = useState<UserStars | null>(null);
     const [dailyChallenges, setDailyChallenges] = useState<DailyChallenge[]>([]);
     const [dailyPrizeAvailable, setDailyPrizeAvailable] = useState(false);
@@ -132,7 +136,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate, on
                     </p>
                     <button
                         onClick={() => onNavigate('home')}
-                        className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 px-8 rounded-xl transition-colors shadow-lg"
+                        className="bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-bold py-3 px-8 rounded-xl transition-colors shadow-lg"
                     >
                         Go to Home
                     </button>
@@ -473,7 +477,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate, on
                                                     onClick={() => handlePurchasePack(pack.id)}
                                                     disabled={!canAfford || isPurchasing}
                                                     className={`w-full font-bold py-4 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${canAfford
-                                                        ? 'bg-cyan-600 dark:bg-text-primary text-white dark:text-background hover:bg-cyan-700 dark:hover:bg-cyan-50 hover:scale-[1.02] shadow-lg'
+                                                        ? 'bg-amber-500 dark:bg-text-primary text-[#1A1206] dark:text-background hover:bg-amber-400 dark:hover:bg-cyan-50 hover:scale-[1.02] shadow-lg'
                                                         : 'bg-surface-highlight text-text-secondary cursor-not-allowed border border-border-default'
                                                         }`}
                                                 >

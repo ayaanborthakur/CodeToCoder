@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../contexts/AuthContext';
 import { useProgress } from '../hooks/useProgress';
@@ -49,7 +50,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, theme, set
     const { achievements } = useProgress();
     const [collectibles, setCollectibles] = useState<Collectible[]>([]);
     const [starBalance, setStarBalance] = useState(0);
-    const [activeTab, setActiveTab] = useState<'stats' | 'badges' | 'collection' | 'settings'>('stats');
+    // The sidebar's sub-tabs link here with ?tab=badges etc.
+    const [searchParams] = useSearchParams();
+    const tabParam = searchParams.get('tab');
+    const [activeTab, setActiveTab] = useState<'stats' | 'badges' | 'collection' | 'settings'>(
+        tabParam === 'badges' || tabParam === 'collection' || tabParam === 'settings' ? tabParam : 'stats');
+    useEffect(() => {
+        if (tabParam === 'stats' || tabParam === 'badges' || tabParam === 'collection' || tabParam === 'settings') setActiveTab(tabParam);
+    }, [tabParam]);
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const [isDeleting, setIsDeleting] = useState(false);
     const [isResetTutorialModalOpen, setIsResetTutorialModalOpen] = useState(false);
@@ -234,7 +242,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, theme, set
                 <h2 className="text-2xl font-bold mb-2">Sign in to view your profile</h2>
                 <button
                     onClick={() => onNavigate('home')}
-                    className="px-6 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition-colors"
+                    className="px-6 py-2 bg-amber-500 text-[#1A1206] rounded-lg hover:bg-amber-400 transition-colors"
                 >
                     Back to Home
                 </button>
@@ -416,7 +424,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, theme, set
                                     className={`
                                         flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all duration-300
                                         ${activeTab === tab.id 
-                                            ? 'bg-cyan-600 text-white shadow-lg translate-y-[-2px]' 
+                                            ? 'bg-amber-500 text-[#1A1206] shadow-lg translate-y-[-2px]' 
                                             : 'text-gray-500 hover:text-cyan-600 hover:bg-gray-50 dark:hover:bg-gray-700'}
                                     `}
                                 >

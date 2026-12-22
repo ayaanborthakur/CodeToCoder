@@ -94,7 +94,7 @@ export const LessonCompleteCard: React.FC<{
                     <button
                         ref={nextButton}
                         onClick={onNext}
-                        className="no-hover flex-1 relative inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold text-white bg-cyan-600 hover:bg-cyan-500"
+                        className="no-hover flex-1 relative inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold text-[#1A1206] bg-amber-500 hover:bg-amber-400"
                     >
                         {autoAdvance && !paused && (
                             <svg className="w-5 h-5 -ml-1 -rotate-90" viewBox="0 0 40 40" aria-hidden="true">

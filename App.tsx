@@ -25,7 +25,7 @@ import { CompletionModal } from './components/CompletionModal';
 import { ModuleCompletionBanner } from './components/ModuleCompletionBanner';
 import { ConfirmationModal } from './components/ConfirmationModal';
 import { HomePage } from './components/HomePage';
-import { MissionPage } from './components/MissionPage';
+import { LandingPage } from './components/LandingPage';
 import { PlaygroundDashboard } from './components/PlaygroundDashboard';
 import { PracticeDashboard } from './components/PracticeDashboard';
 import { ReferencePanel } from './components/ReferencePanel';
@@ -1950,7 +1950,7 @@ const App: React.FC = () => {
                         {isLessonIDE && !isNavOpen && !showBriefColumn && isLearnMode && (
                             <button
                                 onClick={() => setIsNavOpen(true)}
-                                className="absolute top-2 left-0 z-20 bg-cyan-600 text-white p-2 rounded-r-md shadow-lg opacity-90 hover:opacity-100 transition-opacity"
+                                className="absolute top-2 left-0 z-20 bg-amber-500 text-[#1A1206] p-2 rounded-r-md shadow-lg opacity-90 hover:opacity-100 transition-opacity"
                                 aria-label="Open Curriculum"
                                 title="Open Curriculum"
                             >
@@ -2146,7 +2146,7 @@ const App: React.FC = () => {
                             {isMobile && panelsCollapsed.chat && !isQuizMode && (
                                 <button
                                     onClick={() => handleToggleCollapse('chat')}
-                                    className="fixed bottom-20 right-4 z-20 bg-cyan-600 text-white p-3 rounded-full shadow-lg hover:bg-cyan-500 transition-colors"
+                                    className="fixed bottom-20 right-4 z-20 bg-amber-500 text-[#1A1206] p-3 rounded-full shadow-lg hover:bg-amber-400 transition-colors"
                                     aria-label="Open AI Chat"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
@@ -2207,7 +2207,7 @@ const App: React.FC = () => {
             <Helmet titleTemplate="Code2Coder | %s" defaultTitle="Code2Coder: Learn Python with AI">
                 <title>Code2Coder: Learn Python with AI</title>
                 <meta name="description" content="Master Python programming with our free AI-powered coding tutor. Run Python instantly in your browser with Pyodide." />
-                <meta name="theme-color" content={theme === 'dark' ? '#0f172a' : '#ffffff'} />
+                <meta name="theme-color" content={theme === 'dark' ? '#0e0e10' : '#ffffff'} />
             </Helmet>
             <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
             {practiceAssignTarget && user?.role === 'teacher' && (
@@ -2263,7 +2263,7 @@ const App: React.FC = () => {
                     />
                 )}
 
-                {!useShell && currentView !== 'signup' && (
+                {!useShell && currentView !== 'signup' && currentView !== 'mission' && (
                     <Header
                         currentView={currentView}
                         onNavigate={handleNavigate}
@@ -2342,13 +2342,12 @@ const App: React.FC = () => {
                     <Routes>
                         <Route path="/" element={
                             <div className="h-full w-full overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600">
-                                <MissionPage onStart={() => {
-                                    if (user) {
-                                        handleNavigate('classroom');
-                                    } else {
-                                        handleOpenAuth();
-                                    }
-                                }} onNavigate={handleNavigate} />
+                                <LandingPage
+                                    signedIn={!!user}
+                                    onStart={() => { if (user) handleNavigate('home'); else handleOpenAuth(); }}
+                                    onSignIn={handleOpenAuth}
+                                    onNavigate={handleNavigate}
+                                />
                             </div>
                         } />
 

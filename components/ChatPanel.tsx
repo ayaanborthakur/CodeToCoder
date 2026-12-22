@@ -315,7 +315,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                                     <button
                                         type="submit"
                                         disabled={!input.trim() || isLoading}
-                                        className="w-full sm:w-auto bg-cyan-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-cyan-500 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors shadow-sm flex items-center justify-center gap-2"
+                                        className="w-full sm:w-auto bg-amber-500 text-[#1A1206] px-6 py-2 rounded-lg font-semibold hover:bg-amber-400 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors shadow-sm flex items-center justify-center gap-2"
                                     >
                                         <Send className="w-4 h-4" />
                                         <span>{isLoading ? 'Sending...' : 'Send'}</span>

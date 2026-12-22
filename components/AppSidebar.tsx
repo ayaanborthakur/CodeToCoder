@@ -1,15 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import {
-    Home, BookOpen, CheckSquare, Code2, Users, Calendar, GraduationCap, ClipboardCheck,
-    Star, Sun, Moon, User as UserIcon, ShoppingBag, Trophy, Info, LogOut, ChevronsLeft, ChevronsRight, Library,
-    MessageSquareHeart, ExternalLink,
-} from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { formatCompactNumber } from '../utils/formatters';
 import { FEEDBACK_FORM_URL } from '../utils/feedback';
 import type { Classroom } from '../types';
-import Logo from '../assets/logo.svg?react';
 
 export interface SidebarProps {
     theme: 'light' | 'dark';
@@ -28,19 +22,28 @@ export interface SidebarProps {
     onNavigated?: () => void;
 }
 
-interface NavItem { to: string; label: string; icon: React.ReactNode; badge?: number; badgeTone?: 'alert' | 'info'; match: (path: string) => boolean }
+interface NavSub { to: string; label: string; classId?: string }
+interface NavGroup { id: string; label: string; to: string; subs: NavSub[]; badge?: number; stars?: boolean }
 
-const iconClass = 'w-5 h-5 flex-shrink-0';
+/** A teacher's class tabs, shown under the open class. */
+const CLASS_SUBTABS: [string, string][] = [
+    ['overview', 'Overview'], ['students', 'Students'], ['assignments', 'Assignments'], ['gradebook', 'Gradebook'],
+    ['activity', 'Progress'], ['stream', 'Announcements'], ['settings', 'Settings'],
+];
 
 /**
- * The app's main navigation: where you are and where you can go, always in
- * the same place on the left (as in Canvas, CodeHS and Khan Academy).
+ * The app's main navigation: five tabs, text only. Clicking a tab opens its
+ * sub-tabs underneath; the tab you're in stays open.
  */
 export const AppSidebar: React.FC<SidebarProps> = ({
     theme, setTheme, starTargetRef, starBalance, todoCount, teacherClasses, toGradeCount, collapsed, onToggleCollapsed, onNavigated,
 }) => {
     const { user, logout } = useAuth();
-    const { pathname } = useLocation();
+    const { pathname, search } = useLocation();
+    const navigate = useNavigate();
+    /** Which tab's sub-tabs are open: null follows the current page, 'none' closes all. */
+    const [openId, setOpenId] = useState<string | null>(null);
+    useEffect(() => { setOpenId(null); }, [pathname]);
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const isTeacher = user?.role === 'teacher';
@@ -56,73 +59,142 @@ export const AppSidebar: React.FC<SidebarProps> = ({
 
     if (!user) return null;
 
-    const items: NavItem[] = isTeacher
+    const here = (to: string) => {
+        const [path, query] = to.split('?');
+        if (query) return pathname === path && search === `?${query}`;
+        return (path === '/dashboard' || path === '/marketplace' || path === '/classroom')
+            ? pathname === path && !search
+            : pathname === path || pathname.startsWith(`${path}/`);
+    };
+
+    const groups: NavGroup[] = isTeacher
         ? [
-            { to: '/dashboard', label: 'Home', icon: <Home className={iconClass} />, match: p => p === '/dashboard' },
-            { to: '/teacher', label: 'Classes', icon: <GraduationCap className={iconClass} />, match: p => p === '/teacher' || (p.startsWith('/teacher/') && !p.startsWith('/teacher/grading')) },
-            { to: '/grading', label: 'To grade', icon: <ClipboardCheck className={iconClass} />, badge: toGradeCount, badgeTone: 'info', match: p => p.startsWith('/grading') },
-            { to: '/lessons', label: 'Curriculum', icon: <BookOpen className={iconClass} />, match: p => p.startsWith('/lessons') || p.startsWith('/courses') },
-            { to: '/practice', label: 'Practice', icon: <CheckSquare className={iconClass} />, match: p => p.startsWith('/practice') },
-            { to: '/playground', label: 'Playground', icon: <Code2 className={iconClass} />, match: p => p.startsWith('/playground') },
-            { to: '/calendar', label: 'Calendar', icon: <Calendar className={iconClass} />, match: p => p.startsWith('/calendar') },
+            { id: 'today', label: 'Today', to: '/dashboard', subs: [] },
+            {
+                id: 'classes', label: 'Classes', to: '/teacher',
+                subs: [{ to: '/teacher', label: 'All classes' }, ...teacherClasses.map(c => ({ to: `/teacher/${c.classId}/overview`, label: c.className, classId: c.classId }))],
+            },
+            { id: 'grading', label: 'Grading', to: '/grading', badge: toGradeCount, subs: [] },
+            {
+                id: 'curriculum', label: 'Curriculum', to: '/lessons',
+                subs: [{ to: '/lessons', label: 'Course' }, { to: '/practice', label: 'Practice' }, { to: '/playground', label: 'Playground' }, { to: '/reference', label: 'Reference' }],
+            },
+            { id: 'calendar', label: 'Calendar', to: '/calendar', subs: [] },
         ]
         : [
-            { to: '/dashboard', label: 'Home', icon: <Home className={iconClass} />, match: p => p === '/dashboard' },
-            { to: '/lessons', label: 'Courses', icon: <BookOpen className={iconClass} />, match: p => p.startsWith('/lessons') || p.startsWith('/courses') },
-            { to: '/practice', label: 'Practice', icon: <CheckSquare className={iconClass} />, match: p => p.startsWith('/practice') },
-            { to: '/playground', label: 'Playground', icon: <Code2 className={iconClass} />, match: p => p.startsWith('/playground') },
-            { to: '/classroom', label: 'My class', icon: <Users className={iconClass} />, badge: todoCount, badgeTone: 'alert', match: p => p.startsWith('/classroom') },
-            { to: '/calendar', label: 'Calendar', icon: <Calendar className={iconClass} />, match: p => p.startsWith('/calendar') },
+            { id: 'today', label: 'Today', to: '/dashboard', subs: [] },
+            {
+                id: 'learn', label: 'Learn', to: '/lessons',
+                subs: [{ to: '/lessons', label: 'Course' }, { to: '/dashboard?view=review', label: 'Review' }, { to: '/reference', label: 'Reference' }],
+            },
+            {
+                id: 'practice', label: 'Practice', to: '/practice',
+                subs: [{ to: '/practice', label: 'Challenges' }, { to: '/playground', label: 'Playground' }],
+            },
+            {
+                id: 'class', label: 'Class', to: '/classroom', badge: todoCount,
+                subs: [{ to: '/classroom', label: 'Assignments' }, { to: '/classroom/grades', label: 'Grades' }, { to: '/classroom/announcements', label: 'Announcements' }, { to: '/calendar', label: 'Calendar' }],
+            },
+            {
+                id: 'rewards', label: 'Rewards', to: '/marketplace', stars: true,
+                subs: [{ to: '/marketplace', label: 'Market' }, { to: '/marketplace?tab=collection', label: 'Collection' }, { to: '/profile?tab=badges', label: 'Badges' }, { to: '/leaderboard', label: 'Leaderboard' }],
+            },
         ];
 
-    const linkClass = (active: boolean) =>
-        `no-hover group relative flex items-center gap-3 rounded-xl ${collapsed ? 'justify-center px-0 py-3' : 'px-3 py-2.5'} font-medium ${active
-            ? 'bg-cyan-50 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 font-semibold'
-            : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white'}`;
+    const groupActive = (g: NavGroup) => g.subs.length ? g.subs.some(sub => here(sub.to)) || (g.id === 'classes' && pathname.startsWith('/teacher')) : here(g.to);
+    const isOpen = (g: NavGroup) => g.subs.length > 0 && (openId === g.id || (openId === null && groupActive(g)));
+
+    const openGroup = (g: NavGroup) => {
+        if (g.subs.length === 0) { navigate(g.to); onNavigated?.(); return; }
+        if (isOpen(g) && groupActive(g)) { setOpenId('none'); return; }
+        setOpenId(g.id);
+        if (!groupActive(g)) navigate(g.subs[0].to);
+    };
+
+    const row = (active: boolean) =>
+        `no-hover w-full flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left ${active
+            ? 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-white font-medium'
+            : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white'}`;
+
+    if (collapsed) {
+        return (
+            <nav aria-label="Main" data-tour="sidebar" className="h-full w-14 flex flex-col items-center gap-1 py-4 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex-shrink-0">
+                <Link to="/dashboard" onClick={onNavigated} className="no-hover font-mono font-semibold text-gray-900 dark:text-white mb-4" aria-label="Code2Coder home">c2</Link>
+                {groups.map(g => (
+                    <Link key={g.id} to={g.subs[0]?.to ?? g.to} onClick={onNavigated} title={g.label} aria-label={g.label}
+                        className={`no-hover w-10 h-9 flex items-center justify-center rounded-md font-mono text-sm ${groupActive(g) ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'}`}>
+                        {g.label.slice(0, 2)}
+                    </Link>
+                ))}
+                <div className="flex-1" />
+                <div ref={starTargetRef as React.RefObject<HTMLDivElement>} className="font-mono text-xs text-gray-500 mb-2">{starBalance !== undefined ? formatCompactNumber(starBalance) : ''}</div>
+                <button onClick={onToggleCollapsed} className="no-hover hidden md:block text-xs text-gray-500 hover:text-gray-900 dark:hover:text-white py-2" aria-label="Expand sidebar">Expand</button>
+            </nav>
+        );
+    }
 
     return (
         <nav
             aria-label="Main"
             data-tour="sidebar"
-            className={`h-full flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 ${collapsed ? 'w-[76px] px-2' : 'w-64 px-3'} py-4 flex-shrink-0 overflow-y-auto overflow-x-hidden`}
+            className="h-full w-56 flex flex-col bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 px-3 py-4 flex-shrink-0 overflow-y-auto overflow-x-hidden text-[0.9375rem]"
         >
-            <Link to="/dashboard" onClick={onNavigated} className={`no-hover flex items-center gap-2.5 mb-6 ${collapsed ? 'justify-center' : 'px-2'}`} aria-label="Code2Coder home">
-                <Logo className="h-9 w-auto flex-shrink-0" />
-                {!collapsed && <span className="font-bold text-xl text-gray-900 dark:text-white">Code2Coder</span>}
+            <Link to="/dashboard" onClick={onNavigated} className="no-hover px-2.5 pb-5 font-semibold text-lg tracking-tight text-gray-900 dark:text-white" aria-label="Code2Coder home">
+                code2coder
             </Link>
 
-            <ul className="flex flex-col gap-1">
-                {items.map(item => {
-                    const active = item.match(pathname);
+            <ul className="flex flex-col gap-0.5">
+                {groups.map(g => {
+                    const active = groupActive(g);
+                    const open = isOpen(g);
+                    const count = g.stars ? starBalance : g.badge;
                     return (
-                        <li key={item.to}>
-                            <Link to={item.to} onClick={onNavigated} className={linkClass(active)} aria-current={active ? 'page' : undefined} title={collapsed ? item.label : undefined}>
-                                {item.icon}
-                                {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
-                                {!!item.badge && item.badge > 0 && (
+                        <li key={g.id}>
+                            <button
+                                onClick={() => openGroup(g)}
+                                className={row(active && !open)}
+                                aria-expanded={g.subs.length ? open : undefined}
+                                aria-current={active && !g.subs.length ? 'page' : undefined}
+                            >
+                                <span className={`flex-1 ${open ? 'text-gray-900 dark:text-white font-medium' : ''}`}>{g.label}</span>
+                                {count !== undefined && count > 0 && (
                                     <span
-                                        className={`${collapsed ? 'absolute top-1 right-2' : ''} min-w-[1.5rem] h-6 px-1.5 rounded-full text-xs font-bold flex items-center justify-center text-white ${item.badgeTone === 'alert' ? 'bg-red-600' : 'bg-cyan-700'}`}
-                                        aria-label={`${item.badge} ${item.badgeTone === 'alert' ? 'to do' : 'to grade'}`}
+                                        ref={g.stars ? starTargetRef as React.RefObject<HTMLSpanElement> : undefined}
+                                        className={`font-mono text-xs tabular-nums ${g.stars ? 'text-gray-500 dark:text-gray-400' : 'text-cyan-700 dark:text-cyan-400'}`}
+                                        aria-label={g.stars ? `${count} stars` : `${count} ${isTeacher ? 'to grade' : 'to do'}`}
                                     >
-                                        {item.badge > 99 ? '99+' : item.badge}
+                                        {g.stars ? formatCompactNumber(count) : count > 99 ? '99+' : count}
                                     </span>
                                 )}
-                            </Link>
-                            {/* Teachers jump straight into a class from the sidebar. */}
-                            {isTeacher && item.to === '/teacher' && !collapsed && teacherClasses.length > 0 && (
-                                <ul className="mt-1 mb-1 ml-8 flex flex-col gap-0.5 border-l border-gray-200 dark:border-gray-700 pl-2">
-                                    {teacherClasses.map(c => {
-                                        const on = pathname.startsWith(`/teacher/${c.classId}`);
+                            </button>
+                            {open && (
+                                <ul className="mt-0.5 mb-1.5 ml-3 pl-2.5 border-l border-gray-200 dark:border-gray-800 flex flex-col gap-0.5">
+                                    {g.subs.map(sub => {
+                                        const on = sub.classId ? pathname.startsWith(`/teacher/${sub.classId}`) : here(sub.to);
                                         return (
-                                            <li key={c.classId}>
-                                                <Link
-                                                    to={`/teacher/${c.classId}/overview`}
-                                                    onClick={onNavigated}
-                                                    className={`no-hover block truncate rounded-lg px-3 py-1.5 text-sm ${on ? 'bg-gray-100 dark:bg-gray-800 font-semibold text-gray-900 dark:text-white' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800/60'}`}
-                                                    title={c.className}
-                                                >
-                                                    {c.className}
+                                            <li key={sub.to}>
+                                                <Link to={sub.to} onClick={onNavigated} aria-current={on ? 'page' : undefined}
+                                                    className={`no-hover block truncate rounded-md px-2.5 py-1 text-sm ${on ? 'text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
+                                                    title={sub.label}>
+                                                    {sub.label}
                                                 </Link>
+                                                {/* A teacher's open class lists its own tabs underneath. */}
+                                                {sub.classId && on && (
+                                                    <ul className="ml-2.5 pl-2.5 border-l border-gray-200 dark:border-gray-800 my-0.5">
+                                                        {CLASS_SUBTABS.map(([tab, label]) => {
+                                                            const to = `/teacher/${sub.classId}/${tab}`;
+                                                            const tabOn = pathname === to || pathname.startsWith(`${to}/`);
+                                                            return (
+                                                                <li key={tab}>
+                                                                    <Link to={to} onClick={onNavigated} aria-current={tabOn ? 'page' : undefined}
+                                                                        className={`no-hover block rounded-md px-2 py-0.5 text-[0.8125rem] ${tabOn ? 'text-cyan-700 dark:text-cyan-400' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}>
+                                                                        {label}
+                                                                    </Link>
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                )}
                                             </li>
                                         );
                                     })}
@@ -135,71 +207,51 @@ export const AppSidebar: React.FC<SidebarProps> = ({
 
             <div className="flex-1" />
 
-            <div className="flex flex-col gap-1 pt-4 border-t border-gray-200 dark:border-gray-800">
-                {starBalance !== undefined && (
-                    <Link to="/marketplace" onClick={onNavigated} className={linkClass(pathname.startsWith('/marketplace'))} title={collapsed ? `${starBalance} stars` : undefined}>
-                        <div ref={starTargetRef as React.RefObject<HTMLDivElement>} className="flex-shrink-0">
-                            <Star className="w-5 h-5 text-amber-500 fill-amber-400" />
-                        </div>
-                        {!collapsed && <span className="flex-1">Stars</span>}
-                        {!collapsed && <span className="font-bold tabular-nums">{formatCompactNumber(starBalance)}</span>}
-                    </Link>
-                )}
-
+            <div className="flex flex-col gap-0.5 pt-3 border-t border-gray-200 dark:border-gray-800">
                 {FEEDBACK_FORM_URL && (
                     <a
                         href={FEEDBACK_FORM_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={onNavigated}
-                        className={linkClass(false)}
-                        title={collapsed ? 'Send feedback' : undefined}
+                        className={row(false)}
                         aria-label="Send feedback (opens a Google Form in a new tab)"
                     >
-                        <MessageSquareHeart className={iconClass} />
-                        {!collapsed && <span className="flex-1 truncate">Send feedback</span>}
-                        {!collapsed && <ExternalLink className="w-4 h-4 text-gray-400" aria-hidden="true" />}
+                        <span className="flex-1 truncate">Send feedback</span>
+                        <span className="text-xs text-gray-400" aria-hidden="true">↗</span>
                     </a>
                 )}
 
                 <div ref={menuRef} className="relative">
                     <button
                         onClick={() => setMenuOpen(v => !v)}
-                        className={`no-hover w-full flex items-center gap-3 rounded-xl ${collapsed ? 'justify-center py-2' : 'px-3 py-2'} hover:bg-gray-100 dark:hover:bg-gray-800 text-left`}
+                        className="no-hover w-full flex items-center gap-2.5 rounded-md px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 text-left"
                         aria-haspopup="menu"
                         aria-expanded={menuOpen}
                         aria-label="Account menu"
                     >
                         {user.avatar
-                            ? <img src={user.avatar} alt="" className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
-                            : <span className="w-9 h-9 rounded-full bg-cyan-700 text-white font-bold flex items-center justify-center flex-shrink-0" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>}
-                        {!collapsed && (
-                            <span className="min-w-0 flex-1">
-                                <span className="block font-semibold text-gray-900 dark:text-white truncate leading-tight">{user.name}</span>
-                                <span className="block text-sm text-gray-500 dark:text-gray-400 capitalize leading-tight">{user.role ?? 'Student'}</span>
-                            </span>
-                        )}
+                            ? <img src={user.avatar} alt="" className="w-7 h-7 rounded-full object-cover flex-shrink-0" />
+                            : <span className="w-7 h-7 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-xs font-semibold flex items-center justify-center flex-shrink-0" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>}
+                        <span className="min-w-0 flex-1 text-sm font-medium text-gray-900 dark:text-white truncate">{user.name}</span>
                     </button>
                     {menuOpen && (
-                        <div role="menu" className={`absolute bottom-full mb-2 ${collapsed ? 'left-0' : 'left-0 right-0'} w-60 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-1.5 z-50`}>
+                        <div role="menu" className={`absolute bottom-full mb-2 left-0 right-0 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-1 z-50`}>
                             {([
-                                ['/profile', 'Profile', <UserIcon key="p" className="w-4 h-4" />],
-                                ['/marketplace', 'Star Market', <ShoppingBag key="m" className="w-4 h-4" />],
-                                ['/leaderboard', 'Leaderboard', <Trophy key="l" className="w-4 h-4" />],
-                                ['/reference', 'Python reference', <Library key="r" className="w-4 h-4" />],
-                                ['/about', 'About Code2Coder', <Info key="a" className="w-4 h-4" />],
-                            ] as const).map(([to, label, icon]) => (
-                                <Link key={to} role="menuitem" to={to} onClick={() => { setMenuOpen(false); onNavigated?.(); }} className="no-hover flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800">
-                                    {icon}{label}
+                                ['/profile', 'Profile and stats'],
+                                ['/profile?tab=settings', 'Settings'],
+                                ['/about', 'About Code2Coder'],
+                            ] as const).map(([to, label]) => (
+                                <Link key={to} role="menuitem" to={to} onClick={() => { setMenuOpen(false); onNavigated?.(); }} className="no-hover block px-3 py-2 rounded-md text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800">
+                                    {label}
                                 </Link>
                             ))}
                             <div className="my-1 border-t border-gray-100 dark:border-gray-800" />
-                            <button role="menuitem" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="no-hover w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800">
-                                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                            <button role="menuitem" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="no-hover w-full text-left px-3 py-2 rounded-md text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800">
                                 {theme === 'dark' ? 'Light mode' : 'Dark mode'}
                             </button>
-                            <button role="menuitem" onClick={async () => { setMenuOpen(false); await logout(); }} className="no-hover w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20">
-                                <LogOut className="w-4 h-4" />Sign out
+                            <button role="menuitem" onClick={async () => { setMenuOpen(false); await logout(); }} className="no-hover w-full text-left px-3 py-2 rounded-md text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20">
+                                Sign out
                             </button>
                         </div>
                     )}
@@ -207,11 +259,10 @@ export const AppSidebar: React.FC<SidebarProps> = ({
 
                 <button
                     onClick={onToggleCollapsed}
-                    className={`no-hover hidden md:flex items-center gap-3 rounded-xl ${collapsed ? 'justify-center py-2.5' : 'px-3 py-2.5'} text-sm text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800`}
-                    aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                    title={collapsed ? 'Expand sidebar' : undefined}
+                    className="no-hover hidden md:block text-left rounded-md px-2.5 py-1.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                    aria-label="Collapse sidebar"
                 >
-                    {collapsed ? <ChevronsRight className="w-5 h-5" /> : <><ChevronsLeft className="w-5 h-5" />Collapse</>}
+                    Collapse
                 </button>
             </div>
         </nav>

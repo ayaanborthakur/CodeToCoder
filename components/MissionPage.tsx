@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown, Users } from 'lucide-react';
 import { INQUIRIES_EMAIL, RegisterSchoolForm } from './RegisterSchoolDialog';
 import { ViewState } from './Header';
-import FooterLogo from '../assets/FooterLogo.svg?react';
 import { ContainerScroll } from './ui/container-scroll-animation';
 import { RotatingWord } from './ui/rotating-word';
 
@@ -449,25 +448,28 @@ const GradebookPreview: React.FC = () => (
 
 /** Shared footer for the landing page and the public info pages. */
 export const SiteFooter: React.FC<{ onNavigate: (view: ViewState) => void }> = ({ onNavigate }) => {
-    const linkClass = 'text-stone-600 dark:text-stone-400 hover:text-cyan-700 dark:hover:text-cyan-400';
+    const linkClass = 'text-zinc-400 hover:text-zinc-100';
     const onLanding = typeof window !== 'undefined' && window.location.pathname === '/';
-    const section = (id: string) => onLanding ? scrollToSection(id) : (window.location.href = `/#${id}`);
+    // On the landing page a hash change lets it open hidden sections (the school form) first.
+    const section = (id: string) => {
+        if (!onLanding) { window.location.href = `/#${id}`; return; }
+        if (window.location.hash === `#${id}`) scrollToSection(id);
+        else window.location.hash = id;
+    };
     return (
-        <footer className="border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950">
+        <footer className="border-t border-zinc-800 bg-[#0E0E10]">
             <div className="max-w-7xl mx-auto px-6 pt-12 pb-10">
                 <div className="grid sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr] gap-10">
                     <div>
-                        <div className="flex items-center gap-3">
-                            <FooterLogo className="h-8 w-auto" />
-                            <span className="font-semibold text-lg text-stone-900 dark:text-white">Code2Coder</span>
+                        <div>
+                                                        <span className="font-semibold text-lg text-zinc-50">code2coder</span>
                         </div>
-                        <p className="mt-4 text-stone-600 dark:text-stone-400 max-w-sm leading-relaxed">A free Python course with classroom tools. Built by students in San Jose, California.</p>
-                        <a href={`mailto:${INQUIRIES_EMAIL}`} className="mt-4 inline-block text-cyan-700 dark:text-cyan-400 hover:underline underline-offset-2">{INQUIRIES_EMAIL}</a>
+                        <p className="mt-4 text-zinc-400 max-w-sm leading-relaxed">A free Python course with classroom tools. Built by students in San Jose, California.</p>
+                        <a href={`mailto:${INQUIRIES_EMAIL}`} className="mt-4 inline-block text-amber-400 hover:underline underline-offset-2">{INQUIRIES_EMAIL}</a>
                     </div>
                     <FooterColumn title="Course">
-                        <button onClick={() => section('curriculum')} className={`no-hover ${linkClass}`}>Curriculum</button>
+                        <button onClick={() => section('tour')} className={`no-hover ${linkClass}`}>How it works</button>
                         <button onClick={() => section('teachers')} className={`no-hover ${linkClass}`}>For teachers</button>
-                        <button onClick={() => section('faq')} className={`no-hover ${linkClass}`}>Questions</button>
                     </FooterColumn>
                     <FooterColumn title="Schools">
                         <button onClick={() => section('register-school')} className={`no-hover ${linkClass}`}>Register your school</button>
@@ -479,7 +481,7 @@ export const SiteFooter: React.FC<{ onNavigate: (view: ViewState) => void }> = (
                         <Link to="/terms" className={`no-hover ${linkClass}`}>Terms of use</Link>
                     </FooterColumn>
                 </div>
-                <div className="mt-10 pt-6 border-t border-stone-200 dark:border-stone-800 text-sm text-stone-500">
+                <div className="mt-10 pt-6 border-t border-zinc-800 text-sm text-zinc-500">
                     © {new Date().getFullYear()} Code2Coder
                 </div>
             </div>
@@ -489,7 +491,7 @@ export const SiteFooter: React.FC<{ onNavigate: (view: ViewState) => void }> = (
 
 const FooterColumn: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
     <nav aria-label={title}>
-        <h3 className="text-sm font-semibold text-stone-900 dark:text-white">{title}</h3>
+        <h3 className="text-sm font-semibold text-zinc-50">{title}</h3>
         <div className="mt-4 flex flex-col items-start gap-3">{children}</div>
     </nav>
 );

@@ -13,7 +13,7 @@ body {
   padding: 0;
   overflow: hidden;
   /* App handles scrolling internally */
-  font-family: "Outfit", sans-serif;
+  font-family: "Hanken Grotesk", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -81,33 +81,21 @@ button {
 }
 
 :root {
-  --background: #f8fafc;
-  /* slate-50 */
+  --background: #fafafa;
   --surface: #ffffff;
-  /* white */
-  --surface-highlight: #f1f5f9;
-  /* slate-100 */
-  --text-primary: #0f172a;
-  /* slate-900 */
-  --text-secondary: #64748b;
-  /* slate-500 */
-  --border-default: #e2e8f0;
-  /* slate-200 */
+  --surface-highlight: #f4f4f5;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --border-default: #e4e4e7;
 }
 
 .dark {
-  --background: #020617;
-  /* slate-950 */
-  --surface: #0f172a;
-  /* slate-900 */
-  --surface-highlight: #1e293b;
-  /* slate-800 */
-  --text-primary: #f1f5f9;
-  /* slate-100 */
-  --text-secondary: #94a3b8;
-  /* slate-400 */
-  --border-default: #1e293b;
-  /* slate-800 */
+  --background: #0e0e10;
+  --surface: #131316;
+  --surface-highlight: #1d1d21;
+  --text-primary: #ededef;
+  --text-secondary: #9c9ca6;
+  --border-default: #26262b;
 }
 
 #root {
@@ -508,7 +496,7 @@ pre[class*="language-"] {
   border-top-left-radius: 0.3rem;
   /* Matches parent slightly less */
   letter-spacing: 0.05em;
-  font-family: "Outfit", sans-serif;
+  font-family: "Hanken Grotesk", system-ui, sans-serif;
 }
 
 .dark .prose pre {
@@ -1211,4 +1199,37 @@ pre[class*="language-"] {
 .landing-warm input:focus, .landing-warm textarea:focus, .landing-warm select:focus {
   --tw-ring-color: var(--color-stone-400);
   border-color: var(--color-stone-400);
+}
+
+/* ---- Landing page motion ----
+   Every element's resting style is its finished look; the keyframes only
+   describe where it starts. Reduced motion turns all of it off. */
+@keyframes lp-type { from { width: 0; } }
+@keyframes lp-blink { 50% { opacity: 0; } }
+@keyframes lp-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes lp-show { from { opacity: 0; } }
+@keyframes lp-slide { to { transform: translateX(-50%); } }
+@keyframes lp-fill { from { transform: scaleX(0); } }
+@keyframes lp-up { from { opacity: 0; transform: translateY(40px); } }
+@keyframes lp-ring { 0%, 100% { opacity: 0; } 25%, 75% { opacity: 1; } }
+@keyframes lp-appear { from { opacity: 0; transform: translateY(8px); } }
+.lp-type { display: inline-block; overflow: hidden; white-space: pre; vertical-align: bottom; animation: lp-type .9s both; }
+.lp-rise { animation: lp-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+.lp-show { animation: lp-show .4s ease both; }
+.lp-marquee { animation: lp-slide 40s linear infinite; }
+.lp-bar { transform-origin: left; animation: lp-fill 1.2s cubic-bezier(.2, .7, .2, 1) both; }
+.lp-cursor { animation: lp-blink 1s steps(1) infinite; }
+.lp-tour { timeline-scope: --lp-s1, --lp-s2, --lp-s3; }
+.lp-s1 { view-timeline: --lp-s1 block; }
+.lp-s2 { view-timeline: --lp-s2 block; }
+.lp-s3 { view-timeline: --lp-s3 block; }
+@supports (animation-timeline: view()) {
+  .lp-reveal { animation: lp-up linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  .lp-r1 { animation: lp-ring linear both; animation-timeline: --lp-s1; animation-range: cover 15% cover 62%; }
+  .lp-r2 { animation: lp-ring linear both; animation-timeline: --lp-s2; animation-range: cover 38% cover 85%; }
+  .lp-t2 { animation: lp-appear linear both; animation-timeline: --lp-s2; animation-range: cover 35% cover 45%; }
+  .lp-t3 { animation: lp-appear linear both; animation-timeline: --lp-s3; animation-range: cover 35% cover 45%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-type, .lp-rise, .lp-show, .lp-marquee, .lp-bar, .lp-cursor, .lp-reveal, .lp-r1, .lp-r2, .lp-t2, .lp-t3 { animation: none; }
 }
