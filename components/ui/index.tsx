@@ -89,14 +89,14 @@ export const Card: React.FC<{ children: React.ReactNode; className?: string; pad
     className,
     padded = true,
 }) => (
-    <div className={cx('bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700', padded && 'p-5', className)}>
+    <div className={cx('bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800', padded && 'p-5', className)}>
         {children}
     </div>
 );
 
 /** A bordered list where each row is separated by a divider. */
 export const List: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-    <ul className={cx('bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700 overflow-hidden', className)}>
+    <ul className={cx('bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden', className)}>
         {children}
     </ul>
 );
@@ -116,15 +116,15 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 
 // md is ~44px tall at the 18px root (WCAG 2.5.5's comfortable target size).
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-    sm: 'px-3 py-1.5 text-sm gap-1.5',
-    md: 'px-4 py-2.5 text-sm gap-2',
+    sm: 'h-8 px-3 text-sm gap-1.5',
+    md: 'h-10 px-4 text-sm gap-2',
     lg: 'px-5 py-3 text-base gap-2',
 };
 
 const buttonClass = (variant: ButtonVariant, size: ButtonSize, className?: string) =>
     cx(
         'inline-flex items-center justify-center font-semibold border disabled:opacity-50 disabled:cursor-not-allowed',
-        variant === 'ink' ? 'rounded-full' : 'rounded-lg',
+        'rounded-md',
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
         className,
@@ -137,7 +137,8 @@ export const Button: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & {
     loading?: boolean;
 }> = ({ variant = 'secondary', size = 'md', icon, loading, children, className, disabled, type = 'button', ...rest }) => (
     <button type={type} className={buttonClass(variant, size, className)} disabled={disabled || loading} {...rest}>
-        {loading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : icon}
+        {/* Workbench: buttons read as words; an icon only stands in when there is no label. */}
+        {loading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : (children == null || children === false ? icon : null)}
         {children}
     </button>
 );
@@ -150,9 +151,8 @@ export const LinkButton: React.FC<{
     icon?: React.ReactNode;
     children: React.ReactNode;
     className?: string;
-}> = ({ to, variant = 'secondary', size = 'md', icon, children, className }) => (
+}> = ({ to, variant = 'secondary', size = 'md', children, className }) => (
     <Link to={to} className={cx('no-hover', buttonClass(variant, size, className))}>
-        {icon}
         {children}
     </Link>
 );
@@ -173,17 +173,16 @@ export const RouteTabs: React.FC<{
                 to={tab.to}
                 end={tab.end}
                 className={({ isActive }) => cx(
-                    'no-hover relative inline-flex items-center gap-2 font-semibold whitespace-nowrap border-b-[3px] -mb-px',
-                    size === 'lg' ? 'px-4 sm:px-5 py-3.5 text-base' : 'px-3 sm:px-4 py-2.5 text-sm',
+                    'no-hover relative inline-flex items-center gap-2 font-medium whitespace-nowrap border-b-2 -mb-px',
+                    size === 'lg' ? 'px-3 sm:px-4 py-3 text-sm' : 'px-3 py-2.5 text-sm',
                     isActive
-                        ? 'text-cyan-700 dark:text-cyan-400 border-cyan-500'
+                        ? 'text-gray-900 dark:text-white border-amber-500'
                         : 'text-gray-500 dark:text-gray-400 border-transparent hover:text-gray-800 dark:hover:text-gray-200',
                 )}
             >
-                {tab.icon && <span className="flex-shrink-0 [&>svg]:w-[18px] [&>svg]:h-[18px]" aria-hidden="true">{tab.icon}</span>}
                 {tab.label}
                 {tab.count !== undefined && tab.count > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+                    <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 font-mono text-xs text-gray-500">
                         {tab.count}
                     </span>
                 )}
@@ -224,16 +223,16 @@ export const Stat: React.FC<{
     icon?: React.ReactNode;
     size?: 'md' | 'lg';
 }> = ({ label, value, hint, tone = 'default', icon, size = 'md' }) => (
-    <Card className={size === 'lg' ? '!p-5' : '!p-4'}>
+    <Card className={size === 'lg' ? '!p-5' : '!p-4'}>{/* icon prop kept for callers; Workbench shows text only */}
         <div className="flex items-center gap-2">
-            {icon && (
+            {false && icon && (
                 <span className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300 flex items-center justify-center flex-shrink-0 [&>svg]:w-4 [&>svg]:h-4" aria-hidden="true">
                     {icon}
                 </span>
             )}
             <div className={cx('font-medium text-gray-500 dark:text-gray-400', size === 'lg' ? 'text-base' : 'text-sm')}>{label}</div>
         </div>
-        <div className={cx('mt-1 font-bold tabular-nums', size === 'lg' ? 'text-3xl mt-2' : 'text-2xl', tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white')}>
+        <div className={cx('mt-1 font-mono font-medium tabular-nums', size === 'lg' ? 'text-3xl mt-2' : 'text-2xl', tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white')}>
             {value}
         </div>
         {hint && <div className={cx('mt-0.5 text-gray-500 dark:text-gray-400', size === 'lg' ? 'text-sm' : 'text-xs')}>{hint}</div>}

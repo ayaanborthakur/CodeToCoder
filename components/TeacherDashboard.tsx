@@ -831,7 +831,7 @@ const OverviewTab: React.FC<{
             </div>
 
             <div className="flex flex-wrap gap-3 mb-10">
-                <LinkButton size="lg" variant="primary" to={`${base}/assignments/new`} icon={<Plus className="w-5 h-5" />}>Add assignment</LinkButton>
+                <LinkButton size="lg" variant="ink" to={`${base}/assignments/new`} icon={<Plus className="w-5 h-5" />}>Add assignment</LinkButton>
                 <LinkButton size="lg" to={`${base}/gradebook`} icon={<Table2 className="w-5 h-5" />}>Open gradebook</LinkButton>
                 <Button size="lg" icon={<UserPlus className="w-5 h-5" />} onClick={onInvite}>Invite students</Button>
                 <LinkButton size="lg" to={`${base}/stream`} icon={<Megaphone className="w-5 h-5" />}>Post announcement</LinkButton>

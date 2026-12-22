@@ -1,7 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ArrowRight, BarChart3, BrainCircuit, Code2, Flame, Rocket, Repeat, Terminal } from 'lucide-react';
 import type { Assignment, DailyChallenge, Module, PlaygroundFile, PracticeItem, Submission } from '../types';
 import type { TeacherClassData } from '../hooks/useTeacherClasses';
 import { TeacherHome } from './TeacherHome';
@@ -10,10 +9,10 @@ import { AnalyticsDashboard } from './AnalyticsDashboard';
 import { ReviewTab } from './ReviewTab';
 import { useAuth } from '../contexts/AuthContext';
 import { getDueReviews } from '../services/learningService';
-import { COURSES, getCourseProgress, isCourseUnlocked } from '../data/coursesData';
+import { COURSES, getCourseProgress } from '../data/coursesData';
 import { assignmentPoints } from '../services/assignmentsService';
 import { assignmentOpenPath, assignmentTitle, dueLabel } from '../utils/assignmentDisplay';
-import { Button, Card, Page, PageHeader, Pill, ProgressBar, Section } from './ui';
+import { Page, PageHeader } from './ui';
 
 interface HomePageProps {
     modules: Module[];
@@ -55,9 +54,44 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
     const { user } = useAuth();
     const [searchParams] = useSearchParams();
     const viewParam = searchParams.get('view');
-    const [view, setView] = useState<HomeView>(viewParam === 'stats' || viewParam === 'review' ? viewParam : 'home');
-    useEffect(() => { setView(viewParam === 'stats' || viewParam === 'review' ? viewParam : 'home'); }, [viewParam]);
+    const view: HomeView = viewParam === 'stats' || viewParam === 'review' ? viewParam : 'home';
+
+    const firstName = user?.name?.split(' ')[0] ?? 'there';
+    const isTeacher = user?.role === 'teacher';
+
+    return (
+        <Page width="wide">
+            <Helmet><title>{view === 'stats' ? 'My stats' : view === 'review' ? 'Review' : 'Today'}</title></Helmet>
+            {view === 'stats' && <><PageHeader title="My stats" /><AnalyticsDashboard /></>}
+            {view === 'review' && <><PageHeader title="Review" description="Lessons worth another look, based on your quiz answers." /><ReviewTab onSelectLesson={props.onSelectLesson} /></>}
+            {view === 'home' && (isTeacher
+                ? <><PageHeader title={`${greeting()}, ${firstName}`} description={new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })} /><TeacherHome teacherClasses={props.teacherClasses} /></>
+                : <StudentHome {...props} />)}
+        </Page>
+    );
+};
+
+
+// ─── Student ─────────────────────────────────────────────────────────────────
+
+/** A bordered panel with a title row, the Workbench building block. */
+const Panel: React.FC<{ title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }> = ({ title, action, children, className = '' }) => (
+    <section className={`rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 ${className}`}>
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-200 dark:border-gray-800">
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h2>
+            {action && <span className="text-sm">{action}</span>}
+        </div>
+        {children}
+    </section>
+);
+
+const StudentHome: React.FC<HomePageProps> = ({
+    modules, onSelectLesson, completedLessons, completedPracticeItems, mostRecentPlaygroundFile, onPlaygroundResume,
+    currentStreak = 0, dailyChallenges = [], onClaimChallengeReward, assignments, submissions,
+}) => {
+    const { user } = useAuth();
     const [dueReviews, setDueReviews] = useState(0);
+    const next = useMemo(() => nextLessonOf(modules, completedLessons), [modules, completedLessons]);
 
     useEffect(() => {
         // Cached for 5 minutes: the count rarely changes between visits.
@@ -78,54 +112,17 @@ export const HomePage: React.FC<HomePageProps> = (props) => {
         return () => { cancelled = true; };
     }, [user]);
 
-    const firstName = user?.name?.split(' ')[0] ?? 'there';
-    const isTeacher = user?.role === 'teacher';
-
-    return (
-        <Page width="wide">
-            <Helmet><title>Home</title></Helmet>
-            <PageHeader
-                title={view === 'stats' ? 'My stats' : view === 'review' ? 'Review' : `${greeting()}, ${firstName}`}
-                description={view === 'home' ? new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) : undefined}
-                actions={!isTeacher && (
-                    <>
-                        {view !== 'home' && <Button size="sm" icon={<ArrowRight className="w-4 h-4 rotate-180" />} onClick={() => setView('home')}>Home</Button>}
-                        {view !== 'stats' && <Button size="sm" icon={<BarChart3 className="w-4 h-4" />} onClick={() => setView('stats')}>My stats</Button>}
-                        {view !== 'review' && (
-                            <Button size="sm" icon={<Repeat className="w-4 h-4" />} onClick={() => setView('review')}>
-                                Review{dueReviews > 0 && <span className="ml-1 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-amber-500 text-[#1A1206] text-xs font-semibold inline-flex items-center justify-center">{dueReviews}</span>}
-                            </Button>
-                        )}
-                    </>
-                )}
-            />
-
-            {view === 'stats' && <AnalyticsDashboard />}
-            {view === 'review' && <ReviewTab onSelectLesson={props.onSelectLesson} />}
-            {view === 'home' && (isTeacher ? <TeacherHome teacherClasses={props.teacherClasses} /> : <StudentHome {...props} />)}
-        </Page>
-    );
-};
-
-
-// ─── Student ─────────────────────────────────────────────────────────────────
-
-const StudentHome: React.FC<HomePageProps> = ({
-    modules, onSelectLesson, completedLessons, completedPracticeItems, practiceItems, mostRecentPlaygroundFile, onPlaygroundResume,
-    currentStreak = 0, dailyChallenges = [], onClaimChallengeReward, assignments, submissions,
-}) => {
-    const { user } = useAuth();
-    const next = useMemo(() => nextLessonOf(modules, completedLessons), [modules, completedLessons]);
-
-    const courses = useMemo(() => {
+    // The course the next lesson belongs to: Python Basics is every module no other course claims.
+    const course = useMemo(() => {
+        const claimed = new Set(COURSES.flatMap(c => c.moduleIds));
         const ids = modules.map(m => m.id);
         const byId = new Map(modules.map(m => [m.id, m] as const));
-        return COURSES.filter(c => !c.comingSoon).map(c => ({
-            course: c,
-            progress: getCourseProgress(c.id, ids, byId, completedLessons),
-            unlocked: isCourseUnlocked(c, ids, byId, completedLessons, user?.unlockedCourseIds ?? null),
-        }));
-    }, [modules, completedLessons, user?.unlockedCourseIds]);
+        const target = COURSES.find(c => !c.comingSoon && (c.moduleIds.length
+            ? c.moduleIds.includes(next?.module.id ?? '')
+            : !claimed.has(next?.module.id ?? ''))) ?? COURSES[0];
+        const list = target.moduleIds.length ? modules.filter(m => target.moduleIds.includes(m.id)) : modules.filter(m => !claimed.has(m.id));
+        return { course: target, list, progress: getCourseProgress(target.id, ids, byId, completedLessons) };
+    }, [modules, completedLessons, next]);
 
     const todo = useMemo(() => assignments
         .filter(a => {
@@ -142,163 +139,126 @@ const StudentHome: React.FC<HomePageProps> = ({
         .sort((a, b) => (b.gradedAt ?? 0) - (a.gradedAt ?? 0))
         .slice(0, 2), [submissions]);
 
-    const practiceStats = (['quiz', 'problem', 'project'] as const).map(type => {
-        const items = practiceItems.filter(p => p.type === type);
-        return { type, total: items.length, done: items.filter(p => completedPracticeItems.has(p.id)).length };
-    });
-
-    const moduleDone = next ? next.module.lessons.filter(l => completedLessons.has(l.id)).length : 0;
-    const hasAside = !!user?.classId || feedback.length > 0 || currentStreak > 0 || dailyChallenges.length > 0;
+    const firstName = user?.name?.split(' ')[0] ?? 'there';
+    const dueThisWeek = todo.filter(a => a.dueAt && a.dueAt - Date.now() < 7 * 864e5).length;
+    const summary = [
+        next ? `You're on ${next.module.title}.` : "You've finished every lesson.",
+        user?.classId ? (dueThisWeek === 0 ? 'Nothing is due this week.' : `${dueThisWeek} ${dueThisWeek === 1 ? 'thing is' : 'things are'} due this week.`) : null,
+    ].filter(Boolean).join(' ');
+    const mono = 'font-mono text-gray-900 dark:text-white';
 
     return (
-        <div className={hasAside ? 'grid lg:grid-cols-[minmax(0,1fr)_380px] gap-8 items-start' : 'max-w-5xl'}>
-            <div className="min-w-0 space-y-10">
-                {next ? (
-                    <section aria-labelledby="continue-title" className="rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-6 sm:p-8 flex flex-wrap items-center gap-6">
-                        <div className="flex-1 min-w-[16rem]">
-                            <div className="text-sm font-semibold text-cyan-700 dark:text-cyan-400">{next.started ? 'Continue where you left off' : 'Start your first lesson'}</div>
-                            <h2 id="continue-title" className="mt-1 text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{next.lesson.title}</h2>
-                            <p className="mt-1 text-gray-600 dark:text-gray-400">{next.module.title} · Lesson {next.index + 1} of {next.module.lessons.length}</p>
-                            <div className="mt-4 flex items-center gap-3 max-w-md">
-                                <ProgressBar value={moduleDone} max={next.module.lessons.length} className="flex-1 !h-2.5" label="Module progress" />
-                                <span className="text-sm font-medium text-gray-600 dark:text-gray-400 tabular-nums">{moduleDone} of {next.module.lessons.length}</span>
-                            </div>
-                        </div>
-                        <button
-                            onClick={() => onSelectLesson(next.module.id, next.lesson.id)}
-                            className="no-hover inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-lg font-semibold"
-                        >
-                            {next.started ? 'Resume lesson' : 'Start'} <ArrowRight className="w-5 h-5" />
-                        </button>
-                    </section>
-                ) : (
-                    <Card><p className="text-lg text-gray-700 dark:text-gray-300">You've finished every lesson. Try a project in Practice.</p></Card>
-                )}
-
-                <Section title="Your courses" action={<Link to="/lessons" className="font-semibold">See all</Link>}>
-                    <div className="grid sm:grid-cols-2 gap-4">
-                        {courses.map(({ course, progress, unlocked }) => (
-                            unlocked ? (
-                                <Link key={course.id} to={`/courses/${course.id}`} className="no-hover group rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-cyan-600 dark:hover:border-cyan-500 p-6 flex flex-col gap-3">
-                                    <div className="flex items-center justify-between gap-3">
-                                        <span className="text-xl font-bold text-gray-900 dark:text-white">{course.title}</span>
-                                        <Pill tone={progress.completed === progress.total && progress.total > 0 ? 'success' : progress.completed > 0 ? 'info' : 'neutral'}>
-                                            {progress.completed === progress.total && progress.total > 0 ? 'Complete' : progress.completed > 0 ? 'In progress' : 'Not started'}
-                                        </Pill>
-                                    </div>
-                                    <span className="text-gray-600 dark:text-gray-400">{course.description}</span>
-                                    <div className="flex items-center gap-3">
-                                        <ProgressBar value={progress.completed} max={progress.total} className="flex-1 !h-2" label={`${course.title} progress`} />
-                                        <span className="text-sm text-gray-600 dark:text-gray-400 tabular-nums">{progress.completed} / {progress.total}</span>
-                                    </div>
-                                </Link>
-                            ) : (
-                                <div key={course.id} className="rounded-2xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 p-6 flex flex-col gap-3">
-                                    <div className="flex items-center justify-between gap-3">
-                                        <span className="text-xl font-bold text-gray-700 dark:text-gray-300">{course.title}</span>
-                                        <Pill>Locked</Pill>
-                                    </div>
-                                    <span className="text-gray-600 dark:text-gray-400">{course.description}</span>
-                                    <span className="text-sm text-gray-500 dark:text-gray-400">Unlocks when you finish the course before it.</span>
-                                </div>
-                            )
-                        ))}
-                    </div>
-                </Section>
-
-                <Section title="Keep practicing" action={<Link to="/practice" className="font-semibold">Open Practice</Link>}>
-                    <div className="grid sm:grid-cols-3 gap-4">
-                        {practiceStats.map(p => (
-                            <Link key={p.type} to="/practice" className="no-hover rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-cyan-600 p-5 flex items-center gap-4">
-                                <span className="w-11 h-11 rounded-xl bg-cyan-50 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 flex items-center justify-center flex-shrink-0">
-                                    {p.type === 'quiz' ? <BrainCircuit className="w-5 h-5" /> : p.type === 'problem' ? <Terminal className="w-5 h-5" /> : <Rocket className="w-5 h-5" />}
-                                </span>
-                                <span>
-                                    <span className="block font-semibold text-gray-900 dark:text-white">{p.type === 'quiz' ? 'Quizzes' : p.type === 'problem' ? 'Coding problems' : 'Mini projects'}</span>
-                                    <span className="block text-sm text-gray-600 dark:text-gray-400">{p.done} of {p.total} done</span>
-                                </span>
-                            </Link>
-                        ))}
-                    </div>
-                </Section>
-
-                {mostRecentPlaygroundFile && (
-                    <Section title="Playground">
-                        <button onClick={() => onPlaygroundResume(mostRecentPlaygroundFile.id)} className="no-hover w-full text-left rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-cyan-600 p-5 flex items-center gap-4">
-                            <span className="w-11 h-11 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 flex items-center justify-center"><Code2 className="w-5 h-5" /></span>
-                            <span className="flex-1 min-w-0">
-                                <span className="block font-semibold text-gray-900 dark:text-white truncate">{mostRecentPlaygroundFile.name}</span>
-                                <span className="block text-sm text-gray-600 dark:text-gray-400">Edited {new Date(mostRecentPlaygroundFile.lastModified).toLocaleDateString()}</span>
-                            </span>
-                            <ArrowRight className="w-5 h-5 text-gray-400" />
-                        </button>
-                    </Section>
+        <div className="space-y-7">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 className="font-display text-2xl font-medium tracking-tight text-gray-900 dark:text-white">{greeting()}, {firstName}</h1>
+                    <p className="mt-1 text-gray-600 dark:text-gray-400">{summary}</p>
+                </div>
+                {next && (
+                    <button onClick={() => onSelectLesson(next.module.id, next.lesson.id)}
+                        className="no-hover inline-flex items-center h-10 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-semibold">
+                        {next.started ? `Resume: ${next.lesson.title}` : 'Start lesson 1'}
+                    </button>
                 )}
             </div>
 
-            {hasAside && <aside className="space-y-6">
-                {user?.classId && (
-                    <Card padded={false} className="overflow-hidden">
-                        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-gray-700">
-                            <h2 className="text-xl font-bold text-gray-900 dark:text-white">To do</h2>
-                            <Link to="/classroom" className="text-sm font-semibold">My class</Link>
-                        </div>
-                        {todo.length === 0 ? (
-                            <p className="px-5 py-5 text-gray-600 dark:text-gray-400">You're all caught up.</p>
-                        ) : (
-                            <ul className="divide-y divide-gray-100 dark:divide-gray-700">
-                                {todo.slice(0, 5).map(a => {
-                                    const due = dueLabel(a.dueAt);
+            <p className="py-3 border-y border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400">
+                {course.course.title} <span className={mono}>{course.progress.completed} of {course.progress.total}</span> lessons
+                {currentStreak > 0 && <> · practiced <span className={mono}>{currentStreak}</span> {currentStreak === 1 ? 'day' : 'days'} in a row</>}
+                {dueReviews > 0 && <> · <Link to="/dashboard?view=review"><span className="font-mono">{dueReviews}</span> to review</Link></>}
+            </p>
+
+            <div className="flex flex-wrap gap-6 items-start">
+                <Panel title={course.course.title} action={<Link to="/lessons">All courses</Link>} className="flex-[2_1_30rem] min-w-0 overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-sm">
+                            <thead>
+                                <tr className="text-left text-gray-500">
+                                    <th className="px-4 py-2.5 font-medium">Module</th>
+                                    <th className="py-2.5 font-medium">Lessons</th>
+                                    <th className="px-4 py-2.5 font-medium w-44">Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {course.list.map((m, i) => {
+                                    const done = m.lessons.filter(l => completedLessons.has(l.id)).length;
+                                    const current = next?.module.id === m.id;
+                                    const pct = m.lessons.length ? Math.round(done / m.lessons.length * 100) : 0;
+                                    const first = m.lessons.find(l => !completedLessons.has(l.id)) ?? m.lessons[0];
                                     return (
-                                        <li key={a.id}>
-                                            <Link to={assignmentOpenPath(a)} className="no-hover flex gap-3 px-5 py-4 hover:bg-gray-50 dark:hover:bg-gray-700/40">
-                                                <span className={`w-2.5 h-2.5 mt-2 rounded-full flex-shrink-0 ${due.tone === 'danger' ? 'bg-red-600' : due.tone === 'warning' ? 'bg-amber-500' : 'bg-gray-400'}`} aria-hidden="true" />
-                                                <span className="min-w-0">
-                                                    <span className="block font-semibold text-gray-900 dark:text-white truncate">{assignmentTitle(a)}</span>
-                                                    <span className={`block text-sm font-medium ${due.tone === 'danger' ? 'text-red-700 dark:text-red-400' : due.tone === 'warning' ? 'text-amber-700 dark:text-amber-400' : 'text-gray-600 dark:text-gray-400'}`}>
-                                                        {due.text} · {assignmentPoints(a)} pts
-                                                    </span>
-                                                </span>
-                                            </Link>
+                                        <tr key={m.id} className={`border-t border-gray-100 dark:border-gray-800/80 ${current ? 'bg-gray-50 dark:bg-gray-800/60' : ''}`}>
+                                            <td className="px-4 py-2.5">
+                                                <button onClick={() => first && onSelectLesson(m.id, first.id)} className={`no-hover text-left hover:underline underline-offset-2 ${current ? 'font-semibold text-gray-900 dark:text-white' : done === m.lessons.length ? 'text-gray-900 dark:text-gray-200' : 'text-gray-600 dark:text-gray-400'}`}>
+                                                    <span className="font-mono text-gray-400 mr-3">{String(i + 1).padStart(2, '0')}</span>{m.title}
+                                                </button>
+                                            </td>
+                                            <td className="font-mono text-gray-500 dark:text-gray-400">{done} / {m.lessons.length}</td>
+                                            <td className="px-4">
+                                                <div className="h-1 rounded-full bg-gray-200 dark:bg-gray-800">
+                                                    <div className={`h-1 rounded-full ${current ? 'bg-amber-500' : 'bg-gray-800 dark:bg-gray-200'}`} style={{ width: `${pct}%` }} />
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                </Panel>
+
+                <div className="flex-[1_1_18rem] min-w-0 space-y-6">
+                    {user?.classId && (
+                        <Panel title="Due" action={<Link to="/classroom">Class</Link>}>
+                            {todo.length === 0 ? (
+                                <p className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">You're all caught up.</p>
+                            ) : (
+                                <ul>
+                                    {todo.slice(0, 5).map(a => {
+                                        const due = dueLabel(a.dueAt);
+                                        return (
+                                            <li key={a.id} className="border-t first:border-t-0 border-gray-100 dark:border-gray-800/80">
+                                                <Link to={assignmentOpenPath(a)} className="no-hover flex justify-between gap-3 px-4 py-3 text-sm text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                                                    <span className="truncate">{assignmentTitle(a)}</span>
+                                                    <span className={`font-mono text-xs flex-shrink-0 ${due.tone === 'danger' ? 'text-red-600 dark:text-red-400' : due.tone === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500'}`}>{due.text}</span>
+                                                </Link>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                        </Panel>
+                    )}
+
+                    {dailyChallenges.length > 0 && (
+                        <DailyChallengesWidget challenges={dailyChallenges} onClaimReward={onClaimChallengeReward || (() => {})} />
+                    )}
+
+                    {feedback.length > 0 && (
+                        <Panel title="Latest feedback">
+                            <ul className="px-4 py-3 space-y-3">
+                                {feedback.map(s => {
+                                    const a = assignments.find(x => x.id === s.assignmentId);
+                                    return (
+                                        <li key={s.id} className="text-sm">
+                                            {s.feedback && <p className="text-gray-700 dark:text-gray-300">"{s.feedback}"</p>}
+                                            <p className="mt-1 text-xs text-gray-500">{a ? assignmentTitle(a) : 'Assignment'} · {s.score}{a ? ` / ${assignmentPoints(a)}` : ''}</p>
                                         </li>
                                     );
                                 })}
                             </ul>
-                        )}
-                    </Card>
-                )}
+                        </Panel>
+                    )}
 
-                {feedback.length > 0 && (
-                    <Card>
-                        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Recent feedback</h2>
-                        <ul className="space-y-4">
-                            {feedback.map(s => {
-                                const a = assignments.find(x => x.id === s.assignmentId);
-                                return (
-                                    <li key={s.id}>
-                                        <div className="font-semibold text-gray-900 dark:text-white">{a ? assignmentTitle(a) : 'Assignment'} · {s.score}{a ? ` / ${assignmentPoints(a)}` : ''}</div>
-                                        {s.feedback && <p className="mt-1 text-gray-600 dark:text-gray-400">"{s.feedback}"</p>}
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </Card>
-                )}
-
-                {currentStreak > 0 && (
-                    <Card className="flex items-center gap-4">
-                        <Flame className="w-8 h-8 text-orange-500" aria-hidden="true" />
-                        <div>
-                            <div className="text-2xl font-bold text-gray-900 dark:text-white">{currentStreak}-day streak</div>
-                            <div className="text-gray-600 dark:text-gray-400">Code a little today to keep it going.</div>
-                        </div>
-                    </Card>
-                )}
-
-                {dailyChallenges.length > 0 && (
-                    <DailyChallengesWidget challenges={dailyChallenges} onClaimReward={onClaimChallengeReward || (() => {})} />
-                )}
-            </aside>}
+                    {mostRecentPlaygroundFile && (
+                        <Panel title="Playground" action={<Link to="/playground">All files</Link>}>
+                            <button onClick={() => onPlaygroundResume(mostRecentPlaygroundFile.id)} className="no-hover w-full text-left px-4 py-3 text-sm hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                                <span className="block font-mono text-gray-900 dark:text-white truncate">{mostRecentPlaygroundFile.name}</span>
+                                <span className="block text-xs text-gray-500">Edited {new Date(mostRecentPlaygroundFile.lastModified).toLocaleDateString()}</span>
+                            </button>
+                        </Panel>
+                    )}
+                </div>
+            </div>
         </div>
     );
 };

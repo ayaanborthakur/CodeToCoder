@@ -19,13 +19,13 @@ export const IconButton: React.FC<IconButtonProps> = ({
     variant = 'default',
     className = ''
 }) => {
-    // Added transition, hover shadow, and active scale
-    const baseStyles = "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed border active:scale-95 hover:shadow-sm";
-    
+    // Text buttons: the icon only shows when there is no label to read.
+    const baseStyles = "no-hover inline-flex items-center gap-1.5 h-8 px-3 text-[0.8125rem] font-medium rounded-md disabled:opacity-50 disabled:cursor-not-allowed border";
+
     const variants = {
-        default: "text-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 border-gray-200 dark:border-gray-700",
-        primary: "text-white bg-green-600 hover:bg-green-500 border-transparent disabled:bg-gray-400 dark:disabled:bg-gray-500",
-        secondary: "text-white bg-blue-600 hover:bg-blue-500 border-transparent disabled:bg-gray-400 dark:disabled:bg-gray-500"
+        default: "text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800 border-gray-200 dark:border-gray-700",
+        primary: "text-[#1A1206] bg-amber-500 hover:bg-amber-400 border-transparent font-semibold",
+        secondary: "text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800 border-gray-200 dark:border-gray-700",
     };
 
     return (
@@ -36,8 +36,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
             aria-label={label ? undefined : title}
             className={`${baseStyles} ${variants[variant]} ${className}`}
         >
-            {icon}
-            {label}
+            {label ? label : icon}
         </button>
     );
 };

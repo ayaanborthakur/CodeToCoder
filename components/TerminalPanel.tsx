@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Lightbulb, Loader2 } from 'lucide-react';
 
 /** Returns true if the terminal output contains a Python error. */
 function outputHasError(output: string): boolean {
@@ -52,7 +51,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
     };
 
     return (
-        <div className="p-4 h-full font-mono text-sm overflow-auto bg-gray-900 text-gray-300 flex flex-col rounded-2xl border border-gray-800 shadow-inner" onClick={() => isWaitingForInput && inputRef.current?.focus()}>
+        <div className="p-4 h-full font-mono text-[0.8125rem] overflow-auto bg-[#0B0B0D] text-gray-300 flex flex-col rounded-lg border border-gray-800" onClick={() => isWaitingForInput && inputRef.current?.focus()}>
             {/* Loading Indicator */}
             {isLoading && !output.startsWith('Evaluating') && !output.startsWith('Running') && (
                 <div className="flex items-center gap-2 text-gray-400 mb-2">
@@ -68,7 +67,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
                 {/* Input Field (Inline) */}
                 {isWaitingForInput && (
                     <div className="inline-flex items-center ml-1 w-full max-w-md align-top">
-                        <span className="text-cyan-400 mr-2">➜</span>
+                        <span className="text-amber-400 mr-2">&gt;</span>
                         <input
                             ref={inputRef}
                             type="text"
@@ -89,20 +88,16 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
                         <button
                             onClick={onRequestHint}
                             disabled={isHintLoading || aiCreditsLeft <= 0}
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all
+                            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold border
                                 ${aiCreditsLeft <= 0
-                                    ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                                    ? 'border-gray-800 text-gray-500 cursor-not-allowed'
                                     : isHintLoading
-                                        ? 'bg-yellow-500/20 text-yellow-400 cursor-wait'
-                                        : 'bg-yellow-500/15 text-yellow-400 hover:bg-yellow-500/25 active:scale-95'
+                                        ? 'border-amber-500/40 text-amber-400 cursor-wait'
+                                        : 'border-amber-500/40 text-amber-400 hover:bg-amber-500/10'
                                 }`}
                             title={aiCreditsLeft <= 0 ? 'No AI hints left this hour' : 'Get an AI hint — response will appear in the chat panel'}
                         >
-                            {isHintLoading
-                                ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                : <Lightbulb className="w-3.5 h-3.5" />
-                            }
-                            {isHintLoading ? 'Getting hint…' : aiCreditsLeft <= 0 ? 'No hints left' : 'Get Hint'}
+                            {isHintLoading ? 'Getting hint…' : aiCreditsLeft <= 0 ? 'No hints left' : 'Ask the tutor about this error'}
                         </button>
                         <span className={`text-xs font-mono ${aiCreditsLeft <= 1 ? 'text-red-400' : 'text-gray-500'}`}>
                             {aiCreditsLeft} / 5 AI credits left this hour

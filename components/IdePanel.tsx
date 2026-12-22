@@ -27,17 +27,6 @@ interface IdePanelProps {
     onToggleAutocomplete?: () => void;
 }
 
-import { 
-    Play, 
-    Loader2, 
-    HelpCircle, 
-    RotateCw, 
-    Download, 
-    Upload, 
-    ArrowLeft, 
-    Check, 
-    Settings 
-} from 'lucide-react';
 
 const FileNameEditor: React.FC<{ name: string; onChange: (newName: string) => void; }> = ({ name, onChange }) => {
     const [isEditing, setIsEditing] = useState(false);
@@ -140,8 +129,8 @@ export const IdePanel: React.FC<IdePanelProps> = ({
 
         // Configure editor options
         editor.updateOptions({
-            fontSize: 16,
-            fontFamily: '"JetBrains Mono", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", monospace',
+            fontSize: 15,
+            fontFamily: '"Azeret Mono", "JetBrains Mono", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", monospace',
             lineHeight: 26,
             tabSize: 4,
             insertSpaces: true,
@@ -222,8 +211,8 @@ export const IdePanel: React.FC<IdePanelProps> = ({
     };
 
     return (
-        <div className="flex flex-col h-full w-full bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm border border-gray-200 dark:border-gray-700">
-            <div className="h-12 px-2 sm:px-4 flex justify-between items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 flex-shrink-0 z-10">
+        <div className="flex flex-col h-full w-full bg-white dark:bg-[#0B0B0D] overflow-hidden border border-gray-200 dark:border-gray-800 rounded-lg">
+            <div className="h-11 px-2 sm:px-3 flex justify-between items-center bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 flex-shrink-0 z-10">
                 <div className="flex items-center gap-2 sm:gap-3 overflow-hidden">
                     <button
                         onClick={onToggleCollapse}
@@ -237,18 +226,17 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                             {onBackToDashboard && (
                                 <button
                                     onClick={onBackToDashboard}
-                                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-md text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-cyan-600 transition-colors"
+                                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-md text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white"
                                     title={backButtonLabel ? `Back to ${backButtonLabel}` : "Back"}
                                 >
-                                    <ArrowLeft className="w-5 h-5" />
-                                    {backButtonLabel && <span className="text-xs font-medium hidden sm:inline">{backButtonLabel}</span>}
+                                    <span className="text-xs font-medium">{backButtonLabel || 'Back'}</span>
                                 </button>
                             )}
                             {fileName && onFileNameChange ? (
                                 <FileNameEditor name={fileName} onChange={onFileNameChange} />
                             ) : (
-                                <h3 className="font-semibold text-gray-700 dark:text-gray-300 text-sm whitespace-nowrap">
-                                    {fileName || "Python Editor"}
+                                <h3 className="font-mono text-gray-700 dark:text-gray-200 text-[0.8125rem] whitespace-nowrap">
+                                    {fileName || "main.py"}
                                 </h3>
                             )}
                         </div>
@@ -270,7 +258,6 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                         )}
                         {saveStatus && saveStatus === 'saved' && (
                             <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-gray-400 dark:text-gray-500 transition-opacity duration-500">
-                                <Check className="w-3 h-3" />
                                 Saved
                             </div>
                         )}
@@ -283,8 +270,8 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                                     onClick={() => setIsSettingsOpen(!isSettingsOpen)}
                                     disabled={isLoading}
                                     title="IDE Settings"
-                                    icon={<Settings className="w-4 h-4" />}
-                                    label=""
+                                    icon={null}
+                                    label="Settings"
                                     variant="secondary"
                                     className="hidden sm:flex"
                                 />
@@ -303,7 +290,7 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                                                         e.stopPropagation();
                                                         onToggleAutocomplete();
                                                     }}
-                                                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${enableAutocomplete ? 'bg-cyan-600' : 'bg-gray-300 dark:bg-gray-600'
+                                                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${enableAutocomplete ? 'bg-amber-500' : 'bg-gray-300 dark:bg-gray-600'
                                                         }`}
                                                 >
                                                     <span
@@ -322,19 +309,9 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                             onClick={onGetHelp}
                             disabled={isLoading}
                             title="Ask AI for help"
-                            icon={<HelpCircle className="w-4 h-4" />}
-                            label="Help"
+                            icon={null}
+                            label="Ask tutor"
                             variant="secondary"
-                            className="hidden sm:flex"
-                        />
-                        <IconButton
-                            onClick={onGetHelp}
-                            disabled={isLoading}
-                            title="Ask AI for help"
-                            icon={<HelpCircle className="w-4 h-4" />}
-                            label=""
-                            variant="secondary"
-                            className="sm:hidden px-2"
                         />
 
                         {onExportCode && (
@@ -342,8 +319,8 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                                 onClick={onExportCode}
                                 disabled={isLoading}
                                 title="Export code"
-                                icon={<Download className="w-4 h-4" />}
-                                label=""
+                                icon={null}
+                                label="Export"
                                 className="hidden sm:flex"
                             />
                         )}
@@ -353,8 +330,8 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                                 onClick={onImportCode}
                                 disabled={isLoading}
                                 title="Import code"
-                                icon={<Upload className="w-4 h-4" />}
-                                label=""
+                                icon={null}
+                                label="Import"
                                 className="hidden sm:flex"
                             />
                         )}
@@ -363,24 +340,15 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                             onClick={onResetCode}
                             disabled={isLoading}
                             title={`${resetButtonLabel} code`}
-                            icon={<RotateCw className="w-4 h-4" />}
+                            icon={null}
                             label={resetButtonLabel}
-                            className="hidden sm:flex"
-                        />
-                        <IconButton
-                            onClick={onResetCode}
-                            disabled={isLoading}
-                            title={`${resetButtonLabel} code`}
-                            icon={<RotateCw className="w-4 h-4" />}
-                            label=""
-                            className="sm:hidden px-2"
                         />
 
                         <IconButton
                             onClick={onRunCode}
                             disabled={isLoading}
-                            icon={isLoading ? <Loader2 className="animate-spin h-4 w-4 text-white" /> : <Play className="w-5 h-5" />}
-                            label={isLoading ? '...' : 'Run'}
+                            icon={null}
+                            label={isLoading ? 'Running…' : 'Run'}
                             variant="primary"
                         />
                     </div>
@@ -395,10 +363,14 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                             value={code}
                             onChange={handleEditorChange}
                             onMount={handleEditorDidMount}
-                            theme={isDarkMode ? 'vs-dark' : 'vs-light'}
+                            beforeMount={(m) => m.editor.defineTheme('workbench', {
+                                base: 'vs-dark', inherit: true, rules: [],
+                                colors: { 'editor.background': '#0B0B0D', 'editorLineNumber.foreground': '#45454C', 'editorLineNumber.activeForeground': '#9C9CA6', 'editor.lineHighlightBackground': '#131316', 'editorCursor.foreground': '#F59E0B' },
+                            })}
+                            theme={isDarkMode ? 'workbench' : 'vs-light'}
                             options={{
-                                fontSize: 16,
-                                fontFamily: '"JetBrains Mono", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", monospace',
+                                fontSize: 15,
+                                fontFamily: '"Azeret Mono", "JetBrains Mono", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", monospace',
                                 lineHeight: 26,
                                 tabSize: 4,
                                 insertSpaces: true,

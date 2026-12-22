@@ -22,7 +22,6 @@ interface BottomPanelProps {
     aiCreditsLeft?: number;
 }
 
-import { BookOpen } from 'lucide-react';
 
 import { TerminalPanel } from './TerminalPanel';
 
@@ -36,7 +35,7 @@ const TabButton: React.FC<{
     <button
         onClick={() => onClick(name)}
         data-tab={name}
-        className={`relative px-4 h-full flex items-center gap-2 text-sm font-medium transition-colors border-b-2 ${activeTab === name
+        className={`relative px-3 h-full flex items-center gap-2 text-[0.8125rem] font-medium transition-colors border-b-2 ${activeTab === name
             ? 'text-cyan-600 dark:text-cyan-400 border-cyan-500'
             : 'text-gray-500 dark:text-gray-400 border-transparent hover:text-gray-700 dark:hover:text-gray-200'
             }`}
@@ -81,9 +80,9 @@ export const BottomPanel: React.FC<BottomPanelProps & {
     }, [lesson, activeTab, onTabChange]);
 
     return (
-        <div className={`${isCollapsed ? 'h-auto' : 'h-full'} w-full flex flex-col overflow-hidden transition-colors duration-300 ${isTerminal ? 'bg-gray-900 dark' : 'bg-white dark:bg-gray-800'}`}>
+        <div className={`${isCollapsed ? 'h-auto' : 'h-full'} w-full flex flex-col overflow-hidden transition-colors duration-300 ${isTerminal ? 'bg-[#0B0B0D] dark' : 'bg-white dark:bg-gray-950'}`}>
             {/* Header */}
-            <div className={`h-12 flex justify-between items-center border-b flex-shrink-0 px-4 ${isTerminal ? 'bg-gray-900 border-gray-800' : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800'}`}>
+            <div className={`h-10 flex justify-between items-center border-b flex-shrink-0 px-3 ${isTerminal ? 'bg-gray-950 border-gray-800' : 'bg-white dark:bg-gray-950 border-gray-200 dark:border-gray-800'}`}>
                 {!isCollapsed && (
                     <div className="flex items-center h-full" role="tablist">
                         {lesson && (
@@ -98,7 +97,6 @@ export const BottomPanel: React.FC<BottomPanelProps & {
                                 label="Reference"
                                 activeTab={activeTab}
                                 onClick={onTabChange}
-                                icon={<BookOpen className="w-4 h-4" />}
                             />
                         )}
                     </div>

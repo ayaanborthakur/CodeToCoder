@@ -1,6 +1,5 @@
 import React from 'react';
 import type { DailyChallenge } from '../types';
-import { Target, Gift, Clock, CheckCircle } from 'lucide-react';
 
 interface DailyChallengesWidgetProps {
     challenges: DailyChallenge[];
@@ -30,7 +29,7 @@ export const DailyChallengesWidget: React.FC<DailyChallengesWidgetProps> = ({
 
     if (isLoading) {
         return (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800">
                 <div className="animate-pulse space-y-3">
                     <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
                     <div className="h-12 bg-gray-200 dark:bg-gray-700 rounded"></div>
@@ -41,16 +40,14 @@ export const DailyChallengesWidget: React.FC<DailyChallengesWidgetProps> = ({
     }
 
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800">
             {/* Header */}
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                    <Target className="w-4 h-4 text-cyan-500" />
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">Today's Challenges</h3>
+                                        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Daily challenges</h3>
                 </div>
                 <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                    <Clock className="w-3 h-3" />
-                    <span>{getTimeUntilReset()}</span>
+                                        <span>{getTimeUntilReset()}</span>
                 </div>
             </div>
 
@@ -74,7 +71,7 @@ export const DailyChallengesWidget: React.FC<DailyChallengesWidgetProps> = ({
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-1.5">
                                         {challenge.completed ? (
-                                            <CheckCircle className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
+                                            <span className="font-mono text-xs text-green-500 flex-shrink-0" aria-hidden="true">✓</span>
                                         ) : (
                                             <div className="w-3.5 h-3.5 rounded-full border-2 border-gray-300 dark:border-gray-500 flex-shrink-0" />
                                         )}
@@ -110,10 +107,9 @@ export const DailyChallengesWidget: React.FC<DailyChallengesWidgetProps> = ({
                                     {challenge.completed && !challenge.claimed ? (
                                         <button
                                             onClick={() => onClaimReward(challenge.id)}
-                                            className="flex items-center gap-1 px-2 py-1 bg-yellow-400 hover:bg-yellow-300 text-yellow-900 rounded text-xs font-bold transition-colors"
+                                            className="flex items-center gap-1 px-2 py-1 bg-amber-500 hover:bg-amber-400 text-[#1A1206] rounded text-xs font-bold transition-colors"
                                         >
-                                            <Gift className="w-3 h-3" />
-                                            +{challenge.reward}⭐
+                                                                                        +{challenge.reward}⭐
                                         </button>
                                     ) : challenge.claimed ? (
                                         <span className="text-xs text-green-600 dark:text-green-400 font-medium">
