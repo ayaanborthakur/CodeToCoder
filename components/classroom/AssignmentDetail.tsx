@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, ChevronLeft, ChevronRight, Clock, Pencil, Trash2, XCircle } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import type { Assignment, LatePolicy, Submission } from '../../types';
 import { latePenalized } from '../../utils/classroomTime';
 import type { StudentProgress } from '../../services/classroomProgressService';
@@ -8,7 +8,7 @@ import { assignmentState, assignmentTargets, isAssignmentDone, STATE_LABEL, STAT
 import { assignmentPoints } from '../../services/assignmentsService';
 import { gradeSubmission, submissionId } from '../../services/submissionsService';
 import { assignmentSubtitle, assignmentTitle, dueLabel } from '../../utils/assignmentDisplay';
-import { Avatar, Button, Card, EmptyState, Field, Pill, inputClass } from '../ui';
+import { Button, Card, EmptyState, Field, inputClass } from '../ui';
 
 const toLocalInput = (ms: number | null) => {
     if (ms === null) return { date: '', time: '23:59' };
@@ -61,31 +61,24 @@ export const AssignmentDetail: React.FC<{
 
     return (
         <>
-            <Link to={`${base}/assignments`} className="no-hover inline-flex items-center gap-1.5 mb-4 text-base font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
-                 All assignments
-            </Link>
+            <header className="mb-4 min-h-[3rem] pb-3 flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-gray-200 dark:border-gray-800 text-[0.9375rem]">
+                <Link to={`${base}/assignments`} className="no-hover text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Assignments</Link>
+                <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
+                <h2 className="font-semibold text-gray-900 dark:text-white truncate min-w-0">{assignmentTitle(a)}</h2>
+                <span className="ml-1 font-mono text-xs text-gray-500">
+                    {[assignmentSubtitle(a)?.toLowerCase(), `${points} pts`, a.studentIds === null ? 'whole class' : `${a.studentIds.length} students`].filter(Boolean).join(' · ')}
+                </span>
+                <span className="flex-1" />
+                <EditAssignment assignment={a} onSave={onUpdate} />
+                <Button variant="danger" onClick={onDelete}>Delete</Button>
+            </header>
 
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
-                <div className="min-w-0">
-                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{assignmentTitle(a)}</h2>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-base text-gray-600 dark:text-gray-400">
-                        {assignmentSubtitle(a) && <span>{assignmentSubtitle(a)}</span>}
-                        <Pill tone={due.tone} className="!text-sm !px-2.5">{due.text}</Pill>
-                        <span>{points} points</span>
-                        <span>{a.studentIds === null ? 'Whole class' : `${a.studentIds.length} selected`}</span>
-                    </div>
-                </div>
-                <div className="flex gap-2">
-                    <EditAssignment assignment={a} onSave={onUpdate} />
-                    <Button variant="danger" icon={<Trash2 className="w-4 h-4" />} onClick={onDelete}>Delete</Button>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-                <MiniStat label="Handed in" value={`${counts.handedIn} / ${rows.length}`} />
+            <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+                <MiniStat label="Due" value={due.text.toLowerCase()} danger={due.tone === 'danger'} />
+                <MiniStat label="Handed in" value={`${counts.handedIn}/${rows.length}`} />
                 <MiniStat label="To grade" value={counts.toGrade} accent={counts.toGrade > 0} />
                 <MiniStat label="Missing" value={counts.missing} danger={counts.missing > 0} />
-                <MiniStat label="Average" value={average === null ? '—' : `${Math.round(average * 10) / 10} / ${points}`} />
+                <MiniStat label="Average" value={average === null ? '—' : `${Math.round(average * 10) / 10}/${points}`} />
             </div>
 
             <BulkGrade assignment={a} points={points} rows={rows} onGraded={onGraded} latePolicy={latePolicy} />
@@ -94,28 +87,23 @@ export const AssignmentDetail: React.FC<{
                 <EmptyState size="lg" title="No students to grade yet" description="Students appear here once they join the class." />
             ) : (
                 <div className="grid lg:grid-cols-[320px_minmax(0,1fr)] gap-6 items-start">
-                    <Card padded={false} className="overflow-hidden">
-                        <ul className="divide-y divide-gray-100 dark:divide-gray-700 max-h-[70vh] overflow-y-auto">
+                    <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
+                        <ul className="divide-y divide-gray-100 dark:divide-gray-800 max-h-[70vh] overflow-y-auto">
                             {rows.map(r => (
                                 <li key={r.student.uid}>
                                     <button
                                         onClick={() => select(r.student.uid)}
                                         aria-current={r.student.uid === selectedId}
-                                        className={`no-hover w-full flex items-center gap-3 px-5 py-4 text-left ${r.student.uid === selectedId ? 'bg-cyan-50 dark:bg-cyan-900/20' : 'hover:bg-gray-50 dark:hover:bg-gray-700/40'}`}
+                                        className={`no-hover w-full flex items-center gap-3 px-4 h-11 text-left text-sm border-l-2 ${r.student.uid === selectedId ? 'border-amber-500 bg-gray-50 dark:bg-gray-800/60' : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800/40'}`}
                                     >
-                                        <Avatar name={r.student.name} src={r.student.avatar} size="md" />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block text-base font-semibold text-gray-900 dark:text-white truncate">{r.student.name}</span>
-                                            <Pill tone={STATE_TONE[r.state]} className="mt-1">{STATE_LABEL[r.state]}</Pill>
-                                        </span>
-                                        {typeof r.sub?.score === 'number' && (
-                                            <span className="text-base font-semibold tabular-nums text-gray-700 dark:text-gray-300">{r.sub.score}/{points}</span>
-                                        )}
+                                        <span className="min-w-0 flex-1 truncate text-gray-900 dark:text-white">{r.student.name}</span>
+                                        <StateText state={r.state} />
+                                        <span className="w-12 text-right font-mono text-xs text-gray-500">{typeof r.sub?.score === 'number' ? `${r.sub.score}/${points}` : ''}</span>
                                     </button>
                                 </li>
                             ))}
                         </ul>
-                    </Card>
+                    </div>
 
                     {selected && (
                         <Grader
@@ -189,14 +177,14 @@ const BulkGrade: React.FC<{
 
     return (
         <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="text-base font-semibold text-gray-700 dark:text-gray-300 mr-1">Quick grade:</span>
+            <span className="text-sm text-gray-500 mr-1">Quick grade</span>
             {passing.length > 0 && (
-                <Button size="sm" icon={<CheckCircle2 className="w-4 h-4" />} loading={busy === 'pass'} disabled={!!busy} onClick={() => run('pass')}>
+                <Button size="sm" loading={busy === 'pass'} disabled={!!busy} onClick={() => run('pass')}>
                     Full credit for passed work ({passing.length})
                 </Button>
             )}
             {missing.length > 0 && (
-                <Button size="sm" icon={<XCircle className="w-4 h-4" />} loading={busy === 'missing'} disabled={!!busy} onClick={() => run('missing')}>
+                <Button size="sm" loading={busy === 'missing'} disabled={!!busy} onClick={() => run('missing')}>
                     Zero for missing ({missing.length})
                 </Button>
             )}
@@ -206,10 +194,22 @@ const BulkGrade: React.FC<{
 };
 
 const MiniStat: React.FC<{ label: string; value: React.ReactNode; accent?: boolean; danger?: boolean }> = ({ label, value, accent, danger }) => (
-    <Card className="!p-4 sm:!p-5">
-        <div className="text-sm sm:text-base font-medium text-gray-500 dark:text-gray-400">{label}</div>
-        <div className={`mt-1 text-2xl font-bold tabular-nums ${danger ? 'text-red-600 dark:text-red-400' : accent ? 'text-cyan-600 dark:text-cyan-400' : 'text-gray-900 dark:text-white'}`}>{value}</div>
-    </Card>
+    <span>
+        <span className="text-gray-500 dark:text-gray-400">{label}</span>{' '}
+        <span className={`font-mono ${danger ? 'text-red-600 dark:text-red-400' : accent ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white'}`}>{value}</span>
+    </span>
+);
+
+/** Submission state as coloured mono text instead of a pill. */
+const STATE_TEXT: Record<string, string> = {
+    success: 'text-green-600 dark:text-green-400',
+    info: 'text-amber-600 dark:text-amber-400',
+    warning: 'text-amber-600 dark:text-amber-400',
+    danger: 'text-red-600 dark:text-red-400',
+    neutral: 'text-gray-500',
+};
+const StateText: React.FC<{ state: keyof typeof STATE_LABEL }> = ({ state }) => (
+    <span className={`font-mono text-xs lowercase ${STATE_TEXT[STATE_TONE[state] as string] ?? 'text-gray-500'}`}>{STATE_LABEL[state]}</span>
 );
 
 const Grader: React.FC<{
@@ -268,20 +268,13 @@ const Grader: React.FC<{
 
     return (
         <Card padded={false} className="overflow-hidden">
-            <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100 dark:border-gray-700">
-                <Avatar name={student.name} src={student.avatar} />
-                <div className="min-w-0 flex-1">
-                    <div className="text-lg font-semibold text-gray-900 dark:text-white truncate">{student.name}</div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
-                        <Pill tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Pill>
-                        {hasCode && <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" />{new Date(sub!.submittedAt).toLocaleString()}</span>}
-                        {hasCode && <span>{sub!.attempts} {sub!.attempts === 1 ? 'submission' : 'submissions'}</span>}
-                    </div>
-                </div>
-                <div className="flex gap-1">
-                    <Button variant="ghost" icon={<ChevronLeft className="w-5 h-5" />} onClick={onPrev} disabled={!onPrev} aria-label="Previous student" />
-                    <Button variant="ghost" icon={<ChevronRight className="w-5 h-5" />} onClick={onNext} disabled={!onNext} aria-label="Next student" />
-                </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 h-12 border-b border-gray-100 dark:border-gray-800 text-sm">
+                <span className="font-semibold text-gray-900 dark:text-white truncate">{student.name}</span>
+                <StateText state={state} />
+                {hasCode && <span className="font-mono text-xs text-gray-500">{new Date(sub!.submittedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · {sub!.attempts} {sub!.attempts === 1 ? 'try' : 'tries'}</span>}
+                <span className="flex-1" />
+                <Button variant="ghost" size="sm" onClick={onPrev} disabled={!onPrev} aria-label="Previous student">Prev</Button>
+                <Button variant="ghost" size="sm" onClick={onNext} disabled={!onNext} aria-label="Next student">Next</Button>
             </div>
 
             <div className="p-6 space-y-5">
@@ -290,9 +283,8 @@ const Grader: React.FC<{
                 )}
                 {hasCode ? (
                     <>
-                        <div className={`flex items-center gap-2 text-sm font-semibold ${sub!.passed ? 'text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400'}`}>
-                            {sub!.passed ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                            {sub!.passed ? 'Passed the automatic check' : "Didn't pass the automatic check"}
+                        <div className={`font-mono text-xs ${sub!.passed ? 'text-green-600 dark:text-green-400' : 'text-gray-500'}`}>
+                            {sub!.passed ? 'passed the automatic check' : "didn't pass the automatic check"}
                         </div>
                         <CodeBlock label="Code" text={sub!.code} numbered />
                         <CodeBlock label="Output" text={sub!.output || '(no output)'} />

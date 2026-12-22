@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Copy, CheckCheck, CheckCircle2, RefreshCw, AlertCircle, ChevronDown, ChevronRight, Plus, ClipboardList, Archive, UserMinus, UserPlus, Users, X, Maximize2, Megaphone, Dumbbell, LayoutDashboard, Table2, Activity, Settings } from 'lucide-react';
+import { Copy, CheckCheck, CheckCircle2, RefreshCw, AlertCircle, ChevronDown, ChevronRight, Plus, ClipboardList, Archive, UserMinus, UserPlus, Users, X, Maximize2, Megaphone, LayoutDashboard, Table2, Activity, Settings } from 'lucide-react';
 import {
     getClassroom,
     createClassroom,
@@ -859,10 +859,10 @@ const AssignmentsTab: React.FC<{
     );
 
     const actions = (
-        <div className="flex flex-wrap justify-center sm:justify-end gap-3">
-            <LinkButton size="lg" to={`${base}/assignments/new`} variant="primary" icon={<ClipboardList className="w-5 h-5" />}>Assign a lesson</LinkButton>
-            <Button size="lg" icon={<Plus className="w-5 h-5" />} onClick={onWrite}>Write a coding assignment</Button>
-            <LinkButton size="lg" to="/practice" icon={<Dumbbell className="w-5 h-5" />}>Assign practice</LinkButton>
+        <div className="flex flex-wrap items-center gap-2">
+            <LinkButton to="/practice">Assign practice</LinkButton>
+            <Button onClick={onWrite}>Write a coding problem</Button>
+            <LinkButton to={`${base}/assignments/new`} variant="ink">Assign lessons</LinkButton>
         </div>
     );
 
@@ -870,54 +870,53 @@ const AssignmentsTab: React.FC<{
         return (
             <EmptyState
                 size="lg"
-                icon={<ClipboardList />}
                 title="No assignments yet"
-                description="Assign a lesson from the curriculum, write your own coding problem, or pick a quiz, problem or project from Practice."
+                description="Assign lessons from the curriculum, write your own coding problem, or pick something from Practice."
                 action={actions}
             />
         );
     }
 
+    const cols = 'grid grid-cols-[minmax(0,1fr)_7rem] md:grid-cols-[minmax(0,1fr)_9rem_7rem_5rem_12rem] items-center gap-4';
     return (
         <section>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{assignments.length} {assignments.length === 1 ? 'assignment' : 'assignments'}</h2>
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+                <span className="font-mono text-xs text-gray-500">{assignments.length} {assignments.length === 1 ? 'assignment' : 'assignments'} · soonest due first</span>
+                <span className="flex-1" />
                 {actions}
             </div>
-            <div className="hidden md:flex items-center gap-6 px-6 pb-2 text-sm font-semibold text-gray-500 dark:text-gray-400">
-                <span className="flex-1">Assignment</span>
-                <span className="w-60">Handed in</span>
-                <span className="w-5" />
-            </div>
-            <List>
+            <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
+                <div className={`${cols} px-4 h-9 text-xs text-gray-500 border-b border-gray-200 dark:border-gray-800`}>
+                    <span>Assignment</span>
+                    <span className="hidden md:block">Due</span>
+                    <span className="hidden md:block">To grade</span>
+                    <span className="hidden md:block">Points</span>
+                    <span>Handed in</span>
+                </div>
                 {sorted.map(a => {
                     const status = statusFor(a, students, submissions);
                     const due = dueLabel(a.dueAt);
                     const allIn = status.targeted.length > 0 && status.pending.length === 0;
+                    const pct = status.targeted.length ? Math.round(status.done.length / status.targeted.length * 100) : 0;
                     return (
-                        <li key={a.id}>
-                            <Link to={`${base}/assignments/${a.id}`} className="no-hover flex items-center gap-6 px-6 py-5 hover:bg-gray-50 dark:hover:bg-gray-700/40 group">
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex items-center gap-2.5 flex-wrap">
-                                        <span className="text-lg font-semibold text-gray-900 dark:text-white truncate">{assignmentTitle(a)}</span>
-                                        <Pill tone={due.tone} className="!text-sm !px-2.5">{due.text}</Pill>
-                                        {status.toGrade > 0 && <Pill tone="info" className="!text-sm !px-2.5">{status.toGrade} to grade</Pill>}
-                                    </div>
-                                    <div className="mt-1 text-base text-gray-500 dark:text-gray-400 truncate">
-                                        {[assignmentSubtitle(a), `${assignmentPoints(a)} pts`, a.studentIds === null ? 'Whole class' : `${a.studentIds.length} selected`].filter(Boolean).join(' · ')}
-                                    </div>
-                                </div>
-                                <div className="hidden sm:block w-60 flex-shrink-0">
-                                    <div className="text-base font-semibold text-gray-700 dark:text-gray-300 mb-1.5 tabular-nums">
-                                        {status.targeted.length === 0 ? 'No students yet' : `${status.done.length} of ${status.targeted.length} handed in`}
-                                    </div>
-                                    <ProgressBar size="lg" value={status.done.length} max={status.targeted.length} tone={allIn ? 'success' : 'accent'} label="Handed in" />
-                                </div>
-                            </Link>
-                        </li>
+                        <Link key={a.id} to={`${base}/assignments/${a.id}`} className={`no-hover ${cols} px-4 py-2.5 border-t first:border-t-0 border-gray-100 dark:border-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-800/40 text-sm`}>
+                            <span className="min-w-0">
+                                <span className="block truncate text-gray-900 dark:text-white">{assignmentTitle(a)}</span>
+                                <span className="block truncate text-xs text-gray-500">{[assignmentSubtitle(a), a.studentIds === null ? 'whole class' : `${a.studentIds.length} students`].filter(Boolean).join(' · ')}</span>
+                            </span>
+                            <span className={`hidden md:block font-mono text-xs ${due.tone === 'danger' ? 'text-red-600 dark:text-red-400' : due.tone === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500'}`}>{due.text.toLowerCase()}</span>
+                            <span className={`hidden md:block font-mono text-xs ${status.toGrade > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-400'}`}>{status.toGrade}</span>
+                            <span className="hidden md:block font-mono text-xs text-gray-500">{assignmentPoints(a)}</span>
+                            <span className="flex items-center gap-3">
+                                <span className="flex-1 h-1 rounded-full bg-gray-200 dark:bg-gray-800">
+                                    <span className={`block h-1 rounded-full ${allIn ? 'bg-green-500' : 'bg-amber-500'}`} style={{ width: `${pct}%` }} />
+                                </span>
+                                <span className="font-mono text-xs text-gray-500 whitespace-nowrap">{status.targeted.length === 0 ? '—' : `${status.done.length}/${status.targeted.length}`}</span>
+                            </span>
+                        </Link>
                     );
                 })}
-            </List>
+            </div>
         </section>
     );
 };

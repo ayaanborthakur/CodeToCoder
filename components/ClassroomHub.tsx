@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { ArrowRight, Loader2, AlertCircle, LogOut, ClipboardList, CheckCircle2, GraduationCap, Users } from 'lucide-react';
+import { ArrowRight, Loader2, AlertCircle, GraduationCap, Users } from 'lucide-react';
 import {
     joinClassroom,
     getClassroom,
@@ -15,7 +15,7 @@ import type { Classroom, Post, Assignment, Submission } from '../types';
 import type { ViewState } from './Header';
 import { StreamView } from './StreamView';
 import { assignmentTitle, assignmentSubtitle, assignmentOpenPath, dueLabel } from '../utils/assignmentDisplay';
-import { Page, PageHeader, Section, Card, List, Button, Pill, EmptyState, Alert, Spinner, Field, inputClass, RouteTabs } from './ui';
+import { Page, PageHeader, Section, Card, List, Button, EmptyState, Alert, Spinner, Field, inputClass, RouteTabs } from './ui';
 
 interface ClassroomHubProps {
     onNavigate: (view: ViewState) => void;
@@ -267,7 +267,7 @@ const StudentClassPage: React.FC<{
                         <GradesView rows={rows} />
                     ) : tab === 'announcements' ? (
                         posts.length === 0
-                            ? <EmptyState icon={<ClipboardList className="w-5 h-5" />} title="No announcements yet" />
+                            ? <EmptyState title="No announcements yet" />
                             : <StreamView posts={posts} assignments={[]} canPost={false} classroomId={classroom.classId} isClassTeacher={false} />
                     ) : (
                         <AssignmentsView rows={rows} />
@@ -297,7 +297,7 @@ const StudentClassPage: React.FC<{
                             </div>
                         </dl>
                     </Card>
-                    <Button variant="ghost" size="sm" icon={<LogOut className="w-3.5 h-3.5" />} onClick={handleLeave} loading={leaving} className="!text-red-600 dark:!text-red-400">
+                    <Button variant="ghost" size="sm" onClick={handleLeave} loading={leaving} className="!text-red-600 dark:!text-red-400">
                         Leave class
                     </Button>
                 </aside>
@@ -316,7 +316,7 @@ const AssignmentsView: React.FC<{ rows: Row[] }> = ({ rows }) => {
         { title: 'Graded', rows: rows.filter(r => r.state === 'graded') },
     ];
     if (rows.length === 0) {
-        return <EmptyState icon={<CheckCircle2 className="w-5 h-5" />} title="Nothing assigned yet" description="When your teacher assigns a lesson or practice, it shows up here." />;
+        return <EmptyState title="Nothing assigned yet" description="When your teacher assigns a lesson or practice, it shows up here." />;
     }
     return (
         <>
@@ -331,25 +331,31 @@ const AssignmentsView: React.FC<{ rows: Row[] }> = ({ rows }) => {
     );
 };
 
+const TONE_TEXT: Record<string, string> = {
+    success: 'text-green-600 dark:text-green-400',
+    info: 'text-amber-600 dark:text-amber-400',
+    warning: 'text-amber-600 dark:text-amber-400',
+    danger: 'text-red-600 dark:text-red-400',
+    neutral: 'text-gray-500',
+};
+
 const AssignmentRow: React.FC<{ row: Row }> = ({ row: { a, sub, state } }) => {
     const due = dueLabel(a.dueAt);
     const points = assignmentPoints(a);
-    const finished = state === 'graded' || state === 'submitted' || state === 'late';
     return (
         <li>
-            <Link to={assignmentOpenPath(a)} className="no-hover flex items-center gap-4 px-5 py-4 hover:bg-gray-50 dark:hover:bg-gray-700/40 group">
-                {finished
-                    ? <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" aria-hidden="true" />
-                    : <span className="w-5 h-5 rounded-full border-2 border-gray-300 dark:border-gray-600 flex-shrink-0" aria-hidden="true" />}
+            <Link to={assignmentOpenPath(a)} className="no-hover flex items-center gap-4 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-800/40 text-sm">
                 <div className="min-w-0 flex-1">
-                    <div className="font-semibold truncate text-gray-900 dark:text-white">{assignmentTitle(a)}</div>
-                    <div className="text-sm text-gray-500 dark:text-gray-400 truncate">
-                        {[assignmentSubtitle(a), a.dueAt ? `Due ${new Date(a.dueAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : 'No due date'].filter(Boolean).join(' · ')}
+                    <div className="truncate text-gray-900 dark:text-white">{assignmentTitle(a)}</div>
+                    <div className="text-xs text-gray-500 truncate">
+                        {[assignmentSubtitle(a), a.dueAt ? `due ${new Date(a.dueAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : 'no due date'].filter(Boolean).join(' · ')}
                     </div>
                 </div>
                 {state === 'graded' && typeof sub?.score === 'number'
-                    ? <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{sub.score}/{points}</span>
-                    : state === 'todo' ? <Pill tone={due.tone}>{due.text}</Pill> : <Pill tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Pill>}
+                    ? <span className="font-mono text-xs text-gray-900 dark:text-white">{sub.score}/{points}</span>
+                    : state === 'todo'
+                        ? <span className={`font-mono text-xs lowercase ${TONE_TEXT[due.tone] ?? 'text-gray-500'}`}>{due.text}</span>
+                        : <span className={`font-mono text-xs lowercase ${TONE_TEXT[STATE_TONE[state] as string] ?? 'text-gray-500'}`}>{STATE_LABEL[state]}</span>}
             </Link>
         </li>
     );
@@ -369,25 +375,20 @@ const GradesView: React.FC<{ rows: Row[] }> = ({ rows }) => {
 
     return (
         <>
-            <Card className="mb-6 flex items-center justify-between gap-4">
-                <div>
-                    <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Overall</div>
-                    <div className="text-3xl font-bold tabular-nums text-gray-900 dark:text-white">{total === null ? '—' : `${total}%`}</div>
-                </div>
-                <p className="text-sm text-gray-500 dark:text-gray-400 text-right max-w-xs">
-                    {possible > 0 ? `${Math.round(earned * 10) / 10} of ${possible} points so far. Missing work counts as zero.` : 'Your overall grade appears once something is graded.'}
-                </p>
-            </Card>
+            <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+                <span><span className="text-gray-500 dark:text-gray-400">Overall</span> <span className="font-mono text-gray-900 dark:text-white">{total === null ? '—' : `${total}%`}</span></span>
+                <span className="font-mono text-xs text-gray-500">{possible > 0 ? `${Math.round(earned * 10) / 10}/${possible} pts · missing work counts as zero` : 'shows once something is graded'}</span>
+            </div>
             <List>
                 {rows.map(({ a, sub, state }) => (
-                    <li key={a.id} className="px-5 py-4">
+                    <li key={a.id} className="px-4 py-2.5 text-sm">
                         <div className="flex items-center gap-4">
                             <div className="min-w-0 flex-1">
-                                <Link to={assignmentOpenPath(a)} className="font-semibold text-gray-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 truncate block">{assignmentTitle(a)}</Link>
-                                <div className="text-sm text-gray-500 dark:text-gray-400">{a.dueAt ? `Due ${new Date(a.dueAt).toLocaleDateString()}` : 'No due date'}</div>
+                                <Link to={assignmentOpenPath(a)} className="no-hover text-gray-900 dark:text-white hover:underline truncate block">{assignmentTitle(a)}</Link>
+                                <div className="text-xs text-gray-500">{a.dueAt ? `due ${new Date(a.dueAt).toLocaleDateString()}` : 'no due date'}</div>
                             </div>
-                            <Pill tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Pill>
-                            <span className="w-20 text-right font-semibold tabular-nums text-gray-900 dark:text-white">
+                            <span className={`font-mono text-xs lowercase ${TONE_TEXT[STATE_TONE[state] as string] ?? 'text-gray-500'}`}>{STATE_LABEL[state]}</span>
+                            <span className="w-20 text-right font-mono text-xs text-gray-900 dark:text-white">
                                 {typeof sub?.score === 'number' ? `${sub.score} / ${assignmentPoints(a)}` : `– / ${assignmentPoints(a)}`}
                             </span>
                         </div>

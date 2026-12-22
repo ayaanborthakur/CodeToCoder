@@ -67,7 +67,9 @@ export const AppSidebar: React.FC<SidebarProps> = ({
         if (query) return pathname === path && search === `?${query}`;
         return (path === '/dashboard' || path === '/marketplace' || path === '/classroom')
             ? pathname === path && !search
-            : pathname === path || pathname.startsWith(`${path}/`);
+            : pathname === path || pathname.startsWith(`${path}/`)
+                // A course page and the certificate belong to Course.
+                || (path === '/lessons' && (pathname.startsWith('/courses/') || pathname.startsWith('/certificate/')));
     };
 
     const groups: NavGroup[] = isTeacher

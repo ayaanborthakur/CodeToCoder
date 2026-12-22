@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ClipboardCheck, Lock } from 'lucide-react';
+import { BookOpen, Lock } from 'lucide-react';
 import type { Assignment, Lesson, Module, Submission } from '../types';
 import { COURSES, resolveCourseModuleIds, getCourseProgress, isCourseUnlocked } from '../data/coursesData';
 import { AssignDialog } from './AssignDialog';
 import { assignmentPoints } from '../services/assignmentsService';
 import { dueLabel } from '../utils/assignmentDisplay';
-import { Card, EmptyState, Page, Pill, ProgressBar } from './ui';
+import { EmptyState, Page, ProgressBar } from './ui';
 
 interface CoursePageProps {
     courseId: string;
@@ -28,17 +28,9 @@ interface CoursePageProps {
 const LESSON_KIND: Record<string, string> = { learn: 'Read', quiz: 'Quiz', project: 'Project' };
 const kindOf = (l: Lesson) => LESSON_KIND[l.type ?? ''] ?? 'Code';
 
-const StatusIcon: React.FC<{ state: 'done' | 'current' | 'todo' }> = ({ state }) => state === 'done' ? (
-    <svg width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="Done" className="flex-shrink-0"><circle cx="12" cy="12" r="11" fill="#067647" /><path d="m7 12.5 3.2 3L17 9" fill="none" stroke="#fff" strokeWidth="2.4" /></svg>
-) : state === 'current' ? (
-    <svg width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="Up next" className="flex-shrink-0 text-cyan-700 dark:text-cyan-400"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor" /></svg>
-) : (
-    <svg width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="Not started" className="flex-shrink-0 text-gray-400 dark:text-gray-500"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2.4" /></svg>
-);
-
 /**
  * A course as a list of modules, each a checklist of lessons with what's done,
- * what's next and what's assigned (the layout Canvas and Khan Academy use).
+ * what's next and what's assigned, as one table.
  */
 export const CoursePage: React.FC<CoursePageProps> = ({
     courseId, modules, completedLessons, onBackToCatalog, teacherId, unlockedCourseIds, isTeacher = false, assignments = [], submissions = new Map(), lockedModuleIds = [],
@@ -121,58 +113,68 @@ export const CoursePage: React.FC<CoursePageProps> = ({
 
             {unlocked && !course.comingSoon && courseModules.length > 0 && (
                 <div className={assignedHere.length > 0 ? 'grid lg:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start' : ''}>
-                    <div className="space-y-4 min-w-0">
+                    <div className="min-w-0 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
+                        <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_6rem_7rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_9rem_auto] items-center px-4 h-9 text-xs text-gray-500 border-b border-gray-200 dark:border-gray-800">
+                            <span>#</span><span>Lesson</span><span>Type</span><span>Status</span>{teacherId && <span className="hidden sm:block w-16" />}
+                        </div>
                         {courseModules.map((module, index) => {
                             const locked = isModuleLocked(index);
                             const done = module.lessons.filter(l => completedLessons.has(l.id)).length;
                             const containsNext = next?.module.id === module.id;
                             const open = !locked && (openOverride[module.id] ?? (containsNext || (isTeacher && index === 0)));
+                            const n = String(index + 1).padStart(2, '0');
                             return (
-                                <section key={module.id} className={`rounded-2xl border overflow-hidden ${locked ? 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700'}`}>
+                                <section key={module.id} className="border-b last:border-b-0 border-gray-200 dark:border-gray-800">
                                     <button
                                         onClick={() => !locked && setOpenOverride(prev => ({ ...prev, [module.id]: !open }))}
                                         disabled={locked}
                                         aria-expanded={open}
-                                        className="no-hover w-full flex items-center gap-4 px-5 sm:px-6 py-5 text-left disabled:cursor-not-allowed"
+                                        className={`no-hover w-full flex items-center gap-4 px-4 h-12 text-left disabled:cursor-not-allowed ${open ? 'bg-gray-50 dark:bg-gray-800/50' : 'hover:bg-gray-50 dark:hover:bg-gray-800/40'}`}
                                     >
-                                        <span className={`w-11 h-11 rounded-xl flex items-center justify-center font-bold flex-shrink-0 ${done === module.lessons.length && module.lessons.length > 0 ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' : containsNext ? 'bg-cyan-50 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}`}>
-                                            {locked ? <Lock className="w-5 h-5" /> : index + 1}
-                                        </span>
-                                        <span className="flex-1 min-w-0">
-                                            <span className="block text-xl font-bold text-gray-900 dark:text-white">{module.title}</span>
-                                            <span className="block text-gray-600 dark:text-gray-400">
-                                                {locked ? (teacherLocked(index) ? "Your teacher hasn't opened this module yet" : "Opens when you finish the previous module's project") : `${done} of ${module.lessons.length} lessons done`}
-                                            </span>
-                                        </span>
-                                        {!locked && null}
+                                        <span className="w-10 font-mono text-sm text-gray-400">{n}</span>
+                                        <span className={`flex-1 min-w-0 truncate ${locked ? 'text-gray-400 dark:text-gray-600' : containsNext ? 'font-semibold text-gray-900 dark:text-white' : 'text-gray-800 dark:text-gray-200'}`}>{module.title}</span>
+                                        {locked ? (
+                                            <span className="font-mono text-xs text-gray-500">{teacherLocked(index) ? 'locked by teacher' : 'locked'}</span>
+                                        ) : (
+                                            <>
+                                                <span className="hidden sm:block w-28 h-1 rounded-full bg-gray-200 dark:bg-gray-800">
+                                                    <span className={`block h-1 rounded-full ${containsNext ? 'bg-amber-500' : 'bg-gray-800 dark:bg-gray-200'}`} style={{ width: `${module.lessons.length ? Math.round(done / module.lessons.length * 100) : 0}%` }} />
+                                                </span>
+                                                <span className="w-12 text-right font-mono text-xs text-gray-500">{done}/{module.lessons.length}</span>
+                                                <span className="w-4 font-mono text-xs text-gray-400" aria-hidden="true">{open ? '−' : '+'}</span>
+                                            </>
+                                        )}
                                     </button>
                                     {open && (
-                                        <ol className="border-t border-gray-100 dark:border-gray-700">
-                                            {module.lessons.map(lesson => {
+                                        <ol>
+                                            {module.lessons.map((lesson, li) => {
                                                 const isDone = completedLessons.has(lesson.id);
                                                 const isNext = next?.lesson.id === lesson.id;
                                                 const a = assignedByLesson.get(lesson.id);
                                                 const sub = a ? submissions.get(a.id) : undefined;
+                                                const status = a && !isTeacher
+                                                    ? (typeof sub?.score === 'number'
+                                                        ? { text: `graded ${sub.score}/${assignmentPoints(a)}`, cls: 'text-green-600 dark:text-green-400' }
+                                                        : sub && sub.submittedAt > 0
+                                                            ? { text: 'submitted', cls: 'text-gray-600 dark:text-gray-300' }
+                                                            : { text: `due ${dueLabel(a.dueAt).text.toLowerCase().replace(/^due /, '')}`, cls: dueLabel(a.dueAt).tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400' })
+                                                    : isDone ? { text: 'done', cls: 'text-green-600 dark:text-green-400' }
+                                                    : isNext ? { text: 'next', cls: 'text-amber-600 dark:text-amber-400' }
+                                                    : { text: '', cls: '' };
                                                 return (
-                                                    <li key={lesson.id} className={`flex items-center gap-4 px-5 sm:px-6 py-3.5 border-b last:border-b-0 border-gray-100 dark:border-gray-700/60 ${isNext ? 'bg-cyan-50/60 dark:bg-cyan-900/10' : ''}`}>
-                                                        <StatusIcon state={isDone ? 'done' : isNext ? 'current' : 'todo'} />
-                                                        <Link to={`/lessons/${module.id}/${lesson.id}`} className={`no-hover flex-1 min-w-0 truncate hover:text-cyan-700 dark:hover:text-cyan-400 ${isNext ? 'font-semibold text-gray-900 dark:text-white' : 'text-gray-800 dark:text-gray-200'}`}>
+                                                    <li key={lesson.id} className={`grid grid-cols-[3.5rem_minmax(0,1fr)_6rem_7rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_9rem_auto] items-center px-4 h-10 border-t border-gray-100 dark:border-gray-800/80 text-sm ${isNext ? 'bg-amber-500/[0.06]' : ''}`}>
+                                                        <span className="font-mono text-xs text-gray-400">{index + 1}.{li + 1}</span>
+                                                        <Link to={`/lessons/${module.id}/${lesson.id}`} className={`no-hover truncate hover:underline underline-offset-2 ${isNext ? 'font-semibold text-gray-900 dark:text-white' : isDone ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200'}`}>
                                                             {lesson.title}
                                                         </Link>
-                                                        {a && !isTeacher && (
-                                                            typeof sub?.score === 'number'
-                                                                ? <Pill tone="success">Graded {sub.score}/{assignmentPoints(a)}</Pill>
-                                                                : sub && sub.submittedAt > 0
-                                                                    ? <Pill tone="info">Submitted</Pill>
-                                                                    : <Pill tone={dueLabel(a.dueAt).tone === 'neutral' ? 'warning' : dueLabel(a.dueAt).tone}>Assigned · {dueLabel(a.dueAt).text.toLowerCase()}</Pill>
-                                                        )}
-                                                        <span className="hidden sm:inline text-sm text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2.5 py-0.5 rounded-full">{kindOf(lesson)}</span>
+                                                        <span className="font-mono text-xs text-gray-500 lowercase">{kindOf(lesson)}</span>
+                                                        <span className={`font-mono text-xs truncate ${status.cls}`}>{status.text}</span>
                                                         {teacherId && (
                                                             <button
                                                                 onClick={() => setAssignTarget({ moduleId: module.id, lessonId: lesson.id, lessonTitle: lesson.title })}
-                                                                className={`no-hover inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border ${recentlyAssigned.has(lesson.id) ? 'border-green-300 text-green-800 bg-green-50 dark:bg-green-900/30 dark:text-green-300' : 'border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-cyan-600'}`}
+                                                                className={`no-hover hidden sm:block w-16 text-right text-sm ${recentlyAssigned.has(lesson.id) ? 'text-green-600 dark:text-green-400' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'}`}
                                                             >
-                                                                <ClipboardCheck className="w-4 h-4" />{recentlyAssigned.has(lesson.id) ? 'Assigned' : 'Assign'}
+                                                                {recentlyAssigned.has(lesson.id) ? 'assigned' : 'Assign'}
                                                             </button>
                                                         )}
                                                     </li>
@@ -187,23 +189,23 @@ export const CoursePage: React.FC<CoursePageProps> = ({
 
                     {assignedHere.length > 0 && !isTeacher && (
                         <aside>
-                            <Card>
-                                <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Assigned in this course</h2>
-                                <ul className="space-y-4">
+                            <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+                                <h2 className="px-4 h-10 flex items-center text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-800">Assigned in this course</h2>
+                                <ul className="divide-y divide-gray-100 dark:divide-gray-800">
                                     {assignedHere.map(a => {
                                         const sub = submissions.get(a.id);
                                         const due = dueLabel(a.dueAt);
                                         return (
-                                            <li key={a.id}>
-                                                <Link to={`/lessons/${a.moduleId}/${a.lessonId}`} className="font-semibold text-gray-900 dark:text-white hover:text-cyan-700">{a.lessonTitle}</Link>
-                                                <div className={`text-sm ${typeof sub?.score === 'number' ? 'text-green-700 dark:text-green-400' : due.tone === 'danger' ? 'text-red-700 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`}>
+                                            <li key={a.id} className="px-4 py-2.5">
+                                                <Link to={`/lessons/${a.moduleId}/${a.lessonId}`} className="no-hover text-sm text-gray-900 dark:text-white hover:underline">{a.lessonTitle}</Link>
+                                                <div className={`font-mono text-xs ${typeof sub?.score === 'number' ? 'text-green-700 dark:text-green-400' : due.tone === 'danger' ? 'text-red-700 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`}>
                                                     {typeof sub?.score === 'number' ? `Graded · ${sub.score} / ${assignmentPoints(a)}` : sub && sub.submittedAt > 0 ? 'Submitted' : `${due.text} · ${assignmentPoints(a)} pts`}
                                                 </div>
                                             </li>
                                         );
                                     })}
                                 </ul>
-                            </Card>
+                            </div>
                         </aside>
                     )}
                 </div>
