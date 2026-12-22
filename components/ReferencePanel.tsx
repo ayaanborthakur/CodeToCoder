@@ -53,9 +53,12 @@ type SizeLevel = 'Small' | 'Medium' | 'Large';
 
 interface ReferencePanelProps {
     embedded?: boolean;
+    /** Narrow column: show the topic list or one topic, not both side by side. */
+    compact?: boolean;
 }
 
-export const ReferencePanel: React.FC<ReferencePanelProps> = ({ embedded = false }) => {
+export const ReferencePanel: React.FC<ReferencePanelProps> = ({ embedded = false, compact = false }) => {
+    const [compactView, setCompactView] = useState<'list' | 'topic'>('list');
     const { itemId } = useParams();
     const navigate = useNavigate();
     const [searchQuery, setSearchQuery] = useState('');
@@ -224,9 +227,9 @@ export const ReferencePanel: React.FC<ReferencePanelProps> = ({ embedded = false
 
 
     return (
-        <div className="flex h-full w-full bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 overflow-hidden">
+        <div className="flex h-full w-full bg-white dark:bg-gray-950 text-gray-800 dark:text-gray-200 overflow-hidden">
             {/* Sidebar */}
-            <div className="w-72 bg-gray-50 dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col flex-shrink-0">
+            <div className={`${compact ? (compactView === 'list' ? 'w-full' : 'hidden') : 'w-72 border-r'} bg-gray-50 dark:bg-gray-950 border-gray-200 dark:border-gray-800 flex flex-col flex-shrink-0`}>
                 <div className="p-4 border-b border-gray-200 dark:border-gray-800">
                     <div className="relative">
                         <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -245,7 +248,7 @@ export const ReferencePanel: React.FC<ReferencePanelProps> = ({ embedded = false
                         <div key={category}>
                             <button
                                 onClick={() => toggleCategory(category)}
-                                className="w-full flex justify-between items-center mb-2 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+                                className="w-full flex justify-between items-center mb-2 text-xs font-bold text-gray-500 dark:text-gray-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
                             >
                                 {category}
                                 <ChevronDownIcon className={`transition-transform duration-200 w-4 h-4 ${openCategories[category] ? '' : '-rotate-90'}`} />
@@ -259,16 +262,16 @@ export const ReferencePanel: React.FC<ReferencePanelProps> = ({ embedded = false
                                                 onClick={() => {
                                                     if (embedded) {
                                                         setSelectedTopic(topic);
+                                                        setCompactView('topic');
                                                     } else {
                                                         navigate(`/reference/${topic.id}`);
                                                     }
                                                 }}
                                                 className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors flex items-center gap-2 ${selectedTopic?.id === topic.id
-                                                    ? 'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 font-medium'
+                                                    ? 'bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-white font-medium'
                                                     : 'text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200'
                                                     }`}
                                             >
-                                                {topic.id === GENERATOR_TOPIC_ID && <SparklesIcon className="w-4 h-4 text-cyan-500" />}
                                                 <span className="truncate">{topic.title}</span>
                                             </button>
                                         </li>
@@ -286,7 +289,10 @@ export const ReferencePanel: React.FC<ReferencePanelProps> = ({ embedded = false
             </div>
 
             {/* Main Content */}
-            <div className="flex-1 overflow-y-auto p-8 md:p-12 bg-white dark:bg-gray-900">
+            <div className={`${compact && compactView === 'list' ? 'hidden' : 'flex-1'} overflow-y-auto ${compact ? 'p-6' : 'p-8 md:p-12'} bg-white dark:bg-gray-950`}>
+                {compact && (
+                    <button onClick={() => setCompactView('list')} className="no-hover mb-4 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white">All topics</button>
+                )}
                 {selectedTopic?.id === GENERATOR_TOPIC_ID ? (
                     <div className="max-w-2xl mx-auto animate-fade-in">
                         <div className="text-center mb-12">
@@ -375,7 +381,7 @@ export const ReferencePanel: React.FC<ReferencePanelProps> = ({ embedded = false
                 ) : selectedTopic ? (
                     <div className="max-w-4xl mx-auto animate-fade-in">
                         <div className="mb-8 pb-4 border-b border-gray-200 dark:border-gray-800">
-                            <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider mb-2 block">
+                            <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400 mb-2 block">
                                 {selectedTopic.category}
                             </span>
                             <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">{selectedTopic.title}</h1>

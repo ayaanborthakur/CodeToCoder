@@ -1,34 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import {
-    Copy,
-    CheckCheck,
-    CheckCircle2,
-    RefreshCw,
-    AlertCircle,
-    ChevronDown,
-    ChevronRight,
-    Plus,
-    ClipboardList,
-    Calendar,
-    Lock,
-    Unlock,
-    Archive,
-    UserMinus,
-    UserPlus,
-    Users,
-    X,
-    Maximize2,
-    Megaphone,
-    Dumbbell,
-    ChevronLeft,
-    LayoutDashboard,
-    Table2,
-    Activity,
-    Settings,
-    Search,
-} from 'lucide-react';
+import { Copy, CheckCheck, CheckCircle2, RefreshCw, AlertCircle, ChevronDown, ChevronRight, Plus, ClipboardList, Archive, UserMinus, UserPlus, Users, X, Maximize2, Megaphone, Dumbbell, LayoutDashboard, Table2, Activity, Settings } from 'lucide-react';
 import {
     getClassroom,
     createClassroom,
@@ -326,8 +299,6 @@ const ClassesList: React.FC<{
     );
 };
 
-// Solid blues only (no gradients), matching the class colours on Home.
-const CLASS_COLORS = ['bg-cyan-600', 'bg-sky-700', 'bg-blue-700', 'bg-cyan-800', 'bg-slate-600', 'bg-sky-500'];
 
 const ClassCard: React.FC<{
     classroom: Classroom;
@@ -335,19 +306,14 @@ const ClassCard: React.FC<{
     teacherId: string;
     onChanged: (patch: Partial<Classroom>) => void;
     onDeleted: () => void;
-}> = ({ classroom, index, teacherId, onChanged, onDeleted }) => {
+}> = ({ classroom, teacherId, onChanged, onDeleted }) => {
     const count = Array.isArray(classroom.studentIds) ? classroom.studentIds.length : 0;
     const base = `/teacher/${classroom.classId}`;
-    const color = classroom.archived ? 'bg-gray-400 dark:bg-gray-600' : CLASS_COLORS[index % CLASS_COLORS.length];
     return (
-        <li className="group relative flex flex-col rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden hover:border-cyan-400 dark:hover:border-cyan-600 hover:shadow-md transition-shadow">
-            <div className={`h-2 ${color}`} aria-hidden="true" />
-            <div className="flex items-start gap-4 p-6 pb-4">
-                <div className={`w-12 h-12 rounded-xl ${color} text-white text-xl font-bold flex items-center justify-center flex-shrink-0`} aria-hidden="true">
-                    {classroom.archived ? <Archive className="w-6 h-6" /> : (classroom.className || '?').charAt(0).toUpperCase()}
-                </div>
+        <li className="group relative flex flex-col rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden hover:border-gray-400 dark:hover:border-gray-600">
+            <div className="flex items-start gap-4 p-5 pb-4">
                 <div className="min-w-0 flex-1">
-                    <Link to={`${base}/overview`} className="no-hover block text-xl font-bold text-gray-900 dark:text-white truncate after:absolute after:inset-0 after:content-['']">
+                    <Link to={`${base}/overview`} className="no-hover block text-lg font-medium text-gray-900 dark:text-white truncate after:absolute after:inset-0 after:content-['']">
                         {classroom.className}
                     </Link>
                     <p className="mt-0.5 text-base text-gray-600 dark:text-gray-400 truncate">
@@ -378,7 +344,7 @@ const ClassCard: React.FC<{
                     </Link>
                 ))}
                 <Link to={`${base}/overview`} className="no-hover ml-auto inline-flex items-center gap-1 px-3 py-2 rounded-lg text-base font-semibold text-cyan-700 dark:text-cyan-400 hover:bg-cyan-50 dark:hover:bg-cyan-900/20">
-                    Open <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                    Open 
                 </Link>
             </div>
         </li>
@@ -435,7 +401,6 @@ const useTeacherSchool = () => {
 const PendingJoins: React.FC<{ school: ReturnType<typeof useTeacherSchool> }> = ({ school }) => (
     <Card className="mt-3" padded={false}>
         <div className="flex items-center gap-2 px-5 py-3 border-b border-gray-100 dark:border-gray-700">
-            <UserPlus className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
                 {school.pending.length} {school.pending.length === 1 ? 'student wants' : 'students want'} to join {school.school?.name}
             </h3>
@@ -602,7 +567,6 @@ const ClassView: React.FC<{
                     to="/teacher"
                     className="no-hover inline-flex items-center gap-1.5 mb-3 text-base font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                 >
-                    <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                     All classes
                 </Link>
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -623,7 +587,7 @@ const ClassView: React.FC<{
                         >
                             <span className="hidden xl:inline text-sm font-semibold text-gray-500 dark:text-gray-400">Join code</span>
                             <span className="font-mono text-lg font-bold tracking-[0.2em] text-gray-900 dark:text-white">{classroom.joinCode}</span>
-                            {codeCopied ? <CheckCheck className="w-5 h-5 text-green-500" aria-label="Copied" /> : <Copy className="w-5 h-5 text-gray-400" aria-hidden="true" />}
+                            {codeCopied ? <span className="font-mono text-xs text-green-600 dark:text-green-400">copied</span> : null}
                         </button>
                         <Button variant="primary" size="lg" icon={<UserPlus className="w-5 h-5" />} onClick={() => setInviting(true)}>
                             Invite students
@@ -846,31 +810,26 @@ const OverviewTab: React.FC<{
                         {toGrade.map(({ a, count }) => (
                             <li key={`grade-${a.id}`}>
                                 <Link to={`${base}/assignments/${a.id}`} className="no-hover flex items-center gap-4 px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700/40">
-                                    <ClipboardList className="w-5 h-5 text-cyan-500 flex-shrink-0" aria-hidden="true" />
                                     <div className="min-w-0 flex-1">
                                         <div className="text-base font-semibold text-gray-900 dark:text-white truncate">{count} to grade in {assignmentTitle(a)}</div>
                                         <div className="text-sm text-gray-500 dark:text-gray-400">Open the grader to review their code</div>
                                     </div>
-                                    <ChevronRight className="w-4 h-4 text-gray-400" aria-hidden="true" />
                                 </Link>
                             </li>
                         ))}
                         {overdue.map(({ a, status }) => (
                             <li key={a.id}>
                                 <Link to={`${base}/assignments/${a.id}`} className="no-hover flex items-center gap-4 px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700/40">
-                                    <Calendar className="w-5 h-5 text-red-500 flex-shrink-0" aria-hidden="true" />
                                     <div className="min-w-0 flex-1">
                                         <div className="text-base font-semibold text-gray-900 dark:text-white truncate">{assignmentTitle(a)} is past due</div>
                                         <div className="text-sm text-gray-500 dark:text-gray-400">{status.pending.length} of {status.targeted.length} haven't handed it in</div>
                                     </div>
-                                    <ChevronRight className="w-4 h-4 text-gray-400" aria-hidden="true" />
                                 </Link>
                             </li>
                         ))}
                         {inactive.length > 0 && (
                             <li>
                                 <Link to={`${base}/students`} className="no-hover flex items-center gap-4 px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700/40">
-                                    <Users className="w-5 h-5 text-amber-500 flex-shrink-0" aria-hidden="true" />
                                     <div className="min-w-0 flex-1">
                                         <div className="text-base font-semibold text-gray-900 dark:text-white">
                                             {inactive.length} {inactive.length === 1 ? 'student hasn\'t' : 'students haven\'t'} practiced this week
@@ -879,7 +838,6 @@ const OverviewTab: React.FC<{
                                             {inactive.slice(0, 4).map(s => s.name).join(', ')}{inactive.length > 4 ? ` and ${inactive.length - 4} more` : ''}
                                         </div>
                                     </div>
-                                    <ChevronRight className="w-4 h-4 text-gray-400" aria-hidden="true" />
                                 </Link>
                             </li>
                         )}
@@ -946,7 +904,7 @@ const AssignmentsTab: React.FC<{
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{assignments.length} {assignments.length === 1 ? 'assignment' : 'assignments'}</h2>
                 {actions}
             </div>
-            <div className="hidden md:flex items-center gap-6 px-6 pb-2 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <div className="hidden md:flex items-center gap-6 px-6 pb-2 text-sm font-semibold text-gray-500 dark:text-gray-400">
                 <span className="flex-1">Assignment</span>
                 <span className="w-60">Handed in</span>
                 <span className="w-5" />
@@ -975,7 +933,6 @@ const AssignmentsTab: React.FC<{
                                     </div>
                                     <ProgressBar size="lg" value={status.done.length} max={status.targeted.length} tone={allIn ? 'success' : 'accent'} label="Handed in" />
                                 </div>
-                                <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-cyan-500 flex-shrink-0" aria-hidden="true" />
                             </Link>
                         </li>
                     );
@@ -1023,7 +980,6 @@ const StudentsTab: React.FC<{
                 <div className="flex flex-wrap items-center gap-3">
                     <label className="relative flex-1 sm:flex-none">
                         <span className="sr-only">Search students</span>
-                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" aria-hidden="true" />
                         <input
                             type="search"
                             value={query}
@@ -1032,11 +988,11 @@ const StudentsTab: React.FC<{
                             className={`${inputClass} !text-base !py-3 !pl-11 sm:!w-72`}
                         />
                     </label>
-                    <Button variant="primary" size="lg" icon={<UserPlus className="w-5 h-5" />} onClick={onInvite}>Invite students</Button>
+                    <Button size="lg" icon={<UserPlus className="w-5 h-5" />} onClick={onInvite}>Invite students</Button>
                 </div>
             </div>
         <Card padded={false} className="overflow-hidden">
-            <div className={`hidden md:grid ${cols} gap-6 px-6 py-3.5 bg-gray-50 dark:bg-gray-900/40 border-b border-gray-200 dark:border-gray-700 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400`}>
+            <div className={`hidden md:grid ${cols} gap-6 px-6 py-3.5 bg-gray-50 dark:bg-gray-900/40 border-b border-gray-200 dark:border-gray-700 text-sm font-semibold text-gray-500 dark:text-gray-400`}>
                 <span>Student</span>
                 <span className="text-right">Lessons</span>
                 <span>Assignments</span>
@@ -1080,7 +1036,6 @@ const StudentsTab: React.FC<{
                                 <span className={`hidden md:block text-right text-base ${!s.lastActive || Date.now() - s.lastActive >= INACTIVE_AFTER_MS ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400'}`}>
                                     {timeAgo(s.lastActive)}
                                 </span>
-                                <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                             </button>
                             {isOpen && (
                                 <StudentDetail
@@ -1157,7 +1112,7 @@ const StudentDetail: React.FC<{
                                         : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:border-gray-300'
                                 }`}
                             >
-                                {granted ? <Unlock className="w-4 h-4" aria-hidden="true" /> : <Lock className="w-4 h-4" aria-hidden="true" />}
+                                {granted ? null : null}
                                 {c.title}
                             </button>
                         );

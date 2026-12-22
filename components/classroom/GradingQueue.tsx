@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck } from 'lucide-react';
 import type { TeacherClassData } from '../../hooks/useTeacherClasses';
 import { assignmentPoints } from '../../services/assignmentsService';
 import { assignmentSubtitle, assignmentTitle } from '../../utils/assignmentDisplay';
@@ -51,7 +51,6 @@ export const GradingQueue: React.FC<{ classes: TeacherClassData[]; loaded: boole
                                             {s.gradedAt !== undefined && <Pill tone="warning">Resubmitted</Pill>}
                                             {s.late && <Pill tone="warning">Late</Pill>}
                                             <Pill tone={s.passed ? 'success' : 'neutral'}>{s.passed ? 'Passed check' : 'Check not passed'}</Pill>
-                                            <ChevronRight className="w-5 h-5 text-gray-400" aria-hidden="true" />
                                         </Link>
                                     </li>
                                 ))}

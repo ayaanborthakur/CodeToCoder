@@ -1,19 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import {
-    ArrowRight,
-    Loader2,
-    AlertCircle,
-    Copy,
-    CheckCheck,
-    LogOut,
-    ClipboardList,
-    CheckCircle2,
-    ChevronRight,
-    GraduationCap,
-    Users,
-} from 'lucide-react';
+import { ArrowRight, Loader2, AlertCircle, LogOut, ClipboardList, CheckCircle2, GraduationCap, Users } from 'lucide-react';
 import {
     joinClassroom,
     getClassroom,
@@ -303,7 +291,7 @@ const StudentClassPage: React.FC<{
                                 <dd>
                                     <button onClick={copyCode} className="no-hover inline-flex items-center gap-1.5 font-mono font-semibold tracking-[0.2em] text-gray-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400" title="Copy class code">
                                         {classroom.joinCode}
-                                        {codeCopied ? <CheckCheck className="w-3.5 h-3.5 text-green-500" aria-label="Copied" /> : <Copy className="w-3.5 h-3.5 text-gray-400" aria-hidden="true" />}
+                                        {codeCopied ? <span className="font-mono text-xs text-green-600 dark:text-green-400">copied</span> : null}
                                     </button>
                                 </dd>
                             </div>
@@ -362,7 +350,6 @@ const AssignmentRow: React.FC<{ row: Row }> = ({ row: { a, sub, state } }) => {
                 {state === 'graded' && typeof sub?.score === 'number'
                     ? <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{sub.score}/{points}</span>
                     : state === 'todo' ? <Pill tone={due.tone}>{due.text}</Pill> : <Pill tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Pill>}
-                <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-cyan-500 flex-shrink-0" aria-hidden="true" />
             </Link>
         </li>
     );

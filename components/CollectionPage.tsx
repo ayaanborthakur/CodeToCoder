@@ -169,7 +169,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ onNavigate, onOp
                         <div className={`absolute inset-0 opacity-20 ${RARITY_BG_COLORS[selectedCollectible.rarity]}`} />
                         <div className="relative z-10">
                             <div className="text-8xl mb-4">{selectedCollectible.image}</div>
-                            <div className={`text-sm font-bold mb-2 uppercase tracking-wider ${RARITY_COLORS[selectedCollectible.rarity]}`}>
+                            <div className={`text-sm font-bold mb-2 ${RARITY_COLORS[selectedCollectible.rarity]}`}>
                                 {selectedCollectible.rarity}
                             </div>
                             <h3 className="text-3xl font-bold text-text-primary mb-3">{selectedCollectible.name}</h3>
@@ -228,7 +228,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ onNavigate, onOp
                 </div>
             )}
 
-            <div className={isEmbedded ? '' : 'max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8'}>
+            <div className={isEmbedded ? '' : 'max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8'}>
                 {/* Header */}
                 <div className="mb-8">
                     {!isEmbedded && (
@@ -255,7 +255,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ onNavigate, onOp
                     {/* Stats Overview */}
                     <div className="bg-surface/50 backdrop-blur-sm rounded-2xl shadow-xl border border-border-default p-6 mb-8">
                         <div className="text-center mb-6">
-                            <div className="text-sm text-text-secondary mb-2 uppercase tracking-wider">Collection Progress</div>
+                            <div className="text-sm text-text-secondary mb-2">Collection Progress</div>
                             <div className="text-5xl font-bold text-text-primary mb-2">
                                 {stats.owned} / {stats.total}
                             </div>
@@ -316,7 +316,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ onNavigate, onOp
                         <button
                             key={rarity}
                             onClick={() => setSelectedRarity(rarity)}
-                            className={`px-4 py-2 rounded-lg font-bold text-sm uppercase tracking-wider transition-all ${selectedRarity === rarity
+                            className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${selectedRarity === rarity
                                 ? rarity === 'all'
                                     ? 'bg-text-primary text-background'
                                     : `${RARITY_BG_COLORS[rarity as Rarity]} ${RARITY_COLORS[rarity as Rarity]} border-2 ${RARITY_BORDER_COLORS[rarity as Rarity]}`

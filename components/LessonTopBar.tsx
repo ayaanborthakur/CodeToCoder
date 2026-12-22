@@ -25,11 +25,13 @@ export const LessonTopBar: React.FC<{
 
     return (
         <header data-tour="lesson-bar" className="flex-shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 h-12 bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 text-sm">
+            <Link to="/dashboard" className="no-hover font-bold text-gray-900 dark:text-white mr-1">code2coder</Link>
+            <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
             <Link to={courseHref} className="no-hover text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white truncate max-w-[12rem]">
                 <span className="hidden sm:inline">{courseTitle}</span><span className="sm:hidden">Course</span>
             </Link>
-            <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
-            <button onClick={onToggleOutline} aria-pressed={outlineOpen} title="Show all lessons"
+            {module.title !== courseTitle && <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>}
+            <button hidden={module.title === courseTitle} onClick={onToggleOutline} aria-pressed={outlineOpen} title="Show all lessons"
                 className={`no-hover truncate max-w-[14rem] ${outlineOpen ? 'text-gray-900 dark:text-white underline underline-offset-4' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'}`}>
                 {module.title}
             </button>

@@ -3,8 +3,8 @@ import type { Lesson } from '../types';
 import { Markdown } from './Markdown';
 
 /**
- * The task for a coding lesson or practice item: the goal, the full
- * instructions, and (when asked for) the mistakes people usually make.
+ * The task for a coding lesson or practice item: the goal, and the full
+ * instructions. Common mistakes live in the Hints tab.
  */
 export const LessonBrief: React.FC<{ lesson: Lesson; isCompleted: boolean }> = ({ lesson, isCompleted }) => (
     <div className="p-6 max-w-3xl">
@@ -27,15 +27,5 @@ export const LessonBrief: React.FC<{ lesson: Lesson; isCompleted: boolean }> = (
             <Markdown className="prose prose-sm md:prose-base max-w-none dark:prose-invert text-gray-600 dark:text-gray-300">{lesson.content}</Markdown>
         )}
 
-        {lesson.commonMistakes && (
-            <details className="group mt-6 rounded-md border border-gray-200 dark:border-gray-800">
-                <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
-                    Stuck? Common mistakes
-                    <span className="ml-auto text-xs font-normal text-gray-500 group-open:hidden">Show</span>
-                    <span className="ml-auto text-xs font-normal text-gray-500 hidden group-open:inline">Hide</span>
-                </summary>
-                <Markdown className="text-sm prose prose-sm max-w-none dark:prose-invert px-4 pb-4 text-gray-700 dark:text-gray-300">{lesson.commonMistakes}</Markdown>
-            </details>
-        )}
     </div>
 );

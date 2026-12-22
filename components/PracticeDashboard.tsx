@@ -22,17 +22,7 @@ interface PracticeDashboardProps {
 }
 
 
-import { 
-    BrainCircuit, 
-    Terminal, 
-    Rocket, 
-    BookOpen, 
-    Sparkles, 
-    Star,
-    History,
-    CheckCircle2,
-    ChevronRight
-} from 'lucide-react';
+import { BookOpen, Sparkles } from 'lucide-react';
 import { Page, PageHeader, Button, List, ProgressBar } from './ui';
 import type { UserActivity } from '../types';
 
@@ -40,12 +30,12 @@ import type { UserActivity } from '../types';
 const DifficultyBadge: React.FC<{ difficulty: Difficulty }> = ({ difficulty }) => {
     let colorClass = "";
     switch (difficulty) {
-        case 'Easy': colorClass = "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"; break;
-        case 'Medium': colorClass = "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"; break;
-        case 'Hard': colorClass = "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"; break;
+        case 'Easy': colorClass = "text-green-700 dark:text-green-400"; break;
+        case 'Medium': colorClass = "text-amber-700 dark:text-amber-400"; break;
+        case 'Hard': colorClass = "text-red-700 dark:text-red-400"; break;
     }
     return (
-        <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${colorClass}`}>
+        <span className={`font-mono text-xs w-14 ${colorClass}`}>
             {difficulty}
         </span>
     );
@@ -106,7 +96,7 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
         const typeLabel = currentType === 'quiz' ? 'Quizzes' : `${currentType}s`;
 
         return (
-            <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-5xl mx-auto h-full overflow-y-auto w-full">
+            <div className="px-4 sm:px-8 py-6 sm:py-8 max-w-7xl mx-auto h-full overflow-y-auto w-full">
             <Helmet>
               <title>Practice {typeLabel} - Code2Coder</title>
               <meta name="description" content={`Practice your Python skills with interactive ${typeLabel.toLowerCase()}. Get instant feedback and track your progress.`} />
@@ -117,62 +107,19 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                     onGenerate={handleGenerateQuiz}
                 />
 
-                <div className="mb-6 flex flex-wrap items-center gap-4">
-                    <button
-                        onClick={handleBack}
-                        className="back-btn flex items-center gap-2 text-gray-500 hover:text-cyan-600 dark:text-gray-400 dark:hover:text-cyan-400 transition-colors"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-                        </svg>
-                        <span className="hidden sm:inline">Back</span>
-                    </button>
-
-                    <h2 className="text-xl font-bold text-gray-900 dark:text-white capitalize">
-                        Practice {typeLabel}
-                    </h2>
-                    
-                    <div className="flex-1" />
-                    
-                    {/* Stats */}
-                    <div className="flex items-center gap-2 text-sm">
-                        <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-lg font-semibold">
-                            {filteredItems.filter(i => completedItems.has(i.id)).length} done
-                        </span>
-                        <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-lg">
-                            {filteredItems.length} total
-                        </span>
+                <div className="mb-6 flex flex-wrap items-end gap-4">
+                    <div>
+                        <button onClick={handleBack} className="no-hover text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white">Practice</button>
+                        <h2 className="mt-1 font-display text-2xl font-medium tracking-tight text-gray-900 dark:text-white capitalize">{typeLabel}</h2>
                     </div>
+                    <div className="flex-1" />
+                    <span className="font-mono text-xs text-gray-500">{filteredItems.filter(i => completedItems.has(i.id)).length} of {filteredItems.length} done</span>
+                    {currentType === 'quiz' && onAddCustomItem && (
+                        <button onClick={() => setIsGenerateModalOpen(true)} className="no-hover h-10 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">Make a quiz on any topic</button>
+                    )}
                 </div>
 
                 <div className="grid gap-3">
-                    {/* Generator Card for Quizzes */}
-                    {currentType === 'quiz' && onAddCustomItem && (
-                        <button
-                            onClick={() => setIsGenerateModalOpen(true)}
-                            className="bg-amber-500 p-5 rounded-xl hover:scale-[1.01] transition-all text-left flex justify-between items-center group text-[#1A1206] mb-6 shadow-md border border-cyan-400/30"
-                        >
-                            <div className="flex items-center gap-4">
-                                <div className="p-3 bg-white/20 rounded-xl backdrop-blur-md">
-                                    <Sparkles className="w-6 h-6 text-white" />
-                                </div>
-                                <div>
-                                    <h3 className="text-xl font-bold text-white mb-0.5">
-                                        AI Quiz Generator
-                                    </h3>
-                                    <p className="text-sm text-cyan-50 opacity-90">
-                                        Generate a custom quiz on any topic
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="bg-white/20 p-2.5 rounded-xl text-white group-hover:bg-white group-hover:text-cyan-600 transition-all duration-300">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-6 h-6">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                                </svg>
-                            </div>
-                        </button>
-                    )}
-
                     {(() => {
                         const completedList = filteredItems.filter(i => 
                             completedItems.has(i.id) || 
@@ -202,71 +149,27 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                                     tabIndex={0}
                                     onClick={() => onSelectItem(item)}
                                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectItem(item); } }}
-                                    style={{ animationDelay: `${index * 40}ms` }}
-                                    className={`p-5 rounded-xl border-2 transition-all text-left flex justify-between items-center group animate-slide-up opacity-0 shadow-sm cursor-pointer ${isCustom
-                                        ? 'bg-purple-50/50 dark:bg-purple-900/10 border-purple-200/60 dark:border-purple-800/50 hover:border-purple-400'
-                                        : 'bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700/50 hover:border-cyan-400 dark:hover:border-cyan-600'
-                                        }`}
+                                    className="flex items-center gap-4 px-4 py-3 text-left cursor-pointer border-t first:border-t-0 border-gray-100 dark:border-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-800/40"
                                 >
+                                    <span className="font-mono text-xs text-gray-400 w-6">{String(index + 1).padStart(2, '0')}</span>
                                     <div className="flex-1 min-w-0">
-                                        <div className="flex items-center flex-wrap gap-3 mb-2">
-                                            <h3 className="text-lg font-bold text-gray-800 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors truncate">
-                                                {item.title}
-                                            </h3>
-                                            <DifficultyBadge difficulty={item.difficulty} />
-                                            {isCustom && (
-                                                <span className="text-xs font-bold uppercase tracking-[0.08em] text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30 px-2 py-0.5 rounded-md">AI Generated</span>
-                                            )}
+                                        <div className="flex items-center flex-wrap gap-2">
+                                            <span className="font-medium text-gray-900 dark:text-white truncate">{item.title}</span>
+                                            {isCustom && <span className="font-mono text-xs text-gray-500">made by you</span>}
                                         </div>
-                                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-1">
-                                            {item.description}
-                                        </p>
-                                        
-                                        {(attempts > 0 || lastScore !== undefined) && (
-                                            <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-wider">
-                                                {attempts > 0 && (
-                                                    <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800/80 px-2 py-1 rounded-md border border-gray-200 dark:border-gray-700">
-                                                        <History className="w-3.5 h-3.5" />
-                                                        <span>{attempts} {attempts === 1 ? 'Attempt' : 'Attempts'}</span>
-                                                    </div>
-                                                )}
-                                                {lastScore !== undefined && (
-                                                    <div className={`flex items-center gap-1.5 px-2 py-1 rounded-md border ${
-                                                        lastScore >= 100 
-                                                            ? 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800/50'
-                                                            : lastScore >= 80 
-                                                                ? 'text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-900/20 border-cyan-200 dark:border-cyan-800/50'
-                                                                : 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800/50'
-                                                    }`}>
-                                                        <Star className={`w-3.5 h-3.5 ${lastScore >= 100 ? 'fill-current' : ''}`} />
-                                                        <span>Score: {Math.round(lastScore)}%</span>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-1">{item.description}</p>
                                     </div>
-                                    <div className="flex items-center gap-2 ml-4">
-                                        {onAssignItem && (
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); onAssignItem(item); }}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors"
-                                                title="Assign to a class"
-                                            >
-                                                Assign
-                                            </button>
-                                        )}
-                                        {isCompleted ? (
-                                            <div className="p-2.5 bg-green-50 dark:bg-green-900/30 rounded-xl border border-green-200 dark:border-green-800/50 text-green-600 dark:text-green-400 shadow-sm">
-                                                <CheckCircle2 className="w-6 h-6" />
-                                            </div>
-                                        ) : (
-                                            <div className="p-2.5 text-gray-300 dark:text-gray-600 group-hover:text-cyan-500 group-hover:bg-cyan-50 dark:group-hover:bg-cyan-900/20 rounded-xl transition-all">
-                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className="w-6 h-6">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                                                </svg>
-                                            </div>
-                                        )}
-                                    </div>
+                                    <DifficultyBadge difficulty={item.difficulty} />
+                                    <span className="font-mono text-xs text-gray-500 w-28 text-right hidden sm:inline">
+                                        {lastScore !== undefined ? `${Math.round(lastScore)}% · ${attempts} ${attempts === 1 ? 'try' : 'tries'}` : ''}
+                                    </span>
+                                    {onAssignItem && (
+                                        <button onClick={(e) => { e.stopPropagation(); onAssignItem(item); }}
+                                            className="no-hover h-8 px-3 rounded-md border border-gray-200 dark:border-gray-700 text-xs font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800" title="Assign to a class">
+                                            Assign
+                                        </button>
+                                    )}
+                                    <span className={`font-mono text-xs w-10 text-right ${isCompleted ? 'text-green-600 dark:text-green-400' : 'text-gray-400'}`}>{isCompleted ? 'done' : 'open'}</span>
                                 </div>
                             );
                         };
@@ -274,13 +177,9 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                         return (
                             <div className="space-y-10">
                                 {availableList.length > 0 && (
-                                    <div className="space-y-6">
-                                        <div className="flex items-center gap-3 px-1">
-                                            <div className="w-1.5 h-6 bg-cyan-500 rounded-full shadow-[0_0_8px_rgba(6,182,212,0.4)]" />
-                                            <h3 className="text-lg font-bold text-gray-900 dark:text-white uppercase tracking-[0.08em]">Yet to Start</h3>
-                                            <span className="text-sm font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-900/20 px-2 py-0.5 rounded-md border border-cyan-100 dark:border-cyan-800/40">{availableList.length}</span>
-                                        </div>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="space-y-3">
+                                        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Not started <span className="font-mono font-normal text-gray-500">{availableList.length}</span></h3>
+                                        <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
                                             {availableList.map((item, idx) => renderItem(item, idx))}
                                         </div>
                                     </div>
@@ -288,13 +187,9 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
 
 
                                 {completedList.length > 0 && (
-                                    <div className="space-y-6 pt-4">
-                                        <div className="flex items-center gap-3 px-1">
-                                            <div className="w-1.5 h-6 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.4)]" />
-                                            <h3 className="text-lg font-bold text-gray-900 dark:text-white uppercase tracking-[0.08em]">Completed</h3>
-                                            <span className="text-sm font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded-md border border-green-100 dark:border-green-800/40">{completedList.length}</span>
-                                        </div>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 opacity-90 transition-opacity hover:opacity-100">
+                                    <div className="space-y-3">
+                                        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Tried <span className="font-mono font-normal text-gray-500">{completedList.length}</span></h3>
+                                        <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
                                             {completedList.map((item, idx) => renderItem(item, idx + availableList.length))}
                                         </div>
                                     </div>
@@ -303,9 +198,6 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                                 
                                 {filteredItems.length === 0 && (
                                     <div className="py-20 text-center animate-fade-in">
-                                        <div className="p-6 bg-gray-100 dark:bg-gray-800 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4 text-gray-400">
-                                            <Sparkles className="w-10 h-10" />
-                                        </div>
                                         <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No {typeLabel} found</h3>
                                         <p className="text-gray-500 dark:text-gray-400 max-w-xs mx-auto">
                                             Feel free to generate a new quiz or check back later for more content.
@@ -322,9 +214,9 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
     }
 
     const modes: { type: PracticeType; title: string; blurb: string; icon: React.ReactNode }[] = [
-        { type: 'quiz', title: 'Quizzes', blurb: 'Check you understand the ideas with short multiple-choice questions.', icon: <BrainCircuit className="w-5 h-5" aria-hidden="true" /> },
-        { type: 'problem', title: 'Coding problems', blurb: 'Write small programs and get feedback on your solution.', icon: <Terminal className="w-5 h-5" aria-hidden="true" /> },
-        { type: 'project', title: 'Mini projects', blurb: 'Build something bigger that uses everything so far.', icon: <Rocket className="w-5 h-5" aria-hidden="true" /> },
+        { type: 'quiz', title: 'Quizzes', blurb: 'Check you understand the ideas with short multiple-choice questions.', icon: null },
+        { type: 'problem', title: 'Coding problems', blurb: 'Write small programs and get feedback on your solution.', icon: null },
+        { type: 'project', title: 'Mini projects', blurb: 'Build something bigger that uses everything so far.', icon: null },
     ];
     const completedCount = allItems.filter(i => completedItems.has(i.id)).length;
 
@@ -356,23 +248,18 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                         <li key={mode.type}>
                             <button
                                 onClick={() => onSelectType(mode.type)}
-                                className="no-hover w-full flex items-center gap-4 sm:gap-5 px-5 sm:px-6 py-5 text-left hover:bg-gray-50 dark:hover:bg-gray-700/40 group"
+                                className="no-hover w-full flex items-center gap-4 sm:gap-5 px-5 sm:px-6 py-5 text-left hover:bg-gray-50 dark:hover:bg-gray-800/40 group"
                             >
-                                <span className="flex-shrink-0 w-8 h-8 rounded-full border border-gray-300 dark:border-gray-600 flex items-center justify-center text-sm font-bold text-gray-500 dark:text-gray-400" aria-hidden="true">
-                                    {index + 1}
-                                </span>
-                                <span className="flex-shrink-0 hidden sm:flex w-10 h-10 rounded-lg bg-cyan-50 dark:bg-cyan-900/30 text-cyan-600 dark:text-cyan-400 items-center justify-center">
-                                    {mode.icon}
-                                </span>
+                                <span className="flex-shrink-0 font-mono text-sm text-gray-400" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                                 <span className="flex-1 min-w-0">
-                                    <span className="block text-lg font-bold text-gray-900 dark:text-white">{mode.title}</span>
+                                    <span className="block font-medium text-gray-900 dark:text-white">{mode.title}</span>
                                     <span className="block text-sm text-gray-500 dark:text-gray-400">{mode.blurb}</span>
                                     <span className="mt-3 flex items-center gap-3 max-w-sm">
                                         <ProgressBar value={done} max={items.length} className="flex-1" label={`${mode.title} completed`} />
-                                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 tabular-nums">{done} / {items.length}</span>
+                                        <span className="font-mono text-xs text-gray-500">{done} / {items.length}</span>
                                     </span>
                                 </span>
-                                <ChevronRight className="w-5 h-5 flex-shrink-0 text-gray-400 group-hover:text-cyan-500" aria-hidden="true" />
+                                <span className="text-sm text-gray-500 group-hover:text-gray-900 dark:group-hover:text-white">Open</span>
                             </button>
                         </li>
                     );

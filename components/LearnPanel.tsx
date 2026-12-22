@@ -23,13 +23,11 @@ interface LearnPanelProps {
 export const LearnPanel: React.FC<LearnPanelProps> = ({
     lesson,
     onComplete,
-    isCompleted,
     onPreviousLesson,
     onNextLesson,
     hasPreviousLesson = false,
     hasNextLesson = false,
     runCount = 0,
-    onBackToCourse,
 }) => {
     const startTimeRef = React.useRef(Date.now());
 
@@ -84,19 +82,6 @@ export const LearnPanel: React.FC<LearnPanelProps> = ({
 
     return (
         <div className="flex flex-col h-full w-full bg-white dark:bg-gray-950">
-            {/* Header */}
-            <div className="h-11 px-5 flex justify-between items-center bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 flex-shrink-0 z-10 text-sm">
-                <div className="flex items-center gap-3 min-w-0">
-                    {onBackToCourse && (
-                        <button onClick={onBackToCourse} className="no-hover text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white flex-shrink-0" title="Back to lessons">
-                            Lessons
-                        </button>
-                    )}
-                    <span className="font-medium text-gray-900 dark:text-white truncate">Instructions</span>
-                </div>
-                {isCompleted && <span className="font-mono text-xs text-green-600 dark:text-green-400">Done</span>}
-            </div>
-
             {/* Content */}
             <div id="learn-container" className="flex-1 overflow-y-auto scroll-smooth bg-white dark:bg-gray-950">
                 <div className="w-full max-w-3xl mx-auto pb-20 px-6 sm:px-8 pt-7">

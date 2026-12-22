@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle } from 'lucide-react';
+
 
 interface Props {
     children: React.ReactNode;
@@ -33,7 +33,6 @@ export class ErrorBoundary extends React.Component<Props, State> {
         return (
             <div className="h-full w-full flex items-center justify-center p-6">
                 <div className="max-w-sm text-center">
-                    <AlertTriangle className="w-8 h-8 mx-auto text-amber-500" aria-hidden="true" />
                     <p className="mt-3 font-semibold text-gray-900 dark:text-white">This part of the page didn't load.</p>
                     <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Your work is saved. Try again, or reload the page if it keeps happening.</p>
                     <button

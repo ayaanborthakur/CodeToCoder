@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Clock, Pencil, Trash2, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Clock, Pencil, Trash2, XCircle } from 'lucide-react';
 import type { Assignment, LatePolicy, Submission } from '../../types';
 import { latePenalized } from '../../utils/classroomTime';
 import type { StudentProgress } from '../../services/classroomProgressService';
@@ -62,7 +62,7 @@ export const AssignmentDetail: React.FC<{
     return (
         <>
             <Link to={`${base}/assignments`} className="no-hover inline-flex items-center gap-1.5 mb-4 text-base font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
-                <ArrowLeft className="w-5 h-5" aria-hidden="true" /> All assignments
+                 All assignments
             </Link>
 
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">

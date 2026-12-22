@@ -74,7 +74,7 @@ export const AboutTeam: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                             <div className="p-6 text-center">
                                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1">{member.name}</h3>
                                 <div className="mb-2">
-                                    <span className="inline-block px-3 py-1 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 text-xs font-bold uppercase tracking-wider rounded-full">
+                                    <span className="inline-block px-3 py-1 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 text-xs font-bold rounded-full">
                                         {member.role}
                                     </span>
                                 </div>

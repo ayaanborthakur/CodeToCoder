@@ -72,7 +72,7 @@ export const LeaderboardPage: React.FC = () => {
                 <title>Leaderboard - Global Rankings</title>
             </Helmet>
 
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-10">
                 {/* Header Section */}
                 <div className="space-y-3 relative">
                     <h1 className="text-xl sm:text-2xl font-semibold text-white relative z-10">
@@ -191,7 +191,7 @@ export const LeaderboardPage: React.FC = () => {
                                                 <p className="text-yellow-200/60 text-sm mt-1 font-medium">{getMemberSince(top3[0].joinedAt)}</p>
                                             </div>
                                             <div className="space-y-2">
-                                                <div className="text-yellow-500 text-xs font-bold uppercase tracking-widest">Net Worth</div>
+                                                <div className="text-yellow-500 text-xs font-boldst">Net Worth</div>
                                                 <div className="flex items-center justify-center gap-2 text-white font-bold text-3xl bg-yellow-500/20 py-3 rounded-2xl border border-yellow-500/30">
                                                     <Star className="w-6 h-6 text-yellow-400 fill-yellow-400" />
                                                     {top3[0].net_value.toLocaleString()}
@@ -256,7 +256,7 @@ export const LeaderboardPage: React.FC = () => {
                             {/* Table */}
                             <div className="overflow-x-auto">
                                 <table className="w-full">
-                                    <thead className="bg-slate-900/80 text-xs text-slate-400 uppercase tracking-wider font-bold">
+                                    <thead className="bg-slate-900/80 text-xs text-slate-400 font-bold">
                                         <tr>
                                             <th className="px-6 py-4 text-center w-24">Rank</th>
                                             <th className="px-6 py-4 text-left">Coder</th>

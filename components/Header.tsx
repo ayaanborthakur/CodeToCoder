@@ -17,22 +17,7 @@ interface HeaderProps {
   starBalance?: number;
 }
 import Logo from '../assets/logo.svg?react';
-import {
-  Sun,
-  Moon,
-  Star,
-  User,
-  Menu,
-  X,
-  GraduationCap,
-  ShoppingBag,
-  Trophy,
-  BookOpen,
-  Info,
-  LogOut,
-  ChevronDown,
-  MessageSquareHeart,
-} from 'lucide-react';
+import { Sun, Moon, Star, User, Menu, X, GraduationCap, ShoppingBag, Trophy, BookOpen, Info, LogOut, ChevronDown } from 'lucide-react';
 import { FocusTimer } from './FocusTimer';
 
 export const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, theme, setTheme, starTargetRef, onOpenAuth, starBalance }) => {
@@ -181,7 +166,6 @@ export const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, theme, 
             className="no-hover hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             aria-label="Send feedback (opens a Google Form in a new tab)"
           >
-            <MessageSquareHeart className="w-4 h-4" aria-hidden="true" />
             Feedback
           </a>
         )}
@@ -289,7 +273,6 @@ export const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, theme, 
               onClick={() => setIsMobileMenuOpen(false)}
               className="no-hover w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-md font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
             >
-              <MessageSquareHeart className="w-4 h-4" aria-hidden="true" />
               Send feedback
             </a>
           )}

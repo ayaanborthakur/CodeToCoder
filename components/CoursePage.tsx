@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award, BookOpen, ChevronDown, ClipboardCheck, Lock } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, ClipboardCheck, Lock } from 'lucide-react';
 import type { Assignment, Lesson, Module, Submission } from '../types';
 import { COURSES, resolveCourseModuleIds, getCourseProgress, isCourseUnlocked } from '../data/coursesData';
 import { AssignDialog } from './AssignDialog';
@@ -150,7 +150,7 @@ export const CoursePage: React.FC<CoursePageProps> = ({
                                                 {locked ? (teacherLocked(index) ? "Your teacher hasn't opened this module yet" : "Opens when you finish the previous module's project") : `${done} of ${module.lessons.length} lessons done`}
                                             </span>
                                         </span>
-                                        {!locked && <ChevronDown className={`w-6 h-6 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />}
+                                        {!locked && null}
                                     </button>
                                     {open && (
                                         <ol className="border-t border-gray-100 dark:border-gray-700">

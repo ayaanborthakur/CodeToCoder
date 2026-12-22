@@ -3,9 +3,10 @@
  * these so spacing, type and colour stay consistent across the product.
  * Colours follow the original palette: cyan accent on gray surfaces.
  */
+import { Loader2 } from 'lucide-react';
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -13,7 +14,7 @@ const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boo
 
 const PAGE_WIDTHS = {
     narrow: 'max-w-3xl',
-    default: 'max-w-5xl',
+    default: 'max-w-7xl',
     wide: 'max-w-7xl',
     /** Data-heavy tools (class pages, gradebooks): roomy on laptops, still capped on big screens. */
     full: 'max-w-[1440px]',
@@ -25,8 +26,8 @@ export const Page: React.FC<{
     children: React.ReactNode;
     className?: string;
 }> = ({ width = 'default', children, className }) => (
-    <div className="h-full w-full overflow-y-auto overflow-x-hidden bg-gray-50 dark:bg-gray-900">
-        <div className={cx(PAGE_WIDTHS[width], 'mx-auto px-4 sm:px-6 py-6 sm:py-8', className)}>{children}</div>
+    <div className="h-full w-full overflow-y-auto overflow-x-hidden bg-gray-50 dark:bg-gray-950">
+        <div className={cx(PAGE_WIDTHS[width], 'mx-auto px-4 sm:px-8 py-6 sm:py-8', className)}>{children}</div>
     </div>
 );
 
@@ -48,7 +49,6 @@ export const PageHeader: React.FC<{
                 to={back.to}
                 className="no-hover inline-flex items-center gap-1 mb-1.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
             >
-                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 {back.label}
             </Link>
         ) : eyebrow ? (
@@ -283,16 +283,15 @@ export const EmptyState: React.FC<{
     action?: React.ReactNode;
     /** lg: a full-panel empty state for the main area of a tool, with a bigger icon and copy. */
     size?: 'md' | 'lg';
-}> = ({ icon, title, description, action, size = 'md' }) => size === 'lg' ? (
-    <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 bg-white/60 dark:bg-gray-800/40 px-6 py-14 sm:py-16 text-center">
-        {icon && <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-cyan-50 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 flex items-center justify-center [&>svg]:w-7 [&>svg]:h-7">{icon}</div>}
-        <p className="text-xl font-bold text-gray-900 dark:text-white">{title}</p>
+}> = ({ title, description, action, size = 'md' }) => size === 'lg' ? (
+    <div className="rounded-lg border border-dashed border-gray-300 dark:border-gray-800 px-6 py-14 sm:py-16 text-center">
+        {/* icon kept in the API; Workbench empty states are words only */}
+        <p className="text-lg font-medium text-gray-900 dark:text-white">{title}</p>
         {description && <p className="mt-2 text-base text-gray-600 dark:text-gray-400 max-w-lg mx-auto">{description}</p>}
         {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>
 ) : (
-    <div className="rounded-xl border border-dashed border-gray-300 dark:border-gray-700 px-6 py-10 text-center">
-        {icon && <div className="mx-auto mb-3 w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 flex items-center justify-center">{icon}</div>}
+    <div className="rounded-lg border border-dashed border-gray-300 dark:border-gray-800 px-6 py-10 text-center">
         <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{title}</p>
         {description && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 max-w-md mx-auto">{description}</p>}
         {action && <div className="mt-4 flex justify-center">{action}</div>}
@@ -313,7 +312,6 @@ export const Alert: React.FC<{ tone?: Exclude<Tone, 'neutral'>; icon?: React.Rea
 
 export const Spinner: React.FC<{ label?: string }> = ({ label = 'Loading' }) => (
     <div className="flex items-center justify-center py-16 text-gray-500 dark:text-gray-400" role="status">
-        <Loader2 className="w-6 h-6 animate-spin text-cyan-500" aria-hidden="true" />
         <span className="sr-only">{label}</span>
     </div>
 );

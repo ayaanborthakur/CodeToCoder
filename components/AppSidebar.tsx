@@ -1,3 +1,4 @@
+import { openSearch } from './SearchPalette';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -142,6 +143,10 @@ export const AppSidebar: React.FC<SidebarProps> = ({
             <Link to="/dashboard" onClick={onNavigated} className="no-hover px-2.5 pb-5 font-semibold text-lg tracking-tight text-gray-900 dark:text-white" aria-label="Code2Coder home">
                 code2coder
             </Link>
+
+            <button onClick={openSearch} className="no-hover mb-4 h-9 flex items-center justify-between px-2.5 rounded-md border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white">
+                Search<span className="font-mono text-xs">{typeof navigator !== 'undefined' && /Mac/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</span>
+            </button>
 
             <ul className="flex flex-col gap-0.5">
                 {groups.map(g => {

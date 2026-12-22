@@ -32,6 +32,9 @@ interface HomePageProps {
     submissions: Map<string, Submission>;
     /** Teacher: their classes with assignments and submissions. */
     teacherClasses: TeacherClassData[];
+    starBalance?: number;
+    /** Student: their class's name, for the Due panel title. */
+    className?: string;
 }
 
 type HomeView = 'home' | 'stats' | 'review';
@@ -87,7 +90,7 @@ const Panel: React.FC<{ title: string; action?: React.ReactNode; children: React
 
 const StudentHome: React.FC<HomePageProps> = ({
     modules, onSelectLesson, completedLessons, completedPracticeItems, mostRecentPlaygroundFile, onPlaygroundResume,
-    currentStreak = 0, dailyChallenges = [], onClaimChallengeReward, assignments, submissions,
+    currentStreak = 0, dailyChallenges = [], onClaimChallengeReward, assignments, submissions, starBalance, className,
 }) => {
     const { user } = useAuth();
     const [dueReviews, setDueReviews] = useState(0);
@@ -142,7 +145,9 @@ const StudentHome: React.FC<HomePageProps> = ({
     const firstName = user?.name?.split(' ')[0] ?? 'there';
     const dueThisWeek = todo.filter(a => a.dueAt && a.dueAt - Date.now() < 7 * 864e5).length;
     const summary = [
-        next ? `You're on ${next.module.title}.` : "You've finished every lesson.",
+        !next ? "You've finished every lesson."
+            : next.index === 0 ? `Next up: ${next.module.title}.`
+            : `You're ${next.index} ${next.index === 1 ? 'lesson' : 'lessons'} into ${next.module.title}.`,
         user?.classId ? (dueThisWeek === 0 ? 'Nothing is due this week.' : `${dueThisWeek} ${dueThisWeek === 1 ? 'thing is' : 'things are'} due this week.`) : null,
     ].filter(Boolean).join(' ');
     const mono = 'font-mono text-gray-900 dark:text-white';
@@ -165,6 +170,7 @@ const StudentHome: React.FC<HomePageProps> = ({
             <p className="py-3 border-y border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400">
                 {course.course.title} <span className={mono}>{course.progress.completed} of {course.progress.total}</span> lessons
                 {currentStreak > 0 && <> · practiced <span className={mono}>{currentStreak}</span> {currentStreak === 1 ? 'day' : 'days'} in a row</>}
+                {starBalance !== undefined && starBalance > 0 && <> · <span className={mono}>{starBalance}</span> stars to spend</>}
                 {dueReviews > 0 && <> · <Link to="/dashboard?view=review"><span className="font-mono">{dueReviews}</span> to review</Link></>}
             </p>
 
@@ -208,7 +214,7 @@ const StudentHome: React.FC<HomePageProps> = ({
 
                 <div className="flex-[1_1_18rem] min-w-0 space-y-6">
                     {user?.classId && (
-                        <Panel title="Due" action={<Link to="/classroom">Class</Link>}>
+                        <Panel title={className ? `Due · ${className}` : 'Due'} action={<Link to="/classroom">Class</Link>}>
                             {todo.length === 0 ? (
                                 <p className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">You're all caught up.</p>
                             ) : (

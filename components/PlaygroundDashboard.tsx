@@ -3,7 +3,6 @@ import { PageHeader } from './ui';
 import type { PlaygroundFile } from '../types';
 import { toPng } from 'html-to-image';
 import { ConfirmationModal } from './ConfirmationModal';
-import { Play, Plus, Upload, FileText, Pencil, Trash2, Share2, Loader2 } from 'lucide-react';
 
 interface PlaygroundDashboardProps {
     files: PlaygroundFile[];
@@ -233,131 +232,52 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
                 </div>
             )}
 
-            <div className="max-w-5xl w-full mx-auto space-y-5">
-                {/* Header with stats */}
+            <div className="w-full space-y-6">
                 <PageHeader
                     title="Playground"
                     description={`Write and run any Python you like. ${files.length} ${files.length === 1 ? 'file' : 'files'} saved.`}
+                    actions={<>
+                        <button onClick={onImportFile} className="no-hover h-10 px-4 rounded-md border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Import .py</button>
+                        <button onClick={handleCreateNew} className="no-hover h-10 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">New file</button>
+                    </>}
                 />
 
-                {/* Main Action Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {/* Resume Card */}
-                    {lastActiveFile && onResume && (
-                        <button
-                            onClick={() => onResume(lastActiveFile.id)}
-                            className="bg-amber-500 text-[#1A1206] rounded-lg p-4 shadow-lg hover:shadow-xl transition-all text-left flex flex-col justify-between min-h-[120px]"
-                        >
-                            <div className="bg-white/20 w-10 h-10 rounded-lg flex items-center justify-center mb-2">
-                                <Play className="w-5 h-5" />
-                            </div>
-                            <div>
-                                <h3 className="text-base font-bold mb-0.5">Resume Session</h3>
-                                <p className="text-cyan-100 text-xs truncate">{lastActiveFile.name}</p>
-                            </div>
-                        </button>
-                    )}
-
-                    {/* New File Card */}
-                    <button
-                        onClick={handleCreateNew}
-                        className="bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-cyan-500 transition-all text-left flex flex-col justify-between min-h-[120px] group"
-                    >
-                        <div className="bg-cyan-100 dark:bg-cyan-900/30 w-10 h-10 rounded-lg flex items-center justify-center mb-2 text-cyan-600 dark:text-cyan-400 group-hover:bg-cyan-600 group-hover:text-white transition-colors">
-                            <Plus className="w-5 h-5" />
-                        </div>
-                        <div>
-                            <h3 className="text-base font-bold text-gray-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">New File</h3>
-                            <p className="text-gray-500 dark:text-gray-400 text-xs">Create Python script</p>
-                        </div>
+                {lastActiveFile && onResume && (
+                    <button onClick={() => onResume(lastActiveFile.id)}
+                        className="no-hover w-full text-left flex items-center justify-between gap-4 px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-gray-400 dark:hover:border-gray-600">
+                        <span className="text-sm text-gray-600 dark:text-gray-400">Pick up where you left off: <span className="font-mono text-gray-900 dark:text-white">{lastActiveFile.name}</span></span>
+                        <span className="text-sm font-medium text-gray-900 dark:text-white">Open</span>
                     </button>
+                )}
 
-                    {/* Open File / Import Card */}
-                    <button
-                        onClick={onImportFile}
-                        className="bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-cyan-500 transition-all text-left flex flex-col justify-between min-h-[120px] group"
-                    >
-                        <div className="bg-cyan-100 dark:bg-cyan-900/30 w-10 h-10 rounded-lg flex items-center justify-center mb-2 text-cyan-600 dark:text-cyan-400 group-hover:bg-cyan-600 group-hover:text-white transition-colors">
-                            <Upload className="w-5 h-5" />
-                        </div>
-                        <div>
-                            <h3 className="text-base font-bold text-gray-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">Import</h3>
-                            <p className="text-gray-500 dark:text-gray-400 text-xs">Upload .py or .txt</p>
-                        </div>
-                    </button>
-
-                </div>
-
-                {/* Recent Files List */}
-                <div>
-                    <div className="flex items-center justify-between mb-3">
-                        <h2 className="text-lg font-bold text-gray-800 dark:text-gray-200">Your Files</h2>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">Sorted by last edited</span>
-                    </div>
+                <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-x-auto">
                     {files.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                            {[...files].sort((a, b) => b.lastModified - a.lastModified).map((file, idx) => (
-                                <div 
-                                    key={file.id} 
-                                    className="bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 transition-all hover:border-cyan-500/50 dark:hover:border-cyan-500/50 flex flex-col group animate-slide-up opacity-0" 
-                                    style={{ animationDelay: `${100 + (idx * 30)}ms` }}
-                                >
-                                    <div className="flex-grow p-3 flex flex-col h-full relative">
-                                        <div className="flex justify-between items-start mb-2">
-                                            <div 
-                                                onClick={() => onOpenFile(file.id)} 
-                                                className="cursor-pointer hover:scale-105 transition-transform"
-                                            >
-                                                <FileText className="w-7 h-7 text-cyan-600 dark:text-cyan-400" />
-                                            </div>
-                                            
-                                            {/* Actions */}
-                                            <div className="flex gap-0.5 z-20">
-                                                <div
-                                                    onClick={(e) => { e.stopPropagation(); setFileToRename(file); }}
-                                                    className="p-1 rounded-md text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white cursor-pointer"
-                                                    title="Rename"
-                                                >
-                                                    <Pencil className="w-3.5 h-3.5" />
-                                                </div>
-                                                <div
-                                                    onClick={(e) => { e.stopPropagation(); setFileToDelete(file); }}
-                                                    className="p-1 rounded-md text-gray-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-500 cursor-pointer"
-                                                    title="Delete"
-                                                >
-                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                </div>
-                                                <div
-                                                    onClick={(e) => { e.stopPropagation(); handleShare(file); }}
-                                                    className="p-1 rounded-md text-gray-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-500 cursor-pointer"
-                                                    title="Share"
-                                                >
-                                                    {isSharing === file.id ? (
-                                                        <Loader2 className="w-3.5 h-3.5 text-blue-500 animate-spin" />
-                                                    ) : (
-                                                        <Share2 className="w-3.5 h-3.5" />
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div 
-                                            onClick={() => onOpenFile(file.id)}
-                                            className="cursor-pointer flex-grow"
-                                        >
-                                            <h3 className="font-bold text-sm text-gray-800 dark:text-gray-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors truncate">{file.name}</h3>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                                {timeAgo(file.lastModified)}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                        <table className="w-full border-collapse text-sm">
+                            <thead>
+                                <tr className="text-left text-gray-500 border-b border-gray-200 dark:border-gray-800">
+                                    <th className="px-4 py-3 font-medium">File</th>
+                                    <th className="py-3 font-medium w-40">Edited</th>
+                                    <th className="px-4 py-3 w-64" />
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {[...files].sort((a, b) => b.lastModified - a.lastModified).map(file => (
+                                    <tr key={file.id} className="border-t first:border-t-0 border-gray-100 dark:border-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-800/40">
+                                        <td className="px-4 py-3">
+                                            <button onClick={() => onOpenFile(file.id)} className="no-hover font-mono text-gray-900 dark:text-white hover:underline underline-offset-2 truncate max-w-[28rem] text-left">{file.name}</button>
+                                        </td>
+                                        <td className="py-3 font-mono text-xs text-gray-500">{timeAgo(file.lastModified)}</td>
+                                        <td className="px-4 py-3 text-right whitespace-nowrap space-x-3 text-xs">
+                                            <button onClick={() => setFileToRename(file)} className="no-hover text-gray-500 hover:text-gray-900 dark:hover:text-white">Rename</button>
+                                            <button onClick={() => handleShare(file)} className="no-hover text-gray-500 hover:text-gray-900 dark:hover:text-white">{isSharing === file.id ? 'Sharing…' : 'Share image'}</button>
+                                            <button onClick={() => setFileToDelete(file)} className="no-hover text-gray-500 hover:text-red-500">Delete</button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     ) : (
-                        <div className="text-center py-8 border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-lg bg-gray-50/50 dark:bg-gray-800/50">
-                            <p className="text-gray-500 dark:text-gray-400 text-sm">No files yet. Create one to get started!</p>
-                        </div>
+                        <p className="px-4 py-8 text-center text-sm text-gray-500">No files yet. Make one with New file.</p>
                     )}
                 </div>
 
@@ -365,15 +285,12 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
                 {shareData && (
                     <div 
                         ref={shareRef} 
-                        className="fixed top-0 left-0 w-[800px] p-8 bg-slate-900 text-white font-mono rounded-lg z-[-10]"
+                        className="fixed top-0 left-0 w-[800px] p-8 bg-[#0E0E10] text-white font-mono rounded-lg z-[-10]"
                         style={{ opacity: 0, pointerEvents: 'none' }} 
                     >
                         <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-700">
-                            <div className="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center text-cyan-400">
-                                <FileText className="w-6 h-6" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">
+                                <h1 className="text-2xl font-medium text-white">
                                     {shareData.name}
                                 </h1>
                                 <p className="text-slate-400 text-sm flex items-center gap-2">
@@ -400,7 +317,7 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
                         <div className="mt-6 pt-4 border-t border-slate-700 flex justify-between items-center">
                             <div className="flex items-center gap-2">
                                 <div className="text-xs text-slate-500">Generated with</div>
-                                <div className="text-sm font-bold text-cyan-400">Code2Coder</div>
+                                <div className="text-sm font-bold text-amber-400">code2coder</div>
                             </div>
                             <div className="text-xs text-slate-600">code2coder.org</div>
                         </div>

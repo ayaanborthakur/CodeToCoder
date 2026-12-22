@@ -63,7 +63,7 @@ export const CertificatePage: React.FC<{ modules: Module[]; completedLessons: Se
                             <span className="text-xl font-bold tracking-tight">Code2Coder</span>
                         </div>
                         <div>
-                            <div className="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-700">Certificate of completion</div>
+                            <div className="text-sm font-semibold text-cyan-700">Certificate of completion</div>
                             <div className="mt-6 text-base text-slate-600">This certifies that</div>
                             <div className="mt-2 text-3xl sm:text-5xl font-bold tracking-tight">{user?.name ?? 'Student'}</div>
                             <div className="mx-auto mt-3 h-px w-2/3 bg-slate-300" />

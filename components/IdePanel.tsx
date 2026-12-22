@@ -235,7 +235,7 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                             {fileName && onFileNameChange ? (
                                 <FileNameEditor name={fileName} onChange={onFileNameChange} />
                             ) : (
-                                <h3 className="font-mono text-gray-700 dark:text-gray-200 text-[0.8125rem] whitespace-nowrap">
+                                <h3 className="font-mono text-gray-900 dark:text-gray-100 text-[0.8125rem] whitespace-nowrap h-11 -my-px flex items-center px-4 border-x border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0B0D] shadow-[inset_0_2px_0_#F59E0B]">
                                     {fileName || "main.py"}
                                 </h3>
                             )}

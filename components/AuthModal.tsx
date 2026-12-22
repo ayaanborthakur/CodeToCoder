@@ -93,7 +93,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
             <div className="relative flex items-center py-2">
               <div className="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
-              <span className="flex-shrink-0 mx-4 text-gray-400 text-xs uppercase tracking-wider font-medium">Or sign in with email</span>
+              <span className="flex-shrink-0 mx-4 text-gray-400 text-xs font-medium">Or sign in with email</span>
               <div className="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
             </div>
 

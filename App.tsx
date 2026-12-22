@@ -6,7 +6,8 @@ import { CoursesCatalog } from './components/CoursesCatalog';
 import { CoursePage } from './components/CoursePage';
 import { COURSES, findCourseIdForModule, resolveCourseModuleIds } from './data/coursesData';
 import { BottomPanel } from './components/BottomPanel';
-import { LessonBrief } from './components/LessonBrief';
+import { SearchPalette } from './components/SearchPalette';
+import { LessonSidePanel, type SideTab } from './components/LessonSidePanel';
 import { LessonTopBar } from './components/LessonTopBar';
 import { LessonCompleteCard, type LessonCompleteInfo } from './components/LessonCompleteCard';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -369,6 +370,8 @@ const App: React.FC = () => {
     });
 
     const [activeBottomTab, setActiveBottomTab] = useState<'lesson' | 'terminal' | 'reference'>('lesson');
+    // Left column of a coding screen: Instructions / Tutor / Hints / Reference.
+    const [sideTab, setSideTab] = useState<SideTab>('instructions');
 
     const centerColumnRef = useRef<HTMLDivElement>(null);
     const prevCompletedLessonsRef = useRef<Set<string> | undefined>(undefined);
@@ -1414,6 +1417,7 @@ const App: React.FC = () => {
     // logic fires and the credit counter stays in sync with the chat panel.
     const handleRequestHint = useCallback(async () => {
         if (!lastRunContextRef.current || isHintLoading || aiCreditsLeft <= 0) return;
+        setSideTab('tutor');
         setIsHintLoading(true);
 
         // Optimistic decrement — update the counter immediately without waiting for
@@ -1664,6 +1668,7 @@ const App: React.FC = () => {
         const helpMessage = `I'm stuck. My current code is:\n\n\`\`\`python\n${activeCode}\n\`\`\`\n\nCan you give me a hint?`;
         // On mobile, ensure chat is open
         if (isMobile) setPanelsCollapsed(prev => ({ ...prev, chat: false }));
+        setSideTab('tutor');
         handleSendMessage(helpMessage);
     }, [activeCode, handleSendMessage, isMobile]);
 
@@ -1717,6 +1722,9 @@ const App: React.FC = () => {
         window.addEventListener('mousemove', handleMouseMove);
         window.addEventListener('mouseup', handleMouseUp);
     }, [panelSizes, isMobile]);
+
+    // A new task opens on its instructions, not wherever the last one was left.
+    useEffect(() => { setSideTab('instructions'); }, [currentLessonId, activePracticeItem?.id]);
 
     // --- APP SHELL ---
     // Signed-in pages sit beside the sidebar; the landing page and signup
@@ -1926,7 +1934,7 @@ const App: React.FC = () => {
                     {showSidebar && !isMobile && <Resizer direction="horizontal" onMouseDown={(e) => handleMouseDown('nav', e)} />}
 
                     <div ref={centerColumnRef} className="flex-1 flex flex-col min-w-0 bg-white dark:bg-gray-900 transition-all duration-300 ease-in-out relative">
-                        {isLessonIDE && currentLesson && !isLearnMode && (() => {
+                        {isLessonIDE && currentLesson && (() => {
                             const module = modules.find(m => m.id === currentModuleId);
                             if (!module) return null;
                             const course = COURSES.find(c => c.id === selectedCourseId);
@@ -1947,7 +1955,7 @@ const App: React.FC = () => {
                             );
                         })()}
                         {/* Curriculum Trigger (When Nav is hidden) - works on both mobile and desktop */}
-                        {isLessonIDE && !isNavOpen && !showBriefColumn && isLearnMode && (
+                        {false && isLessonIDE && !isNavOpen && !showBriefColumn && isLearnMode && (
                             <button
                                 onClick={() => setIsNavOpen(true)}
                                 className="absolute top-2 left-0 z-20 bg-amber-500 text-[#1A1206] p-2 rounded-r-md shadow-lg opacity-90 hover:opacity-100 transition-opacity"
@@ -2052,12 +2060,28 @@ const App: React.FC = () => {
                             {showBriefColumn && briefLesson && (
                                 <section
                                     aria-label="Task"
-                                    className="w-[40%] min-w-[320px] max-w-[600px] flex-shrink-0 overflow-y-auto border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800"
+                                    className="w-[34%] min-w-[360px] max-w-[480px] flex-shrink-0 min-h-0 border-r border-gray-200 dark:border-gray-800"
                                 >
                                     <ErrorBoundary resetKey={briefLesson.id}>
-                                        <LessonBrief
+                                        <LessonSidePanel
                                             lesson={briefLesson}
                                             isCompleted={isClassroom ? completedLessons.has(briefLesson.id) : completedPracticeItems.has(briefLesson.id)}
+                                            tab={sideTab}
+                                            onTabChange={setSideTab}
+                                            onAskForHint={handleGetHelp}
+                                            hintDisabled={isChatLoading}
+                                            tutor={
+                                                <ChatPanel
+                                                    messages={activeChatHistory}
+                                                    onSendMessage={handleSendMessage}
+                                                    isLoading={isChatLoading}
+                                                    isCollapsed={false}
+                                                    onToggleCollapse={() => setSideTab('instructions')}
+                                                    onOpenFlowchart={handleOpenFlowchart}
+                                                    onCreditsChange={setAiCreditsLeft}
+                                                    optimisticCredits={aiCreditsLeft}
+                                                />
+                                            }
                                         />
                                     </ErrorBoundary>
                                 </section>
@@ -2116,7 +2140,7 @@ const App: React.FC = () => {
                                         onToggleCollapse={() => setPanelsCollapsed(prev => ({ ...prev, bottom: !prev.bottom }))}
                                         activeTab={activeBottomTab}
                                         onTabChange={setActiveBottomTab}
-                                        showReference={true}
+                                        showReference={!showBriefColumn}
                                         isWaitingForInput={isWaitingForInput}
                                         onInputSubmit={handleInputSubmit}
                                         onRequestHint={handleRequestHint}
@@ -2129,7 +2153,7 @@ const App: React.FC = () => {
                         )}
                     </div>
 
-                    {showChatPanel && (
+                    {showChatPanel && !(showBriefColumn && !isQuizMode && !isLearnMode) && (
                         <>
                             {!panelsCollapsed.chat && !isMobile && <Resizer direction="horizontal" onMouseDown={(e) => handleMouseDown('chat', e)} />}
 
@@ -2307,8 +2331,9 @@ const App: React.FC = () => {
                     />
                 )}
 
+                {useShell && <SearchPalette modules={modules} isTeacher={user?.role === 'teacher'} classes={teacherData.classes.map(c => c.classroom)} />}
                 <div className="flex-1 flex min-h-0">
-                {useShell && (
+                {useShell && !inEditor && (
                     <div className="hidden md:flex">
                         <AppSidebar {...sidebarProps} collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} />
                     </div>
@@ -2366,6 +2391,8 @@ const App: React.FC = () => {
                                     assignments={classAssignments.assignments}
                                     submissions={classAssignments.submissions}
                                     teacherClasses={teacherData.classes}
+                                    starBalance={starBalance}
+                                    className={classAssignments.classroom?.className}
                                     currentStreak={currentStreak}
                                     dailyChallenges={dailyChallenges}
                                     onClaimChallengeReward={handleClaimChallengeReward}

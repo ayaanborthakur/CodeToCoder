@@ -47,7 +47,6 @@ export const LiveActivity: React.FC<{
         <div className="grid xl:grid-cols-[minmax(0,1fr)_400px] gap-8 items-start">
             <Card padded={false} className="overflow-hidden">
                 <div className="flex flex-wrap items-center gap-2 px-6 py-5 border-b border-gray-100 dark:border-gray-700">
-                    <Radio className="w-5 h-5 text-green-600" aria-hidden="true" />
                     <h2 className="text-xl font-bold text-gray-900 dark:text-white">Students</h2>
                     <span className="ml-auto text-base text-gray-600 dark:text-gray-400">{activeNow} working now · updates every 30 s</span>
                 </div>

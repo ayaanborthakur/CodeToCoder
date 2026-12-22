@@ -86,11 +86,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, sta
           <div className="grid grid-cols-2 gap-3 mb-6">
             <div className="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl text-center border border-gray-100 dark:border-gray-600">
               <div className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{stats.lessons}</div>
-              <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">Lessons</div>
+              <div className="text-xs font-bold text-gray-500">Lessons</div>
             </div>
             <div className="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl text-center border border-gray-100 dark:border-gray-600">
               <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{stats.practice}</div>
-              <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">Practice</div>
+              <div className="text-xs font-bold text-gray-500">Practice</div>
             </div>
           </div>
 

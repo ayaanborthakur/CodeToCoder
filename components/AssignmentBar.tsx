@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ClipboardList, Send, CheckCircle2, MessageSquare } from 'lucide-react';
+import { Send, CheckCircle2, MessageSquare } from 'lucide-react';
 import type { Assignment, Submission } from '../types';
 import { assignmentPoints } from '../services/assignmentsService';
 import { assignmentState, STATE_LABEL, STATE_TONE } from '../services/classroomProgressService';
@@ -42,7 +42,6 @@ export const AssignmentBar: React.FC<{
     return (
         <div className="flex-shrink-0 border-b border-gray-200 dark:border-gray-800 bg-cyan-50/70 dark:bg-cyan-950/30">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
-                <ClipboardList className="w-4 h-4 text-cyan-600 dark:text-cyan-400 flex-shrink-0" aria-hidden="true" />
                 <span className="text-sm font-semibold text-gray-900 dark:text-white">Assignment</span>
                 {state === 'todo' && <Pill tone={due.tone}>{due.text}</Pill>}
                 <Pill tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Pill>

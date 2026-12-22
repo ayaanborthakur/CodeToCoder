@@ -269,41 +269,41 @@ export const COLLECTIBLES: Collectible[] = [
 export const RARITY_COLORS = {
     common: 'text-slate-400',
     uncommon: 'text-green-400',
-    rare: 'text-blue-400',
-    epic: 'text-purple-400',
+    rare: 'text-[#60a5fa]',
+    epic: 'text-[#c084fc]',
     legendary: 'text-yellow-400',
     mythic: 'text-red-500',
-    divine: 'text-cyan-300'
+    divine: 'text-[#67e8f9]'
 };
 
 export const RARITY_BG_COLORS = {
     common: 'bg-slate-500/10',
     uncommon: 'bg-green-500/10',
-    rare: 'bg-blue-500/10',
-    epic: 'bg-purple-500/10',
+    rare: 'bg-[#3b82f6]/10',
+    epic: 'bg-[#a855f7]/10',
     legendary: 'bg-yellow-500/10',
     mythic: 'bg-red-500/10',
-    divine: 'bg-cyan-500/20'
+    divine: 'bg-[#06b6d4]/20'
 };
 
 export const RARITY_BORDER_COLORS = {
     common: 'border-slate-400',
     uncommon: 'border-green-400',
-    rare: 'border-blue-400',
-    epic: 'border-purple-400',
+    rare: 'border-[#60a5fa]',
+    epic: 'border-[#c084fc]',
     legendary: 'border-yellow-400',
     mythic: 'border-red-500',
-    divine: 'border-cyan-300'
+    divine: 'border-[#67e8f9]'
 };
 
 export const RARITY_GLOW = {
     common: 'shadow-slate-500/20',
     uncommon: 'shadow-green-500/30',
-    rare: 'shadow-blue-500/40',
-    epic: 'shadow-purple-500/50',
+    rare: 'shadow-[#3b82f6]/40',
+    epic: 'shadow-[#a855f7]/50',
     legendary: 'shadow-yellow-500/60 ',
     mythic: 'shadow-red-500/70 ',
-    divine: 'shadow-cyan-400/80 '
+    divine: 'shadow-[#22d3ee]/80 '
 };
 
 // Collectible sell rates by rarity

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+
 import type { Assignment } from '../types';
 import { listAssignmentsForStudent } from '../services/assignmentsService';
 import { isAssignmentDone } from '../services/classroomProgressService';
@@ -51,7 +51,6 @@ export const AssignmentsCard: React.FC<AssignmentsCardProps> = ({ studentId, cla
                                         {assignmentSubtitle(a) && <div className="text-xs text-gray-500 dark:text-gray-400 truncate">{assignmentSubtitle(a)}</div>}
                                     </div>
                                     <Pill tone={due.tone}>{due.text}</Pill>
-                                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-cyan-500" aria-hidden="true" />
                                 </Link>
                             </li>
                         );

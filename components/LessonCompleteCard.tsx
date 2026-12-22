@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CheckCircle2, Clock, Play, Trophy } from 'lucide-react';
+
 
 export interface LessonCompleteInfo {
     lessonTitle: string;
@@ -63,7 +63,7 @@ export const LessonCompleteCard: React.FC<{
             >
                 <div className="px-6 pt-6 pb-5 text-center">
                     <div className="mx-auto mb-3 w-14 h-14 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center">
-                        {info.next ? <CheckCircle2 className="w-8 h-8 text-green-600 dark:text-green-400" aria-hidden="true" /> : <Trophy className="w-8 h-8 text-amber-500" aria-hidden="true" />}
+                        {info.next ? null : null}
                     </div>
                     <h2 id="lesson-complete-title" className="text-xl font-bold text-gray-900 dark:text-white">{headline}</h2>
                     <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
@@ -72,8 +72,8 @@ export const LessonCompleteCard: React.FC<{
                             : <>You passed <span className="font-semibold">{info.lessonTitle}</span>.</>}
                     </p>
                     <div className="mt-3 flex items-center justify-center gap-4 text-xs text-gray-500 dark:text-gray-400">
-                        <span className="inline-flex items-center gap-1"><Play className="w-3.5 h-3.5" aria-hidden="true" />{info.runs} {info.runs === 1 ? 'run' : 'runs'}</span>
-                        <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden="true" />{formatDuration(info.seconds)}</span>
+                        <span className="inline-flex items-center gap-1">{info.runs} {info.runs === 1 ? 'run' : 'runs'}</span>
+                        <span className="inline-flex items-center gap-1">{formatDuration(info.seconds)}</span>
                     </div>
                 </div>
 
@@ -104,7 +104,6 @@ export const LessonCompleteCard: React.FC<{
                             </svg>
                         )}
                         {info.next ? (info.finishedModule ? 'Start next module' : 'Next lesson') : 'Back to course'}
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                 </div>
                 {autoAdvance && (

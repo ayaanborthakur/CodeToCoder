@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Check, CheckCircle2, ChevronDown, Code2, HelpCircle, Rocket, X } from 'lucide-react';
+import { BookOpen, Check, CheckCircle2, Code2, HelpCircle, Rocket, X } from 'lucide-react';
 import type { Assignment, Lesson, Module } from '../../types';
 import type { LessonTarget } from '../AssignDialog';
 import { COURSES, resolveCourseModuleIds } from '../../data/coursesData';
@@ -63,7 +63,7 @@ export const CurriculumPicker: React.FC<{
     return (
         <div className="pb-24">
             <Link to={`${base}/assignments`} className="no-hover inline-flex items-center gap-1.5 mb-4 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to assignments
+                 Back to assignments
             </Link>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Assign from the curriculum</h2>
             <p className="mt-1 mb-5 text-gray-600 dark:text-gray-400">Tick as many lessons as you want, then assign them together. You set one due date, or space them out.</p>
@@ -116,7 +116,6 @@ export const CurriculumPicker: React.FC<{
                                                 {module.lessons.length} lessons{doneAssigning ? ` · ${doneAssigning} already assigned` : ''}{picked ? ` · ${picked} selected` : ''}
                                             </span>
                                         </span>
-                                        <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
                                     </button>
                                 </div>
                                 {open && (
