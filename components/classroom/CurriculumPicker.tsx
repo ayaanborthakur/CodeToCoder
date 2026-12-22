@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { Assignment, Lesson, Module } from '../../types';
 import type { LessonTarget } from '../AssignDialog';
 import { COURSES, resolveCourseModuleIds } from '../../data/coursesData';
-import { Button } from '../ui';
+import { Button, kindColor } from '../ui';
 
 const KIND: Record<string, string> = { learn: 'read', quiz: 'quiz', project: 'project' };
 const kindOf = (l: Lesson) => KIND[l.type ?? ''] ?? 'code';
@@ -117,7 +117,7 @@ export const CurriculumPicker: React.FC<{
                                                         <span className="w-14 font-mono text-xs text-gray-400"><span className="text-gray-400 dark:text-gray-600 mr-1.5" aria-hidden="true">{i === module.lessons.length - 1 ? '└' : '├'}</span>{mi + 1}.{i + 1}</span>
                                                         <span className="flex-1 min-w-0 text-gray-800 dark:text-gray-200 truncate">{lesson.title}</span>
                                                         {assigned.has(lesson.id) && <span className="hidden sm:inline font-mono text-xs text-green-600 dark:text-green-400">assigned</span>}
-                                                        <span className="w-16 text-right font-mono text-xs text-gray-500">{kindOf(lesson)}</span>
+                                                        <span className={`w-16 text-right font-mono text-xs ${kindColor(kindOf(lesson))}`}>{kindOf(lesson)}</span>
                                                     </label>
                                                 </li>
                                             );

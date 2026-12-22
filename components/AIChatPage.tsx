@@ -148,7 +148,7 @@ export const AIChatPage: React.FC = () => {
                     <div className="text-right">
                         <div className="text-xs font-semibold text-gray-400 dark:text-gray-500">Questions left</div>
                         <div className={`text-lg font-semibold tabular-nums ${
-                            isLocked ? 'text-red-500' : questionsLeft <= 2 ? 'text-green-600 dark:text-green-400' : 'text-gray-900 dark:text-white'
+                            isLocked ? 'text-red-500' : questionsLeft <= 2 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white'
                         }`}>
                             {questionsLeft} <span className="text-xs font-normal text-gray-400">/ {MAX_REQUESTS}</span>
                         </div>

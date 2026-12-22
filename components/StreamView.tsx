@@ -286,7 +286,7 @@ const AssignmentCard: React.FC<{
             <div className="font-semibold text-sm text-gray-900 dark:text-white">{assignmentTitle(assignment)}</div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-gray-500 dark:text-gray-400">
                 {assignmentSubtitle(assignment) && <span>{assignmentSubtitle(assignment)}</span>}
-                <span className={`inline-flex items-center gap-1 font-medium ${dueSoon ? 'text-green-700 dark:text-green-400' : ''}`}>
+                <span className={`inline-flex items-center gap-1 font-medium ${dueSoon ? 'text-amber-700 dark:text-amber-400' : ''}`}>
                     <Calendar className="w-3 h-3" />
                     {due}
                 </span>

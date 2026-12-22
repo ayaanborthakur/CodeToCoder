@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Lock as LockIcon } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { getOwnedCollectibles, sellCollectible, sellAllDuplicates } from '../services/marketplaceService';
-import { COLLECTIBLES, RARITY_COLORS, RARITY_BG_COLORS, RARITY_BORDER_COLORS, RARITY_GLOW, COLLECTIBLE_SELL_RATES } from '../data/collectiblesData';
+import { COLLECTIBLES, COLLECTIBLE_SELL_RATES } from '../data/collectiblesData';
 import type { Collectible, Rarity } from '../types';
-
 import { ViewState } from './Header';
+import { Spinner } from './ui';
+import { RARITY_HEX, RARITY_ORDER, rarityRank } from './rewards/rarity';
 
 interface CollectionPageProps {
     onNavigate: (view: ViewState) => void;
@@ -13,378 +13,183 @@ interface CollectionPageProps {
     isEmbedded?: boolean;
 }
 
-type OwnedCollectible = Collectible & { count: number };
+type Owned = Collectible & { count: number };
 
-export const CollectionPage: React.FC<CollectionPageProps> = ({ onNavigate, onOpenAuth, isEmbedded = false }) => {
-    const { user } = useAuth();
-    const [ownedCollectibles, setOwnedCollectibles] = useState<OwnedCollectible[]>([]);
-    const [selectedRarity, setSelectedRarity] = useState<Rarity | 'all'>('all');
-    const [selectedCollectible, setSelectedCollectible] = useState<OwnedCollectible | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [selling, setSelling] = useState(false);
-    const [sellAmount, setSellAmount] = useState(1);
-    const [sellingAll, setSellingAll] = useState(false);
-
-    useEffect(() => {
-        loadCollection();
-    }, [user]);
-
-    const loadCollection = async () => {
-        if (!user) return;
-        setLoading(true);
-        try {
-            const owned = await getOwnedCollectibles(user.id);
-            setOwnedCollectibles(owned);
-        } catch (error) {
-            console.error('Failed to load collection:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleSell = async (collectible: OwnedCollectible) => {
-        if (!user || selling) return;
-
-        if (!window.confirm(`Are you sure you want to sell ${sellAmount}x ${collectible.name}?`)) return;
-
-        setSelling(true);
-        try {
-            await sellCollectible(user.id, collectible.id, sellAmount);
-            await loadCollection(); // Refresh list
-            setSelectedCollectible(null); // Close modal
-            setSellAmount(1); // Reset amount
-        } catch (error) {
-            console.error('Failed to sell item:', error);
-            alert(error instanceof Error && error.message === 'Not enough items to sell'
-                ? "You don't have that many to sell."
-                : "Couldn't sell the item. Check your connection and try again.");
-        } finally {
-            setSelling(false);
-        }
-    };
-
-    const getSellValue = (rarity: Rarity) => {
-        return COLLECTIBLE_SELL_RATES[rarity] || 0;
-    };
-
-    // Calculate total duplicates and their value
-    const getDuplicatesInfo = () => {
-        let totalDuplicates = 0;
-        let totalValue = 0;
-        ownedCollectibles.forEach(item => {
-            if (item.count > 1) {
-                const duplicateCount = item.count - 1;
-                totalDuplicates += duplicateCount;
-                totalValue += getSellValue(item.rarity) * duplicateCount;
-            }
-        });
-        return { totalDuplicates, totalValue };
-    };
-
-    const duplicatesInfo = getDuplicatesInfo();
-
-    const handleSellAllDuplicates = async () => {
-        if (!user || sellingAll || duplicatesInfo.totalDuplicates === 0) return;
-
-        if (!window.confirm(
-            `Are you sure you want to sell ${duplicatesInfo.totalDuplicates} duplicate item${duplicatesInfo.totalDuplicates > 1 ? 's' : ''} for ${duplicatesInfo.totalValue} ★?`
-        )) return;
-
-        setSellingAll(true);
-        try {
-            const result = await sellAllDuplicates(user.id);
-            await loadCollection();
-            alert(`Sold ${result.totalSold} duplicate item${result.totalSold > 1 ? 's' : ''} for ${result.totalEarned} ★!`);
-        } catch (error) {
-            console.error('Failed to sell duplicates:', error);
-            alert("Couldn't sell duplicates. Check your connection and try again.");
-        } finally {
-            setSellingAll(false);
-        }
-    };
-
-    const rarities: (Rarity | 'all')[] = ['all', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'divine'];
-
-    const filteredCollectibles = selectedRarity === 'all'
-        ? COLLECTIBLES
-        : COLLECTIBLES.filter(c => c.rarity === selectedRarity);
-
-    const getCollectionStats = () => {
-        const total = COLLECTIBLES.length;
-        const owned = ownedCollectibles.length;
-        const percentage = Math.round((owned / total) * 100);
-
-        const byRarity = {
-            common: { owned: 0, total: 0 },
-            uncommon: { owned: 0, total: 0 },
-            rare: { owned: 0, total: 0 },
-            epic: { owned: 0, total: 0 },
-            legendary: { owned: 0, total: 0 },
-            mythic: { owned: 0, total: 0 },
-            divine: { owned: 0, total: 0 }
-        };
-
-        COLLECTIBLES.forEach(c => {
-            byRarity[c.rarity].total++;
-            if (ownedCollectibles.some(owned => owned.id === c.id)) {
-                byRarity[c.rarity].owned++;
-            }
-        });
-
-        return { total, owned, percentage, byRarity };
-    };
-
-    const stats = getCollectionStats();
-
-    if (!user) {
+/** One card in the grid: owned cards show their face, missing ones a dashed outline. */
+const CollectibleCard: React.FC<{ item: Collectible; count: number; onOpen?: () => void; index: number }> = ({ item, count, onOpen, index }) => {
+    const color = RARITY_HEX[item.rarity];
+    const rank = rarityRank(item.rarity);
+    const delay = { animationDelay: `${Math.min(index, 24) * 18}ms` };
+    if (count === 0) {
         return (
-            <div className="h-full w-full flex flex-col items-center justify-center bg-background text-text-primary p-6">
-                <div className="max-w-md text-center">
-                    <div className="text-6xl mb-6">🔒</div>
-                    <h2 className="text-3xl font-bold text-text-primary mb-4">Sign In Required</h2>
-                    <p className="text-text-secondary mb-8">
-                        You need to create an account to view your collection of earned items and rewards.
-                    </p>
-                    <button
-                        onClick={onOpenAuth}
-                        className="bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded-xl transition-colors shadow-lg"
-                    >
-                        Sign In
-                    </button>
-                </div>
+            <div className="rw-pop relative aspect-[3/4] rounded-lg border border-dashed border-gray-300 dark:border-gray-700 flex flex-col items-center justify-center gap-1 p-2" style={delay}
+                title={`Not collected yet · ${item.rarity}`}>
+                <span className="font-mono text-2xl" style={{ color, opacity: 0.35 }}>?</span>
+                <span className="font-mono text-[0.625rem]" style={{ color, opacity: 0.6 }}>{item.rarity}</span>
             </div>
         );
     }
+    return (
+        <button onClick={onOpen} style={{ ...delay, borderColor: color, boxShadow: rank >= 3 ? `0 0 24px -10px ${color}` : undefined }}
+            className={`no-hover rw-pop rw-sheen group relative aspect-[3/4] rounded-lg border-2 bg-white dark:bg-[#131316] flex flex-col p-2.5 text-left transition-transform duration-300 ease-out hover:-translate-y-1 ${rank >= 4 ? 'rw-sheen-auto' : ''}`}>
+            <span className="flex items-center justify-between">
+                <span className="font-mono text-[0.625rem]" style={{ color }}>{item.rarity}</span>
+                {count > 1 && <span className="font-mono text-[0.625rem] text-gray-500">×{count}</span>}
+            </span>
+            <span className="flex-1 flex items-center justify-center text-4xl select-none transition-transform duration-300 group-hover:scale-110">{item.image}</span>
+            <span className="text-xs font-medium text-gray-900 dark:text-white leading-tight line-clamp-2">{item.name}</span>
+        </button>
+    );
+};
 
-    if (loading) {
-        return <div className="h-full w-full flex items-center justify-center bg-background text-text-secondary">Loading Collection...</div>;
-    }
+export const CollectionPage: React.FC<CollectionPageProps> = () => {
+    const { user } = useAuth();
+    const [owned, setOwned] = useState<Owned[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [rarity, setRarity] = useState<Rarity | 'all'>('all');
+    const [showMissing, setShowMissing] = useState(true);
+    const [open, setOpen] = useState<Owned | null>(null);
+    const [sellAmount, setSellAmount] = useState(1);
+    const [busy, setBusy] = useState(false);
+    const [note, setNote] = useState<string | null>(null);
+
+    const load = async () => {
+        if (!user) return;
+        setLoading(true);
+        try { setOwned(await getOwnedCollectibles(user.id)); }
+        catch (e) { console.error('Failed to load collection:', e); }
+        finally { setLoading(false); }
+    };
+    useEffect(() => { load(); }, [user]);
+
+    const countOf = useMemo(() => new Map(owned.map(o => [o.id, o.count])), [owned]);
+    const byRarity = useMemo(() => RARITY_ORDER.map(r => ({
+        r, total: COLLECTIBLES.filter(c => c.rarity === r).length, got: owned.filter(o => o.rarity === r).length,
+    })), [owned]);
+    const dupes = owned.reduce((n, o) => n + Math.max(0, o.count - 1), 0);
+    const dupeValue = owned.reduce((n, o) => n + Math.max(0, o.count - 1) * (COLLECTIBLE_SELL_RATES[o.rarity] ?? 0), 0);
+
+    // Owned first (rarest first), then the ones still to find.
+    const shown = useMemo(() => {
+        const list = COLLECTIBLES.filter(c => (rarity === 'all' || c.rarity === rarity) && (showMissing || countOf.has(c.id)));
+        return [...list].sort((a, b) => Number(countOf.has(b.id)) - Number(countOf.has(a.id)) || rarityRank(b.rarity) - rarityRank(a.rarity));
+    }, [rarity, showMissing, countOf]);
+
+    const flash = (msg: string) => { setNote(msg); window.setTimeout(() => setNote(null), 3000); };
+
+    const sell = async () => {
+        if (!user || !open || busy) return;
+        if (!window.confirm(`Sell ${sellAmount} × ${open.name} for ${sellAmount * (COLLECTIBLE_SELL_RATES[open.rarity] ?? 0)} ★?`)) return;
+        setBusy(true);
+        try {
+            await sellCollectible(user.id, open.id, sellAmount);
+            await load();
+            flash(`Sold ${sellAmount} × ${open.name}.`);
+            setOpen(null);
+            setSellAmount(1);
+        } catch (e) {
+            console.error('Failed to sell item:', e);
+            flash(e instanceof Error && e.message === 'Not enough items to sell' ? "You don't have that many to sell." : "Couldn't sell it. Check your connection and try again.");
+        } finally { setBusy(false); }
+    };
+
+    const sellDupes = async () => {
+        if (!user || busy || dupes === 0) return;
+        if (!window.confirm(`Sell ${dupes} duplicate${dupes === 1 ? '' : 's'} for ${dupeValue} ★? You keep one of each.`)) return;
+        setBusy(true);
+        try {
+            const r = await sellAllDuplicates(user.id);
+            await load();
+            flash(`Sold ${r.totalSold} duplicate${r.totalSold === 1 ? '' : 's'} for ${r.totalEarned} ★.`);
+        } catch (e) {
+            console.error('Failed to sell duplicates:', e);
+            flash("Couldn't sell duplicates. Check your connection and try again.");
+        } finally { setBusy(false); }
+    };
+
+    if (loading) return <div className="py-24 flex justify-center"><Spinner label="Loading your collection" /></div>;
+
+    const total = COLLECTIBLES.length;
 
     return (
-        <div className={isEmbedded ? "text-text-primary" : "h-full w-full overflow-y-auto bg-background text-text-primary"}>
-            {/* Detail Modal */}
-            {selectedCollectible && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200" onClick={() => setSelectedCollectible(null)}>
-                    <div className={`bg-surface border-2 rounded-2xl p-8 max-w-md w-full text-center relative overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 ${RARITY_BORDER_COLORS[selectedCollectible.rarity]} ${RARITY_GLOW[selectedCollectible.rarity]}`} onClick={e => e.stopPropagation()}>
-                        <div className={`absolute inset-0 opacity-20 ${RARITY_BG_COLORS[selectedCollectible.rarity]}`} />
-                        <div className="relative z-10">
-                            <div className="text-8xl mb-4">{selectedCollectible.image}</div>
-                            <div className={`text-sm font-bold mb-2 ${RARITY_COLORS[selectedCollectible.rarity]}`}>
-                                {selectedCollectible.rarity}
-                            </div>
-                            <h3 className="text-3xl font-bold text-text-primary mb-3">{selectedCollectible.name}</h3>
-                            <p className="text-text-secondary mb-6 text-lg">{selectedCollectible.description}</p>
+        <div>
+            {/* Progress by rarity; each column is also a filter. */}
+            <div className="mb-6 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 grid grid-cols-4 sm:grid-cols-8 divide-x divide-gray-200 dark:divide-gray-800 overflow-hidden">
+                {[{ r: 'all' as const, got: owned.length, total }, ...byRarity].map(({ r, got, total: t }, i) => {
+                    const on = rarity === r;
+                    const color = r === 'all' ? undefined : RARITY_HEX[r];
+                    return (
+                        <button key={r} onClick={() => setRarity(r)} aria-pressed={on}
+                            className={`no-hover relative text-left px-3 py-3 transition-colors ${i >= 4 ? 'border-t sm:border-t-0 border-gray-200 dark:border-gray-800' : ''} ${on ? 'bg-gray-50 dark:bg-gray-800/60' : 'hover:bg-gray-50 dark:hover:bg-gray-800/30'}`}>
+                            <span className="block font-mono text-[0.6875rem]" style={{ color: color ?? undefined }}>{r === 'all' ? <span className="text-gray-500">all</span> : r}</span>
+                            <span className="block mt-0.5 font-mono text-sm text-gray-900 dark:text-white tabular-nums">{got}<span className="text-gray-400 dark:text-gray-600">/{t}</span></span>
+                            <span className="mt-2 block h-1 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                                <span className="rw-fill block h-full rounded-full" style={{ width: `${t ? (got / t) * 100 : 0}%`, background: color ?? '#16a34a', animationDelay: `${i * 50}ms` }} />
+                            </span>
+                            {on && <span className="absolute inset-x-0 bottom-0 h-0.5" style={{ background: color ?? '#16a34a' }} />}
+                        </button>
+                    );
+                })}
+            </div>
 
-                            <div className="flex items-center justify-center gap-4 mb-6">
-                                <div className="bg-surface-highlight px-4 py-2 rounded-lg border border-border-default">
-                                    <span className="text-text-secondary text-xs uppercase block">Owned</span>
-                                    <span className="text-xl font-mono font-bold text-text-primary">{selectedCollectible.count}</span>
-                                </div>
-                                <div className="bg-surface-highlight px-4 py-2 rounded-lg border border-border-default">
-                                    <span className="text-text-secondary text-xs uppercase block">Sell Value</span>
-                                    <span className="text-xl font-mono font-bold text-yellow-500 flex items-center gap-1">
-                                        {getSellValue(selectedCollectible.rarity) * sellAmount} <span className="text-sm">★</span>
-                                    </span>
-                                </div>
-                            </div>
+            <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                <span className="font-mono text-xs text-gray-500">{shown.length} shown</span>
+                <label className="flex items-center gap-2 text-gray-600 dark:text-gray-400 cursor-pointer select-none">
+                    <input type="checkbox" checked={showMissing} onChange={e => setShowMissing(e.target.checked)} className="accent-green-600" />
+                    Show ones I don't have
+                </label>
+                <span className="flex-1" />
+                {note && <span className="rw-fade text-gray-600 dark:text-gray-300">{note}</span>}
+                {dupes > 0 && (
+                    <button onClick={sellDupes} disabled={busy}
+                        className="no-hover h-8 px-3 rounded-md border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-60">
+                        Sell {dupes} duplicate{dupes === 1 ? '' : 's'} <span className="font-mono text-xs text-gray-500">+{dupeValue} ★</span>
+                    </button>
+                )}
+            </div>
 
-                            {selectedCollectible.count > 1 && (
-                                <div className="mb-6">
-                                    <label className="block text-sm font-bold text-text-secondary mb-2">
-                                        Sell Amount: {sellAmount}
-                                    </label>
-                                    <input
-                                        type="range"
-                                        min="1"
-                                        max={selectedCollectible.count}
-                                        value={sellAmount}
-                                        onChange={(e) => setSellAmount(parseInt(e.target.value))}
-                                        className="w-full h-2 bg-surface-highlight rounded-lg appearance-none cursor-pointer accent-cyan-500"
-                                    />
-                                    <div className="flex justify-between text-xs text-text-secondary mt-1">
-                                        <span>1</span>
-                                        <span>{selectedCollectible.count}</span>
-                                    </div>
-                                </div>
-                            )}
+            {shown.length === 0 ? (
+                <div className="py-16 text-center text-sm text-gray-500">Nothing here yet. Open a pack in the Star Market to start collecting.</div>
+            ) : (
+                <div key={`${rarity}-${showMissing}`} className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
+                    {shown.map((c, i) => {
+                        const n = countOf.get(c.id) ?? 0;
+                        return <CollectibleCard key={c.id} item={c} count={n} index={i} onOpen={() => { setOpen({ ...c, count: n }); setSellAmount(1); }} />;
+                    })}
+                </div>
+            )}
 
-                            <div className="flex gap-3">
-                                <button
-                                    onClick={() => setSelectedCollectible(null)}
-                                    className="flex-1 bg-surface-highlight hover:bg-border-default text-text-primary font-bold py-3 px-4 rounded-xl transition-colors"
-                                >
-                                    Close
-                                </button>
-                                <button
-                                    onClick={() => handleSell(selectedCollectible)}
-                                    disabled={selling}
-                                    className="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-4 rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-                                >
-                                    {selling ? 'Selling...' : `Sell ${sellAmount} Item${sellAmount > 1 ? 's' : ''}`}
-                                </button>
+            {open && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 rw-fade" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={open.name}>
+                    <div className="rw-pop w-full max-w-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6" onClick={e => e.stopPropagation()}>
+                        <div className="flex justify-center mb-5">
+                            <div className={`rw-sheen relative w-40 aspect-[3/4] rounded-xl border-2 bg-white dark:bg-[#131316] flex flex-col p-3 ${rarityRank(open.rarity) >= 4 ? 'rw-sheen-auto' : ''}`}
+                                style={{ borderColor: RARITY_HEX[open.rarity], boxShadow: `0 0 40px -14px ${RARITY_HEX[open.rarity]}` }}>
+                                <span className="font-mono text-[0.6875rem]" style={{ color: RARITY_HEX[open.rarity] }}>{open.rarity}</span>
+                                <span className="flex-1 flex items-center justify-center text-6xl select-none">{open.image}</span>
                             </div>
+                        </div>
+                        <h3 className="font-semibold text-gray-900 dark:text-white">{open.name}</h3>
+                        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{open.description}</p>
+                        <div className="mt-4 flex items-center gap-4 text-sm">
+                            <span className="text-gray-500">You have <span className="font-mono text-gray-900 dark:text-white">{open.count}</span></span>
+                            <span className="text-gray-500">Sells for <span className="font-mono text-gray-900 dark:text-white">{COLLECTIBLE_SELL_RATES[open.rarity]} ★</span> each</span>
+                        </div>
+                        <div className="mt-6 flex items-center gap-3">
+                            <div className="flex items-center rounded-md border border-gray-200 dark:border-gray-800">
+                                <button onClick={() => setSellAmount(a => Math.max(1, a - 1))} className="no-hover w-8 h-9 text-gray-500 hover:text-gray-900 dark:hover:text-white" aria-label="Sell fewer">−</button>
+                                <span className="w-8 text-center font-mono text-sm text-gray-900 dark:text-white tabular-nums">{sellAmount}</span>
+                                <button onClick={() => setSellAmount(a => Math.min(open.count, a + 1))} className="no-hover w-8 h-9 text-gray-500 hover:text-gray-900 dark:hover:text-white" aria-label="Sell more">+</button>
+                            </div>
+                            <button onClick={sell} disabled={busy}
+                                className="no-hover flex-1 h-9 rounded-md border border-gray-200 dark:border-gray-800 text-sm text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-60">
+                                {busy ? 'Selling…' : <>Sell for <span className="font-mono">{sellAmount * (COLLECTIBLE_SELL_RATES[open.rarity] ?? 0)} ★</span></>}
+                            </button>
+                            <button onClick={() => setOpen(null)} className="no-hover h-9 px-4 rounded-md bg-green-600 hover:bg-green-500 text-white text-sm font-semibold">Keep</button>
                         </div>
                     </div>
                 </div>
             )}
-
-            <div className={isEmbedded ? '' : 'max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8'}>
-                {/* Header */}
-                <div className="mb-8">
-                    {!isEmbedded && (
-                        <button
-                            onClick={() => onNavigate('home')}
-                            className="back-btn mb-6"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-                            </svg>
-                            <span>Back</span>
-                        </button>
-                    )}
-
-                    {!isEmbedded && (
-                        <div className="text-center mb-8">
-                            <h1 className="text-2xl sm:text-3xl font-semibold mb-3 text-gray-900 dark:text-white">
-                                My Collection
-                            </h1>
-                            <p className="text-text-secondary text-lg">Discover and collect unique programming treasures</p>
-                        </div>
-                    )}
-
-                    {/* Stats Overview */}
-                    <div className="bg-surface/50 backdrop-blur-sm rounded-2xl shadow-xl border border-border-default p-6 mb-8">
-                        <div className="text-center mb-6">
-                            <div className="text-sm text-text-secondary mb-2">Collection Progress</div>
-                            <div className="text-5xl font-bold text-text-primary mb-2">
-                                {stats.owned} / {stats.total}
-                            </div>
-                            <div className="text-cyan-400 text-xl font-bold">{stats.percentage}% Complete</div>
-                        </div>
-
-                        {/* Progress Bar */}
-                        <div className="h-4 bg-surface-highlight rounded-full overflow-hidden mb-6">
-                            <div
-                                className="h-full bg-cyan-500 transition-all duration-500 relative"
-                                style={{ width: `${stats.percentage}%` }}
-                            >
-                                <div className="absolute inset-0 bg-white/20 animate-pulse" />
-                            </div>
-                        </div>
-
-                        {/* Rarity Breakdown */}
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-                            {(Object.keys(stats.byRarity) as Rarity[]).map(rarity => (
-                                <div key={rarity} className={`bg-surface/50 rounded-lg p-3 border ${RARITY_BORDER_COLORS[rarity]}`}>
-                                    <div className={`text-xs font-bold uppercase mb-1 ${RARITY_COLORS[rarity]}`}>
-                                        {rarity}
-                                    </div>
-                                    <div className="text-text-primary font-mono text-sm">
-                                        {stats.byRarity[rarity].owned}/{stats.byRarity[rarity].total}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Sell All Duplicates Button */}
-                        {duplicatesInfo.totalDuplicates > 0 && (
-                            <div className="mt-6 pt-6 border-t border-border-default">
-                                <button
-                                    onClick={handleSellAllDuplicates}
-                                    disabled={sellingAll}
-                                    className="w-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-3 px-6 rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-3 shadow-lg"
-                                >
-                                    {sellingAll ? (
-                                        <>Selling...</>
-                                    ) : (
-                                        <>
-                                            <span>Sell All Duplicates</span>
-                                            <span className="bg-white/20 px-3 py-1 rounded-lg text-sm">
-                                                {duplicatesInfo.totalDuplicates} items → {duplicatesInfo.totalValue} ★
-                                            </span>
-                                        </>
-                                    )}
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                {/* Rarity Filter */}
-                <div className="flex flex-wrap gap-2 mb-6 justify-center">
-                    {rarities.map(rarity => (
-                        <button
-                            key={rarity}
-                            onClick={() => setSelectedRarity(rarity)}
-                            className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${selectedRarity === rarity
-                                ? rarity === 'all'
-                                    ? 'bg-text-primary text-background'
-                                    : `${RARITY_BG_COLORS[rarity as Rarity]} ${RARITY_COLORS[rarity as Rarity]} border-2 ${RARITY_BORDER_COLORS[rarity as Rarity]}`
-                                : 'bg-surface-highlight text-text-secondary hover:bg-border-default'
-                                }`}
-                        >
-                            {rarity}
-                        </button>
-                    ))}
-                </div>
-
-                {/* Collection Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-                    {filteredCollectibles.map(collectible => {
-                        const ownedItem = ownedCollectibles.find(c => c.id === collectible.id);
-                        const isOwned = !!ownedItem;
-
-                        return (
-                            <div
-                                key={collectible.id}
-                                onClick={() => {
-                                    if (isOwned) {
-                                        setSelectedCollectible(ownedItem);
-                                        setSellAmount(1);
-                                    }
-                                }}
-                                className={`relative rounded-xl p-4 transition-all duration-300 ${isOwned
-                                    ? `${RARITY_BORDER_COLORS[collectible.rarity]} ${RARITY_GLOW[collectible.rarity]} bg-surface border-2 cursor-pointer hover:scale-105 hover:-translate-y-1`
-                                    : 'border-2 border-dashed border-border-default/50 bg-surface/30 opacity-70 hover:opacity-100 hover:bg-surface/50'
-                                    }`}
-                            >
-                                {isOwned && (
-                                    <>
-                                        <div className={`absolute inset-0 opacity-10 rounded-xl ${RARITY_BG_COLORS[collectible.rarity]}`} />
-                                        {ownedItem.count > 1 && (
-                                            <div className="absolute top-2 right-2 bg-surface text-text-primary text-xs font-bold px-2 py-1 rounded-full border border-border-default z-20">
-                                                x{ownedItem.count}
-                                            </div>
-                                        )}
-                                    </>
-                                )}
-                                <div className="relative z-10 flex flex-col items-center">
-                                    <div className="text-5xl mb-2 text-center h-[48px] flex items-center justify-center">
-                                        {isOwned ? (
-                                            collectible.image
-                                        ) : (
-                                            <LockIcon className="w-8 h-8 text-text-secondary/50" />
-                                        )}
-                                    </div>
-                                    <div className={`text-xs font-bold uppercase text-center mb-1 ${isOwned ? RARITY_COLORS[collectible.rarity] : 'text-text-disabled'}`}>
-                                        {collectible.rarity}
-                                    </div>
-                                    <div className={`text-sm font-bold text-center ${isOwned ? 'text-text-primary' : 'text-text-disabled'}`}>
-                                        {isOwned ? collectible.name : 'LOCKED'}
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-
-                {filteredCollectibles.length === 0 && (
-                    <div className="text-center py-20 text-text-secondary">
-                        <div className="text-6xl mb-4">📦</div>
-                        <p className="text-xl">No collectibles in this category yet!</p>
-                    </div>
-                )}
-            </div>
         </div>
     );
 };

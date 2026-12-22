@@ -139,13 +139,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, theme, set
                             if (t.reason.includes('Lesson')) {
                                 type = 'lesson';
                                 icon = Code;
-                                color = 'text-blue-500';
-                                bgColor = 'bg-blue-500/10';
+                                color = 'text-syn-blue';
+                                bgColor = 'bg-gray-500/10';
                             } else if (t.reason.includes('Quiz')) {
                                 type = 'quiz';
                                 icon = Zap;
-                                color = 'text-purple-500';
-                                bgColor = 'bg-purple-500/10';
+                                color = 'text-syn-orange';
+                                bgColor = 'bg-gray-500/10';
                             } else if (t.reason.includes('badge')) {
                                 type = 'badge';
                                 icon = Award;

@@ -334,3 +334,12 @@ export const Field: React.FC<{ label: string; htmlFor: string; hint?: React.Reac
         {hint && <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">{hint}</p>}
     </div>
 );
+
+/** A lesson or practice kind, coloured like a token in a code editor. */
+export const KIND_COLOR: Record<string, string> = {
+    read: 'text-syn-blue', learn: 'text-syn-blue',
+    code: 'text-syn-purple', problem: 'text-syn-purple', 'coding problems': 'text-syn-purple',
+    quiz: 'text-syn-orange', quizzes: 'text-syn-orange',
+    project: 'text-syn-cyan', 'mini projects': 'text-syn-cyan',
+};
+export const kindColor = (kind: string) => KIND_COLOR[kind.toLowerCase()] ?? 'text-gray-500';

@@ -50,6 +50,8 @@ export default {
                 blue: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#16a34a', 600: '#15803d', 700: '#166534', 800: '#14532d', 900: '#0f3d22', 950: '#052e16' },
                 indigo: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#16a34a', 600: '#15803d', 700: '#166534', 800: '#14532d', 900: '#0f3d22', 950: '#052e16' },
                 purple: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#16a34a', 600: '#15803d', 700: '#166534', 800: '#14532d', 900: '#0f3d22', 950: '#052e16' },
+                // Editor palette (see index.css): text-syn-blue etc.
+                syn: { blue: 'var(--syn-blue)', purple: 'var(--syn-purple)', orange: 'var(--syn-orange)', cyan: 'var(--syn-cyan)', red: 'var(--syn-red)', yellow: 'var(--syn-yellow)' },
                 background: 'var(--background)',
                 surface: 'var(--surface)',
                 'surface-highlight': 'var(--surface-highlight)',

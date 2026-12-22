@@ -1296,3 +1296,24 @@ pre[class*="language-"] {
   .rw-sheen::after, .rw-sheen-auto::after { animation: none !important; }
   .rw-card-inner { transition: none; }
 }
+
+/* ---- Editor palette ----
+   Secondary colours borrowed from a code editor's syntax theme (One Light /
+   One Dark). Used as flat text colour for kinds of things (read, code, quiz,
+   project, streaks), never as fills or gradients. Green stays the accent. */
+:root {
+  --syn-blue: #3b6fd8;
+  --syn-purple: #a626a4;
+  --syn-orange: #b25d0a;
+  --syn-cyan: #0f7f9e;
+  --syn-red: #d23f3f;
+  --syn-yellow: #a07400;
+}
+.dark {
+  --syn-blue: #61afef;
+  --syn-purple: #c678dd;
+  --syn-orange: #d19a66;
+  --syn-cyan: #56b6c2;
+  --syn-red: #e06c75;
+  --syn-yellow: #e5c07b;
+}

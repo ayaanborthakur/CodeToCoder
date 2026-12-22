@@ -6,7 +6,7 @@ import { COURSES, resolveCourseModuleIds, getCourseProgress, isCourseUnlocked } 
 import { AssignDialog } from './AssignDialog';
 import { assignmentPoints } from '../services/assignmentsService';
 import { dueLabel } from '../utils/assignmentDisplay';
-import { EmptyState, Page, ProgressBar } from './ui';
+import { EmptyState, Page, ProgressBar, kindColor } from './ui';
 
 interface CoursePageProps {
     courseId: string;
@@ -157,7 +157,7 @@ export const CoursePage: React.FC<CoursePageProps> = ({
                                                         ? { text: `graded ${sub.score}/${assignmentPoints(a)}`, cls: 'text-green-600 dark:text-green-400' }
                                                         : sub && sub.submittedAt > 0
                                                             ? { text: 'submitted', cls: 'text-gray-600 dark:text-gray-300' }
-                                                            : { text: `due ${dueLabel(a.dueAt).text.toLowerCase().replace(/^due /, '')}`, cls: dueLabel(a.dueAt).tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400' })
+                                                            : { text: `due ${dueLabel(a.dueAt).text.toLowerCase().replace(/^due /, '')}`, cls: dueLabel(a.dueAt).tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400' })
                                                     : isDone ? { text: 'done', cls: 'text-green-600 dark:text-green-400' }
                                                     : isNext ? { text: 'next', cls: 'text-green-600 dark:text-green-400' }
                                                     : { text: '', cls: '' };
@@ -167,7 +167,7 @@ export const CoursePage: React.FC<CoursePageProps> = ({
                                                         <Link to={`/lessons/${module.id}/${lesson.id}`} className={`no-hover truncate hover:underline underline-offset-2 ${isNext ? 'font-semibold text-gray-900 dark:text-white' : isDone ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200'}`}>
                                                             {lesson.title}
                                                         </Link>
-                                                        <span className="font-mono text-xs text-gray-500 lowercase">{kindOf(lesson)}</span>
+                                                        <span className={`font-mono text-xs lowercase ${kindColor(kindOf(lesson))}`}>{kindOf(lesson)}</span>
                                                         <span className={`font-mono text-xs truncate ${status.cls}`}>{status.text}</span>
                                                         {teacherId && (
                                                             <button

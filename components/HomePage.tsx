@@ -139,8 +139,8 @@ const StudentHome: React.FC<HomePageProps> = ({
 
     const dueThisWeek = todo.filter(a => a.dueAt && a.dueAt - Date.now() < 7 * 864e5).length;
     // Counters in the GitHub style: a label, then the number. No sentences.
-    const stat = (label: string, value: React.ReactNode, to?: string) => {
-        const body = <><span className="text-gray-500 dark:text-gray-400">{label}</span> <span className="font-mono text-gray-900 dark:text-white">{value}</span></>;
+    const stat = (label: string, value: React.ReactNode, to?: string, tint = 'text-gray-900 dark:text-white') => {
+        const body = <><span className="text-gray-500 dark:text-gray-400">{label}</span> <span className={`font-mono ${tint}`}>{value}</span></>;
         return to ? <Link to={to} className="no-hover hover:underline underline-offset-2">{body}</Link> : <span>{body}</span>;
     };
 
@@ -152,10 +152,10 @@ const StudentHome: React.FC<HomePageProps> = ({
                 <span className="hidden sm:block w-px h-4 bg-gray-200 dark:bg-gray-800" aria-hidden="true" />
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
                     {stat(course.course.title, `${course.progress.completed}/${course.progress.total}`)}
-                    {currentStreak > 0 && stat('Streak', `${currentStreak}d`)}
+                    {currentStreak > 0 && stat('Streak', `${currentStreak}d`, undefined, 'text-syn-orange')}
                     {user?.classId && stat('Due this week', dueThisWeek)}
-                    {starBalance !== undefined && starBalance > 0 && stat('Stars', starBalance, '/market')}
-                    {dueReviews > 0 && stat('Review', dueReviews, '/dashboard?view=review')}
+                    {starBalance !== undefined && starBalance > 0 && stat('Stars', starBalance, '/marketplace', 'text-amber-600 dark:text-amber-400')}
+                    {dueReviews > 0 && stat('Review', dueReviews, '/dashboard?view=review', 'text-syn-purple')}
                 </div>
                 <span className="flex-1" />
                 {next && (

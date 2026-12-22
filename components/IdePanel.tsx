@@ -248,8 +248,8 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                 {!isCollapsed && (
                     <div className="flex items-center gap-1 sm:gap-2">
                         {saveStatus && saveStatus === 'unsaved' && (
-                            <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-green-600 dark:text-green-500 animate-pulse">
-                                <div className="w-2 h-2 bg-green-600 rounded-full" />
+                            <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-amber-600 dark:text-amber-500">
+                                <div className="w-2 h-2 bg-amber-500 rounded-full" />
                                 Unsaved
                             </div>
                         )}

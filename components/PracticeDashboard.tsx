@@ -23,7 +23,7 @@ interface PracticeDashboardProps {
 
 
 import { BookOpen, Sparkles } from 'lucide-react';
-import { Page, PageHeader, Button, List, ProgressBar } from './ui';
+import { Page, PageHeader, Button, List, ProgressBar, kindColor } from './ui';
 import type { UserActivity } from '../types';
 
 
@@ -31,7 +31,7 @@ const DifficultyBadge: React.FC<{ difficulty: Difficulty }> = ({ difficulty }) =
     let colorClass = "";
     switch (difficulty) {
         case 'Easy': colorClass = "text-green-700 dark:text-green-400"; break;
-        case 'Medium': colorClass = "text-green-700 dark:text-green-400"; break;
+        case 'Medium': colorClass = "text-amber-700 dark:text-amber-400"; break;
         case 'Hard': colorClass = "text-red-700 dark:text-red-400"; break;
     }
     return (
@@ -249,7 +249,7 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                                 onClick={() => onSelectType(mode.type)}
                                 className="no-hover w-full flex items-center gap-4 sm:gap-5 px-5 sm:px-6 py-5 text-left hover:bg-gray-50 dark:hover:bg-gray-800/40 group"
                             >
-                                <span className="flex-shrink-0 font-mono text-sm text-gray-400" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                                <span className={`flex-shrink-0 font-mono text-sm ${kindColor(mode.type)}`} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                                 <span className="flex-1 min-w-0">
                                     <span className="block font-medium text-gray-900 dark:text-white">{mode.title}</span>
                                     <span className="block text-sm text-gray-500 dark:text-gray-400">{mode.blurb}</span>
