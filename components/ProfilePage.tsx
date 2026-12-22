@@ -237,7 +237,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, theme, set
                 <h2 className="text-2xl font-bold mb-2">Sign in to view your profile</h2>
                 <button
                     onClick={() => onNavigate('home')}
-                    className="px-6 py-2 bg-amber-500 text-[#1A1206] rounded-lg hover:bg-amber-400 transition-colors"
+                    className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-500 transition-colors"
                 >
                     Back to Home
                 </button>
@@ -282,7 +282,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, theme, set
                                     />
                                     
                                     {/* Avatar Display */}
-                                    <div className="w-full h-full rounded-lg bg-amber-500 flex items-center justify-center text-5xl font-medium text-[#1A1206] ring-4 ring-white dark:ring-gray-800 overflow-hidden">
+                                    <div className="w-full h-full rounded-lg bg-green-600 flex items-center justify-center text-5xl font-medium text-white ring-4 ring-white dark:ring-gray-800 overflow-hidden">
                                         {isUploadingPicture ? (
                                             <div className="animate-spin w-8 h-8 border-4 border-white border-t-transparent rounded-full" />
                                         ) : user.avatar ? (
@@ -411,7 +411,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, theme, set
                                     className={`
                                         no-hover px-3 py-2.5 -mb-px border-b-2 text-sm font-medium
                                         ${activeTab === tab.id 
-                                            ? 'border-amber-500 text-gray-900 dark:text-white' 
+                                            ? 'border-green-500 text-gray-900 dark:text-white' 
                                             : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-white'}
                                     `}
                                 >

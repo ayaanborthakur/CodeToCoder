@@ -147,7 +147,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ onNavigate, onOp
                     </p>
                     <button
                         onClick={onOpenAuth}
-                        className="bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-bold py-3 px-8 rounded-xl transition-colors shadow-lg"
+                        className="bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded-xl transition-colors shadow-lg"
                     >
                         Sign In
                     </button>

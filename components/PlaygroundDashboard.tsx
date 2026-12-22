@@ -188,7 +188,7 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
                             </button>
                             <button
                                 onClick={confirmCreateNew}
-                                className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#1A1206] rounded-lg transition-colors font-semibold"
+                                className="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded-lg transition-colors font-semibold"
                                 disabled={!createFileName.trim()}
                             >
                                 Create File
@@ -223,7 +223,7 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
                             </button>
                             <button
                                 onClick={handleRename}
-                                className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#1A1206] rounded-lg transition-colors font-semibold"
+                                className="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded-lg transition-colors font-semibold"
                             >
                                 Rename
                             </button>
@@ -238,7 +238,7 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
                     meta={`${files.length} ${files.length === 1 ? 'file' : 'files'}`}
                     actions={<>
                         <button onClick={onImportFile} className="no-hover h-10 px-4 rounded-md border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Import .py</button>
-                        <button onClick={handleCreateNew} className="no-hover h-10 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">New file</button>
+                        <button onClick={handleCreateNew} className="no-hover h-10 px-4 rounded-md bg-green-600 hover:bg-green-500 text-white text-sm font-semibold">New file</button>
                     </>}
                 />
 
@@ -317,7 +317,7 @@ export const PlaygroundDashboard: React.FC<PlaygroundDashboardProps> = ({
                         <div className="mt-6 pt-4 border-t border-slate-700 flex justify-between items-center">
                             <div className="flex items-center gap-2">
                                 <div className="text-xs text-slate-500">Generated with</div>
-                                <div className="text-sm font-bold text-amber-400">code2coder</div>
+                                <div className="text-sm font-bold text-green-400">code2coder</div>
                             </div>
                             <div className="text-xs text-slate-600">code2coder.org</div>
                         </div>

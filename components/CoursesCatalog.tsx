@@ -59,7 +59,7 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ modules, complet
                             const ready = open && !course.comingSoon && progress.total > 0;
                             return (
                                 <tr key={course.id} className={`border-t first:border-t-0 border-gray-200 dark:border-gray-800 ${ready ? 'bg-gray-100 dark:bg-gray-800/70' : ''}`}>
-                                    <td className={`px-4 py-4 font-mono ${ready ? 'text-amber-600 dark:text-amber-500' : 'text-amber-600/50 dark:text-amber-500/40'}`}>{String(i + 1).padStart(2, '0')}</td>
+                                    <td className={`px-4 py-4 font-mono ${ready ? 'text-green-600 dark:text-green-500' : 'text-green-600/50 dark:text-green-500/40'}`}>{String(i + 1).padStart(2, '0')}</td>
                                     <td className="py-4 pr-4">
                                         <span className={`font-display text-[0.95rem] font-medium tracking-tight ${ready ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{course.title}</span>
                                     </td>
@@ -74,7 +74,7 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ modules, complet
                                         ) : (
                                             <span className="flex items-center gap-3">
                                                 <span className="flex-1 h-1 rounded-full bg-gray-200 dark:bg-gray-800">
-                                                    <span className={`block h-1 rounded-full ${complete ? 'bg-gray-800 dark:bg-gray-200' : 'bg-amber-500'}`} style={{ width: `${pct}%` }} />
+                                                    <span className={`block h-1 rounded-full ${complete ? 'bg-gray-800 dark:bg-gray-200' : 'bg-green-600'}`} style={{ width: `${pct}%` }} />
                                                 </span>
                                                 <span className="font-mono text-xs text-gray-500 w-9 text-right">{pct}%</span>
                                             </span>
@@ -84,7 +84,7 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ modules, complet
                                         {ready && (
                                             <button onClick={() => onSelectCourse(course.id)}
                                                 className={`no-hover h-8 px-3 rounded-md text-sm font-medium ${!isTeacher && !complete && i === rows.findIndex(r => r.open && !r.complete && r.progress.total > 0)
-                                                    ? 'bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-semibold'
+                                                    ? 'bg-green-600 hover:bg-green-500 text-white font-semibold'
                                                     : 'border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
                                                 {complete && !isTeacher ? 'Review' : isTeacher ? 'Preview' : started ? 'Continue' : 'Start'}
                                             </button>

@@ -39,17 +39,17 @@ export default {
                 '2xl': '12px',
                 '3xl': '14px',
             },
-            // Workbench palette: neutral zinc greys and one amber accent. The
-            // old cyan/blue/purple accents all map onto the amber scale so
+            // Workbench palette: neutral zinc greys and one green accent. The
+            // old cyan/blue/purple accents all map onto the green scale so
             // every screen picks up the new look without touching each class.
             colors: {
                 gray: { 50: '#fafafa', 100: '#f4f4f5', 200: '#e4e4e7', 300: '#d4d4d8', 400: '#a1a1aa', 500: '#71717a', 600: '#52525b', 700: '#2e2e34', 800: '#1d1d21', 900: '#131316', 950: '#0e0e10' },
                 slate: { 50: '#fafafa', 100: '#f4f4f5', 200: '#e4e4e7', 300: '#d4d4d8', 400: '#a1a1aa', 500: '#71717a', 600: '#52525b', 700: '#2e2e34', 800: '#1d1d21', 900: '#131316', 950: '#0e0e10' },
-                cyan: { 50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d', 400: '#fbbf24', 500: '#d97706', 600: '#b45309', 700: '#92400e', 800: '#78350f', 900: '#451a03', 950: '#2a1302' },
-                sky: { 50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d', 400: '#fbbf24', 500: '#d97706', 600: '#b45309', 700: '#92400e', 800: '#78350f', 900: '#451a03', 950: '#2a1302' },
-                blue: { 50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d', 400: '#fbbf24', 500: '#d97706', 600: '#b45309', 700: '#92400e', 800: '#78350f', 900: '#451a03', 950: '#2a1302' },
-                indigo: { 50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d', 400: '#fbbf24', 500: '#d97706', 600: '#b45309', 700: '#92400e', 800: '#78350f', 900: '#451a03', 950: '#2a1302' },
-                purple: { 50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d', 400: '#fbbf24', 500: '#d97706', 600: '#b45309', 700: '#92400e', 800: '#78350f', 900: '#451a03', 950: '#2a1302' },
+                cyan: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#16a34a', 600: '#15803d', 700: '#166534', 800: '#14532d', 900: '#0f3d22', 950: '#052e16' },
+                sky: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#16a34a', 600: '#15803d', 700: '#166534', 800: '#14532d', 900: '#0f3d22', 950: '#052e16' },
+                blue: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#16a34a', 600: '#15803d', 700: '#166534', 800: '#14532d', 900: '#0f3d22', 950: '#052e16' },
+                indigo: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#16a34a', 600: '#15803d', 700: '#166534', 800: '#14532d', 900: '#0f3d22', 950: '#052e16' },
+                purple: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#16a34a', 600: '#15803d', 700: '#166534', 800: '#14532d', 900: '#0f3d22', 950: '#052e16' },
                 background: 'var(--background)',
                 surface: 'var(--surface)',
                 'surface-highlight': 'var(--surface-highlight)',

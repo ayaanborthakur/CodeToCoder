@@ -26,7 +26,7 @@ export const CompletionModal: React.FC<CompletionModalProps> = ({ onClose }) => 
         </p>
         <button
           onClick={onClose}
-          className="bg-amber-500 text-[#1A1206] font-semibold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-cyan-500"
+          className="bg-green-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-green-500 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-cyan-500"
         >
           Keep Coding
         </button>

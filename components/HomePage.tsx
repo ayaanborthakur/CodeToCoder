@@ -160,7 +160,7 @@ const StudentHome: React.FC<HomePageProps> = ({
                 <span className="flex-1" />
                 {next && (
                     <button onClick={() => onSelectLesson(next.module.id, next.lesson.id)}
-                        className="no-hover inline-flex items-center justify-center h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold w-full sm:w-auto max-w-full">
+                        className="no-hover inline-flex items-center justify-center h-9 px-4 rounded-md bg-green-600 hover:bg-green-500 text-white text-sm font-semibold w-full sm:w-auto max-w-full">
                         <span className="truncate">{next.started ? `Resume: ${next.lesson.title}` : 'Start lesson 1'}</span>
                     </button>
                 )}
@@ -193,7 +193,7 @@ const StudentHome: React.FC<HomePageProps> = ({
                                             <td className="font-mono text-gray-500 dark:text-gray-400">{done} / {m.lessons.length}</td>
                                             <td className="px-4">
                                                 <div className="h-1 rounded-full bg-gray-200 dark:bg-gray-800">
-                                                    <div className={`h-1 rounded-full ${current ? 'bg-amber-500' : 'bg-gray-800 dark:bg-gray-200'}`} style={{ width: `${pct}%` }} />
+                                                    <div className={`h-1 rounded-full ${current ? 'bg-green-600' : 'bg-gray-800 dark:bg-gray-200'}`} style={{ width: `${pct}%` }} />
                                                 </div>
                                             </td>
                                         </tr>

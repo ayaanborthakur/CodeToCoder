@@ -107,7 +107,7 @@ export const DailyChallengesWidget: React.FC<DailyChallengesWidgetProps> = ({
                                     {challenge.completed && !challenge.claimed ? (
                                         <button
                                             onClick={() => onClaimReward(challenge.id)}
-                                            className="flex items-center gap-1 px-2 py-1 bg-amber-500 hover:bg-amber-400 text-[#1A1206] rounded text-xs font-bold transition-colors"
+                                            className="flex items-center gap-1 px-2 py-1 bg-green-600 hover:bg-green-500 text-white rounded text-xs font-bold transition-colors"
                                         >
                                                                                         +{challenge.reward}⭐
                                         </button>

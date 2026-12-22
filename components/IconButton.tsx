@@ -24,7 +24,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
 
     const variants = {
         default: "text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800 border-gray-200 dark:border-gray-700",
-        primary: "text-[#1A1206] bg-amber-500 hover:bg-amber-400 border-transparent font-semibold",
+        primary: "text-white bg-green-600 hover:bg-green-500 border-transparent font-semibold",
         secondary: "text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800 border-gray-200 dark:border-gray-700",
     };
 

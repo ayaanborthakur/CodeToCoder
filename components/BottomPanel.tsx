@@ -38,7 +38,7 @@ const TabButton: React.FC<{
         onClick={() => onClick(name)}
         data-tab={name}
         className={`relative px-3 h-full flex items-center gap-2 text-[0.8125rem] font-medium transition-colors border-b-2 ${activeTab === name
-            ? 'text-gray-900 dark:text-white border-amber-500'
+            ? 'text-gray-900 dark:text-white border-green-500'
             : 'text-gray-500 dark:text-gray-400 border-transparent hover:text-gray-700 dark:hover:text-gray-200'
             }`}
         aria-selected={activeTab === name}

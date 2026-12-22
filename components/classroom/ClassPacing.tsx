@@ -68,7 +68,7 @@ export const ClassPacing: React.FC<{
                                                 onClick={() => toggle(m.id)}
                                                 aria-pressed={isLocked}
                                                 className={`no-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold border ${isLocked
-                                                    ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800'
+                                                    ? 'bg-green-50 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800'
                                                     : 'bg-green-50 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800'}`}
                                             >
                                                 {isLocked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}

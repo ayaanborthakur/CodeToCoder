@@ -205,7 +205,7 @@ export const LeaderboardPage: React.FC = () => {
                                 {top3[2] && (
                                     <div className="order-3 flex flex-col items-center w-full md:w-1/3 max-w-[280px]">
                                         <div className="mb-6 relative">
-                                            <div className="w-24 h-24 rounded-full border-4 border-amber-700 overflow-hidden shadow-[0_0_20px_rgba(180,83,9,0.3)] bg-gray-800">
+                                            <div className="w-24 h-24 rounded-full border-4 border-green-700 overflow-hidden shadow-[0_0_20px_rgba(180,83,9,0.3)] bg-gray-800">
                                                 {top3[2].avatar ? (
                                                     <img src={top3[2].avatar} alt={top3[2].username} className="w-full h-full object-cover" />
                                                 ) : (
@@ -223,7 +223,7 @@ export const LeaderboardPage: React.FC = () => {
                                                 <h3 className="font-bold text-xl truncate text-gray-200">@{top3[2].username}</h3>
                                                 <p className="text-gray-500 text-sm mt-1">{getMemberSince(top3[2].joinedAt)}</p>
                                             </div>
-                                            <div className="flex items-center justify-center gap-2 text-amber-500 font-bold text-xl bg-gray-800/50 py-2 rounded-xl">
+                                            <div className="flex items-center justify-center gap-2 text-green-500 font-bold text-xl bg-gray-800/50 py-2 rounded-xl">
                                                 <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
                                                 {top3[2].net_value.toLocaleString()}
                                             </div>

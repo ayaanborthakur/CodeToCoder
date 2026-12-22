@@ -905,11 +905,11 @@ const AssignmentsTab: React.FC<{
                                 <span className="block truncate text-xs text-gray-500">{[assignmentSubtitle(a), a.studentIds === null ? 'whole class' : `${a.studentIds.length} students`].filter(Boolean).join(' · ')}</span>
                             </span>
                             <span className={`hidden md:block font-mono text-xs ${due.tone === 'danger' ? 'text-red-600 dark:text-red-400' : due.tone === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500'}`}>{due.text.toLowerCase()}</span>
-                            <span className={`hidden md:block font-mono text-xs ${status.toGrade > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-400'}`}>{status.toGrade}</span>
+                            <span className={`hidden md:block font-mono text-xs ${status.toGrade > 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-400'}`}>{status.toGrade}</span>
                             <span className="hidden md:block font-mono text-xs text-gray-500">{assignmentPoints(a)}</span>
                             <span className="flex items-center gap-3">
                                 <span className="flex-1 h-1 rounded-full bg-gray-200 dark:bg-gray-800">
-                                    <span className={`block h-1 rounded-full ${allIn ? 'bg-green-500' : 'bg-amber-500'}`} style={{ width: `${pct}%` }} />
+                                    <span className={`block h-1 rounded-full ${allIn ? 'bg-green-500' : 'bg-green-600'}`} style={{ width: `${pct}%` }} />
                                 </span>
                                 <span className="font-mono text-xs text-gray-500 whitespace-nowrap">{status.targeted.length === 0 ? '—' : `${status.done.length}/${status.targeted.length}`}</span>
                             </span>
@@ -1012,7 +1012,7 @@ const StudentsTab: React.FC<{
                                     )}
                                 </span>
                                 <span className="hidden md:block text-right text-base tabular-nums text-gray-700 dark:text-gray-300">{s.totalStars}</span>
-                                <span className={`hidden md:block text-right text-base ${!s.lastActive || Date.now() - s.lastActive >= INACTIVE_AFTER_MS ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400'}`}>
+                                <span className={`hidden md:block text-right text-base ${!s.lastActive || Date.now() - s.lastActive >= INACTIVE_AFTER_MS ? 'text-green-600 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}`}>
                                     {timeAgo(s.lastActive)}
                                 </span>
                             </button>

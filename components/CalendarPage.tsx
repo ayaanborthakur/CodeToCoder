@@ -92,7 +92,7 @@ export const CalendarPage: React.FC<{ entries: CalendarEntry[]; isTeacher: boole
                                 const other = d.getMonth() !== month.getMonth();
                                 return (
                                     <div key={i} className={`min-h-[7.5rem] p-2 border-b border-r border-gray-100 dark:border-gray-700/60 ${(i + 1) % 7 === 0 ? 'border-r-0' : ''} ${other ? 'bg-gray-50/70 dark:bg-gray-900/40' : ''}`}>
-                                        <div className={`mb-1 text-sm font-semibold w-7 h-7 flex items-center justify-center rounded-full ${k === today ? 'bg-amber-500 text-[#1A1206]' : other ? 'text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>{d.getDate()}</div>
+                                        <div className={`mb-1 text-sm font-semibold w-7 h-7 flex items-center justify-center rounded-full ${k === today ? 'bg-green-600 text-white' : other ? 'text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>{d.getDate()}</div>
                                         <div className="space-y-1">{list.slice(0, 3).map(chip)}{list.length > 3 && <div className="text-xs text-gray-500">+{list.length - 3} more</div>}</div>
                                     </div>
                                 );

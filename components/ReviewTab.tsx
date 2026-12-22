@@ -58,10 +58,10 @@ export const ReviewTab: React.FC<ReviewTabProps> = ({ onSelectLesson }) => {
                     <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                                <Clock className="w-5 h-5 text-amber-500" />
+                                <Clock className="w-5 h-5 text-green-500" />
                                 Due for Review
                             </h3>
-                            <span className="bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 px-3 py-1 rounded-full text-xs font-bold">
+                            <span className="bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 px-3 py-1 rounded-full text-xs font-bold">
                                 {dueReviews.length} Topics
                             </span>
                         </div>

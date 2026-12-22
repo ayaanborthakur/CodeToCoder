@@ -120,7 +120,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-semibold rounded-md disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+                className="w-full py-3 bg-green-600 hover:bg-green-500 text-white font-semibold rounded-md disabled:opacity-70 disabled:cursor-not-allowed mt-2"
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center gap-2">

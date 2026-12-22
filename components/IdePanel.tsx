@@ -238,7 +238,7 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                             {fileName && onFileNameChange ? (
                                 <FileNameEditor name={fileName} onChange={onFileNameChange} />
                             ) : (
-                                <h3 className="font-mono text-gray-900 dark:text-gray-100 text-[0.8125rem] whitespace-nowrap h-11 -my-px flex items-center px-4 border-x border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0B0D] shadow-[inset_0_2px_0_#F59E0B]">
+                                <h3 className="font-mono text-gray-900 dark:text-gray-100 text-[0.8125rem] whitespace-nowrap h-11 -my-px flex items-center px-4 border-x border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0B0D] shadow-[inset_0_2px_0_#22C55E]">
                                     {fileName || "main.py"}
                                 </h3>
                             )}
@@ -248,8 +248,8 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                 {!isCollapsed && (
                     <div className="flex items-center gap-1 sm:gap-2">
                         {saveStatus && saveStatus === 'unsaved' && (
-                            <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-amber-600 dark:text-amber-500 animate-pulse">
-                                <div className="w-2 h-2 bg-amber-500 rounded-full" />
+                            <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-green-600 dark:text-green-500 animate-pulse">
+                                <div className="w-2 h-2 bg-green-600 rounded-full" />
                                 Unsaved
                             </div>
                         )}
@@ -293,7 +293,7 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                                                         e.stopPropagation();
                                                         onToggleAutocomplete();
                                                     }}
-                                                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${enableAutocomplete ? 'bg-amber-500' : 'bg-gray-300 dark:bg-gray-600'
+                                                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${enableAutocomplete ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'
                                                         }`}
                                                 >
                                                     <span
@@ -369,7 +369,7 @@ export const IdePanel: React.FC<IdePanelProps> = ({
                             onMount={handleEditorDidMount}
                             beforeMount={(m) => m.editor.defineTheme('workbench', {
                                 base: 'vs-dark', inherit: true, rules: [],
-                                colors: { 'editor.background': '#0B0B0D', 'editorLineNumber.foreground': '#45454C', 'editorLineNumber.activeForeground': '#9C9CA6', 'editor.lineHighlightBackground': '#131316', 'editorCursor.foreground': '#F59E0B' },
+                                colors: { 'editor.background': '#0B0B0D', 'editorLineNumber.foreground': '#45454C', 'editorLineNumber.activeForeground': '#9C9CA6', 'editor.lineHighlightBackground': '#131316', 'editorCursor.foreground': '#22C55E' },
                             })}
                             theme={isDarkMode ? 'workbench' : 'vs-light'}
                             options={{

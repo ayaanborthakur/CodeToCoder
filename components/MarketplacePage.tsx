@@ -136,7 +136,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate, on
                     </p>
                     <button
                         onClick={() => onNavigate('home')}
-                        className="bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-bold py-3 px-8 rounded-xl transition-colors"
+                        className="bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded-xl transition-colors"
                     >
                         Go to Home
                     </button>
@@ -300,7 +300,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate, on
                             <div className="flex-1" />
                             {dailyPrizeAvailable ? (
                                 <button onClick={handleClaimDailyPrize} disabled={claimingPrize}
-                                    className="no-hover h-10 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold disabled:opacity-50">
+                                    className="no-hover h-10 px-4 rounded-md bg-green-600 hover:bg-green-500 text-white text-sm font-semibold disabled:opacity-50">
                                     {claimingPrize ? 'Claiming…' : 'Claim daily prize'}
                                 </button>
                             ) : (
@@ -346,7 +346,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate, on
                                                     <div
                                                         className={`h-full ${challenge.completed
                                                             ? 'bg-green-500'
-                                                            : 'bg-amber-500'
+                                                            : 'bg-green-600'
                                                             } transition-all duration-500 relative`}
                                                         style={{ width: `${Math.min(100, (challenge.progress / challenge.requirement.count) * 100)}%` }}
                                                     >
@@ -448,7 +448,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate, on
                                                     onClick={() => handlePurchasePack(pack.id)}
                                                     disabled={!canAfford || isPurchasing}
                                                     className={`w-full font-bold py-4 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${canAfford
-                                                        ? 'bg-amber-500 dark:bg-text-primary text-[#1A1206] dark:text-background hover:bg-amber-400 dark:hover:bg-gray-200'
+                                                        ? 'bg-green-600 dark:bg-text-primary text-white dark:text-background hover:bg-green-500 dark:hover:bg-gray-200'
                                                         : 'bg-surface-highlight text-text-secondary cursor-not-allowed border border-border-default'
                                                         }`}
                                                 >

@@ -233,7 +233,7 @@ export const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, theme, 
             </button>
             <button
               onClick={onOpenAuth}
-              className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-[#1A1206] rounded-lg text-sm font-bold shadow-sm transition-colors"
+              className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-green-600 hover:bg-green-500 text-white rounded-lg text-sm font-bold shadow-sm transition-colors"
             >
               <User className="w-4 h-4" />
               Sign In
@@ -279,7 +279,7 @@ export const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, theme, 
           {!user && (
             <button
               onClick={() => { onOpenAuth(); setIsMobileMenuOpen(false); }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#1A1206] rounded-lg text-sm font-bold mt-2"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded-lg text-sm font-bold mt-2"
             >
               <User className="w-4 h-4" />
               Sign In

@@ -59,7 +59,7 @@ const activityIcon = (type: string) => {
         case 'quiz': return <Target className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />;
         case 'practice':
         case 'problem':
-        case 'project': return <ClipboardList className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />;
+        case 'project': return <ClipboardList className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />;
         default: return <CheckCircle2 className="w-3.5 h-3.5 text-gray-500" />;
     }
 };

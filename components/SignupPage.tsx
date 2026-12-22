@@ -291,7 +291,7 @@ export const SignupPage: React.FC = () => {
 
     const input = 'w-full px-3.5 py-2.5 rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-600/40 focus:border-cyan-600';
     const label = 'block text-sm font-medium text-slate-800 dark:text-slate-200 mb-1.5';
-    const primary = 'no-hover w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-semibold disabled:opacity-50 disabled:cursor-not-allowed';
+    const primary = 'no-hover w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-green-600 hover:bg-green-500 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed';
     const quiet = 'no-hover w-full py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-50';
 
     const ErrorNote: React.FC<{ children: React.ReactNode }> = ({ children }) => (

@@ -53,9 +53,9 @@ export const GradingQueue: React.FC<{
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`no-hover -mb-px h-10 border-b-2 text-sm ${tab === id ? 'border-amber-500 text-gray-900 dark:text-white font-medium' : 'border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'}`}
+            className={`no-hover -mb-px h-10 border-b-2 text-sm ${tab === id ? 'border-green-500 text-gray-900 dark:text-white font-medium' : 'border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'}`}
         >
-            {label} <span className={`ml-1 font-mono text-xs ${id === 'waiting' && count > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500'}`}>{firstLoad ? '…' : count}</span>
+            {label} <span className={`ml-1 font-mono text-xs ${id === 'waiting' && count > 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-500'}`}>{firstLoad ? '…' : count}</span>
         </button>
     );
 

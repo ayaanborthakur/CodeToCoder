@@ -31,7 +31,7 @@ const DifficultyBadge: React.FC<{ difficulty: Difficulty }> = ({ difficulty }) =
     let colorClass = "";
     switch (difficulty) {
         case 'Easy': colorClass = "text-green-700 dark:text-green-400"; break;
-        case 'Medium': colorClass = "text-amber-700 dark:text-amber-400"; break;
+        case 'Medium': colorClass = "text-green-700 dark:text-green-400"; break;
         case 'Hard': colorClass = "text-red-700 dark:text-red-400"; break;
     }
     return (
@@ -114,7 +114,7 @@ export const PracticeDashboard: React.FC<PracticeDashboardProps> = ({
                     <span className="ml-1 font-mono text-xs text-gray-500">{filteredItems.filter(i => completedItems.has(i.id)).length} / {filteredItems.length} done</span>
                     <span className="flex-1" />
                     {currentType === 'quiz' && onAddCustomItem && (
-                        <button onClick={() => setIsGenerateModalOpen(true)} className="no-hover h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">Make a quiz on any topic</button>
+                        <button onClick={() => setIsGenerateModalOpen(true)} className="no-hover h-9 px-4 rounded-md bg-green-600 hover:bg-green-500 text-white text-sm font-semibold">Make a quiz on any topic</button>
                     )}
                 </div>
 

@@ -188,7 +188,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                                 isLocked 
                                     ? 'text-red-600 dark:text-red-400' 
                                     : questionsLeft <= 2
-                                        ? 'text-amber-600 dark:text-amber-400'
+                                        ? 'text-green-600 dark:text-green-400'
                                         : 'text-gray-500'
                             }`}>
                                 {isLocked ? `Locked: ${formatCountdown(secondsUntilNext)}` : `${optimisticCredits ?? questionsLeft} of ${maxRequests} left`}
@@ -217,7 +217,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                                         <p className="text-gray-800 dark:text-gray-200 font-medium">{msg.content}</p>
                                     </div>
                                 ) : (
-                                    <div className="prose prose-sm max-w-none dark:prose-invert text-gray-600 dark:text-gray-300 leading-relaxed prose-code:text-gray-900 dark:prose-code:text-amber-300 prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-medium prose-code:before:content-none prose-code:after:content-none">
+                                    <div className="prose prose-sm max-w-none dark:prose-invert text-gray-600 dark:text-gray-300 leading-relaxed prose-code:text-gray-900 dark:prose-code:text-green-300 prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-medium prose-code:before:content-none prose-code:after:content-none">
                                         {index === lastAnimatedIndex ? (
                                             <TypewriterText
                                                 content={msg.content}
@@ -234,7 +234,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
 
                         {isLoading && (
                             <div className="flex items-center gap-3 text-gray-400 text-sm animate-pulse">
-                                <span className="font-mono text-xs not-italic text-amber-500">Tutor</span>
+                                <span className="font-mono text-xs not-italic text-green-500">Tutor</span>
                                 <span>thinking…</span>
                             </div>
                         )}
@@ -280,7 +280,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                                         onChange={(e) => setInput(e.target.value)}
                                         onKeyDown={handleKeyDown}
                                         placeholder="Type your question here..."
-                                        className="w-full p-4 pr-16 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 focus:border-amber-500 rounded-md text-sm text-gray-900 dark:text-white focus:outline-none resize-none min-h-[100px]"
+                                        className="w-full p-4 pr-16 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 focus:border-green-500 rounded-md text-sm text-gray-900 dark:text-white focus:outline-none resize-none min-h-[100px]"
                                     />
                                     <button
                                         type="button"
@@ -296,7 +296,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ messages, onSendMessage, i
                                     <button
                                         type="submit"
                                         disabled={!input.trim() || isLoading}
-                                        className="w-full sm:w-auto bg-amber-500 text-[#1A1206] px-4 h-9 rounded-md text-sm font-semibold hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                        className="w-full sm:w-auto bg-green-600 text-white px-4 h-9 rounded-md text-sm font-semibold hover:bg-green-500 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                     >
                                         <span>{isLoading ? 'Sending...' : 'Send'}</span>
                                     </button>

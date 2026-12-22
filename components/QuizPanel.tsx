@@ -239,7 +239,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({ questions, onComplete, onS
                                 <button
                                     onClick={handleSubmit}
                                     disabled={!allAnswered}
-                                    className="w-full py-4 bg-amber-500 text-[#1A1206] font-bold rounded-xl hover:bg-amber-400 hover:shadow-lg disabled:bg-gray-200 dark:disabled:bg-gray-800 disabled:text-gray-400 dark:disabled:text-gray-600 disabled:cursor-not-allowed transition-all text-smst"
+                                    className="w-full py-4 bg-green-600 text-white font-bold rounded-xl hover:bg-green-500 hover:shadow-lg disabled:bg-gray-200 dark:disabled:bg-gray-800 disabled:text-gray-400 dark:disabled:text-gray-600 disabled:cursor-not-allowed transition-all text-smst"
                                 >
                                     Submit Quiz
                                 </button>
@@ -439,7 +439,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({ questions, onComplete, onS
                                 <button
                                     onClick={handleSubmit}
                                     disabled={!allAnswered}
-                                    className="px-12 py-4 bg-amber-500 text-[#1A1206] font-bold text-xl rounded-full shadow-lg hover:bg-amber-400 hover:shadow-xl disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed disabled:shadow-none transition-all duration-200"
+                                    className="px-12 py-4 bg-green-600 text-white font-bold text-xl rounded-full shadow-lg hover:bg-green-500 hover:shadow-xl disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed disabled:shadow-none transition-all duration-200"
                                 >
                                     Submit Answers
                                 </button>

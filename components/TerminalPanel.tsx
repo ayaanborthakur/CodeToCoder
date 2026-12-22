@@ -67,7 +67,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
                 {/* Input Field (Inline) */}
                 {isWaitingForInput && (
                     <div className="inline-flex items-center ml-1 w-full max-w-md align-top">
-                        <span className="text-amber-400 mr-2">&gt;</span>
+                        <span className="text-green-400 mr-2">&gt;</span>
                         <input
                             ref={inputRef}
                             type="text"
@@ -92,8 +92,8 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
                                 ${aiCreditsLeft <= 0
                                     ? 'border-gray-800 text-gray-500 cursor-not-allowed'
                                     : isHintLoading
-                                        ? 'border-amber-500/40 text-amber-400 cursor-wait'
-                                        : 'border-amber-500/40 text-amber-400 hover:bg-amber-500/10'
+                                        ? 'border-green-500/40 text-green-400 cursor-wait'
+                                        : 'border-green-500/40 text-green-400 hover:bg-green-600/10'
                                 }`}
                             title={aiCreditsLeft <= 0 ? 'No AI hints left this hour' : 'Get an AI hint — response will appear in the chat panel'}
                         >

@@ -68,7 +68,7 @@ export const ReviewHistory: React.FC = () => {
                         </div>
                         
                         <div className="flex gap-3 bg-indigo-50 dark:bg-indigo-900/20 p-3 rounded-lg">
-                            <Lightbulb className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+                            <Lightbulb className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
                             <p className="text-sm text-gray-600 dark:text-gray-300 italic">
                                 {log.aiTip}
                             </p>

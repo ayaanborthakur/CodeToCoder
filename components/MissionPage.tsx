@@ -388,7 +388,7 @@ const LessonWorkspace: React.FC = () => (
                 </div>
             </div>
             <div className="hidden sm:flex flex-col bg-stone-900 text-stone-100 font-mono text-[13px] leading-6 min-h-0">
-                <pre className="flex-1 p-4 overflow-hidden"><span className="text-stone-500">1</span>  pw = <span className="text-sky-300">input</span>(<span className="text-emerald-300">"Password: "</span>){'\n'}<span className="text-stone-500">2</span>  <span className="text-cyan-300">while</span> <span className="text-sky-300">len</span>(pw) &lt; <span className="text-amber-300">8</span>:{'\n'}<span className="text-stone-500">3</span>      <span className="text-sky-300">print</span>(<span className="text-emerald-300">"Too short"</span>){'\n'}<span className="text-stone-500">4</span>      pw = <span className="text-sky-300">input</span>(<span className="text-emerald-300">"Password: "</span>){'\n'}<span className="text-stone-500">5</span>  <span className="text-sky-300">print</span>(<span className="text-emerald-300">"Saved!"</span>)</pre>
+                <pre className="flex-1 p-4 overflow-hidden"><span className="text-stone-500">1</span>  pw = <span className="text-sky-300">input</span>(<span className="text-emerald-300">"Password: "</span>){'\n'}<span className="text-stone-500">2</span>  <span className="text-cyan-300">while</span> <span className="text-sky-300">len</span>(pw) &lt; <span className="text-green-300">8</span>:{'\n'}<span className="text-stone-500">3</span>      <span className="text-sky-300">print</span>(<span className="text-emerald-300">"Too short"</span>){'\n'}<span className="text-stone-500">4</span>      pw = <span className="text-sky-300">input</span>(<span className="text-emerald-300">"Password: "</span>){'\n'}<span className="text-stone-500">5</span>  <span className="text-sky-300">print</span>(<span className="text-emerald-300">"Saved!"</span>)</pre>
                 <div className="border-t border-stone-700 px-4 py-3">
                     <div className="text-[11px] text-stone-400">Output</div>
                     <div className="mt-1 text-stone-300">Password: cat</div>
@@ -412,7 +412,7 @@ const GRADEBOOK_ROWS: { name: string; cells: [string, string][] }[] = [
 const CELL: Record<string, string> = {
     g: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200',
     s: 'bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-200',
-    l: 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200',
+    l: 'bg-green-50 text-green-800 dark:bg-green-600/15 dark:text-green-200',
     m: 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-200',
     n: 'text-stone-400',
 };
@@ -465,7 +465,7 @@ export const SiteFooter: React.FC<{ onNavigate: (view: ViewState) => void }> = (
                                                         <span className="font-semibold text-lg text-zinc-50">code2coder</span>
                         </div>
                         <p className="mt-4 text-zinc-400 max-w-sm leading-relaxed">A free Python course with classroom tools. Built by students in San Jose, California.</p>
-                        <a href={`mailto:${INQUIRIES_EMAIL}`} className="mt-4 inline-block text-amber-400 hover:underline underline-offset-2">{INQUIRIES_EMAIL}</a>
+                        <a href={`mailto:${INQUIRIES_EMAIL}`} className="mt-4 inline-block text-green-400 hover:underline underline-offset-2">{INQUIRIES_EMAIL}</a>
                     </div>
                     <FooterColumn title="Course">
                         <button onClick={() => section('tour')} className={`no-hover ${linkClass}`}>How it works</button>

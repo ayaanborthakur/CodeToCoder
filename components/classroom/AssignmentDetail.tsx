@@ -94,7 +94,7 @@ export const AssignmentDetail: React.FC<{
                                     <button
                                         onClick={() => select(r.student.uid)}
                                         aria-current={r.student.uid === selectedId}
-                                        className={`no-hover w-full flex items-center gap-3 px-4 h-11 text-left text-sm border-l-2 ${r.student.uid === selectedId ? 'border-amber-500 bg-gray-50 dark:bg-gray-800/60' : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800/40'}`}
+                                        className={`no-hover w-full flex items-center gap-3 px-4 h-11 text-left text-sm border-l-2 ${r.student.uid === selectedId ? 'border-green-500 bg-gray-50 dark:bg-gray-800/60' : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800/40'}`}
                                     >
                                         <span className="min-w-0 flex-1 truncate text-gray-900 dark:text-white">{r.student.name}</span>
                                         <StateText state={r.state} />
@@ -196,14 +196,14 @@ const BulkGrade: React.FC<{
 const MiniStat: React.FC<{ label: string; value: React.ReactNode; accent?: boolean; danger?: boolean }> = ({ label, value, accent, danger }) => (
     <span>
         <span className="text-gray-500 dark:text-gray-400">{label}</span>{' '}
-        <span className={`font-mono ${danger ? 'text-red-600 dark:text-red-400' : accent ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white'}`}>{value}</span>
+        <span className={`font-mono ${danger ? 'text-red-600 dark:text-red-400' : accent ? 'text-green-600 dark:text-green-400' : 'text-gray-900 dark:text-white'}`}>{value}</span>
     </span>
 );
 
 /** Submission state as coloured mono text instead of a pill. */
 const STATE_TEXT: Record<string, string> = {
     success: 'text-green-600 dark:text-green-400',
-    info: 'text-amber-600 dark:text-amber-400',
+    info: 'text-green-600 dark:text-green-400',
     warning: 'text-amber-600 dark:text-amber-400',
     danger: 'text-red-600 dark:text-red-400',
     neutral: 'text-gray-500',
@@ -307,7 +307,7 @@ const Grader: React.FC<{
                     </Field>
                 </div>
                 {sub?.late && !!latePolicy?.penaltyPercent && (
-                    <p className="text-sm text-amber-700 dark:text-amber-400">
+                    <p className="text-sm text-green-700 dark:text-green-400">
                         Handed in late. With this class's {latePolicy.penaltyPercent}% penalty, full credit is {latePenalized(points, latePolicy)}.{' '}
                         <button className="font-semibold underline" onClick={() => { setScore(String(latePenalized(Number(score || points), latePolicy))); setSaved(false); }}>Apply penalty to {score || points}</button>
                     </p>

@@ -108,7 +108,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ink';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-    primary: 'bg-amber-500 hover:bg-amber-400 text-[#1A1206] border-transparent',
+    primary: 'bg-green-600 hover:bg-green-500 text-white border-transparent',
     secondary: 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600',
     ghost: 'bg-transparent text-gray-600 dark:text-gray-300 border-transparent hover:bg-gray-100 dark:hover:bg-gray-800',
     ink: 'bg-gray-900 hover:bg-gray-700 text-white dark:bg-white dark:hover:bg-gray-200 dark:text-gray-900 border-transparent',
@@ -177,7 +177,7 @@ export const RouteTabs: React.FC<{
                     'no-hover relative inline-flex items-center gap-2 font-medium whitespace-nowrap border-b-2 -mb-px',
                     size === 'lg' ? 'px-3 sm:px-4 py-3 text-sm' : 'px-3 py-2.5 text-sm',
                     isActive
-                        ? 'text-gray-900 dark:text-white border-amber-500'
+                        ? 'text-gray-900 dark:text-white border-green-500'
                         : 'text-gray-500 dark:text-gray-400 border-transparent hover:text-gray-800 dark:hover:text-gray-200',
                 )}
             >

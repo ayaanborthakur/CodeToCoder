@@ -1958,7 +1958,7 @@ const App: React.FC = () => {
                         {false && isLessonIDE && !isNavOpen && !showBriefColumn && isLearnMode && (
                             <button
                                 onClick={() => setIsNavOpen(true)}
-                                className="absolute top-2 left-0 z-20 bg-amber-500 text-[#1A1206] p-2 rounded-r-md shadow-lg opacity-90 hover:opacity-100 transition-opacity"
+                                className="absolute top-2 left-0 z-20 bg-green-600 text-white p-2 rounded-r-md shadow-lg opacity-90 hover:opacity-100 transition-opacity"
                                 aria-label="Open Curriculum"
                                 title="Open Curriculum"
                             >

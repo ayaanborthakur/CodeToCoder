@@ -93,7 +93,7 @@ export const LearnPanel: React.FC<LearnPanelProps> = ({
                         prose-h3:text-lg prose-h3:font-bold prose-h3:mt-6 prose-h3:mb-3
                         prose-p:text-gray-700 dark:prose-p:text-gray-300 prose-p:leading-relaxed prose-p:mb-4
                         prose-a:text-cyan-600 dark:prose-a:text-cyan-400 prose-a:font-medium
-                        prose-code:text-gray-900 dark:prose-code:text-amber-300 prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-mono prose-code:text-sm
+                        prose-code:text-gray-900 dark:prose-code:text-green-300 prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-mono prose-code:text-sm
                         prose-pre:bg-[#0B0B0D] prose-pre:text-gray-100 prose-pre:p-4 prose-pre:rounded-lg prose-pre:overflow-x-auto prose-pre:border prose-pre:border-gray-800
                         prose-ul:text-gray-700 dark:prose-ul:text-gray-300 prose-ul:space-y-2
                         prose-ol:text-gray-700 dark:prose-ol:text-gray-300 prose-ol:space-y-2
@@ -103,7 +103,7 @@ export const LearnPanel: React.FC<LearnPanelProps> = ({
                         prose-table:w-full prose-table:border-collapse
                         prose-th:bg-gray-50 dark:prose-th:bg-gray-900 prose-th:p-3 prose-th:text-left prose-th:font-bold prose-th:border prose-th:border-gray-200 dark:prose-th:border-gray-800
                         prose-td:p-3 prose-td:border prose-td:border-gray-200 dark:prose-td:border-gray-800
-                        prose-blockquote:border-l-2 prose-blockquote:border-amber-500 prose-blockquote:pl-4 prose-blockquote:italic prose-blockquote:text-gray-600 dark:prose-blockquote:text-gray-400
+                        prose-blockquote:border-l-2 prose-blockquote:border-green-500 prose-blockquote:pl-4 prose-blockquote:italic prose-blockquote:text-gray-600 dark:prose-blockquote:text-gray-400
                     ">
                         <ReactMarkdown 
                             key={lesson.id}
@@ -116,8 +116,8 @@ export const LearnPanel: React.FC<LearnPanelProps> = ({
 
                     {/* Goal Section */}
                     {lesson.goal && (
-                        <div className="mt-8 pl-4 border-l-2 border-amber-500">
-                            <p className="font-mono text-xs text-amber-600 dark:text-amber-400 mb-1">Goal</p>
+                        <div className="mt-8 pl-4 border-l-2 border-green-500">
+                            <p className="font-mono text-xs text-green-600 dark:text-green-400 mb-1">Goal</p>
                             <p className="text-gray-800 dark:text-gray-200">{lesson.goal}</p>
                         </div>
                     )}
@@ -129,7 +129,7 @@ export const LearnPanel: React.FC<LearnPanelProps> = ({
                             Previous lesson
                         </button>
                         <button onClick={handleContinue} disabled={!hasNextLesson}
-                            className="no-hover h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed">
+                            className="no-hover h-9 px-4 rounded-md bg-green-600 hover:bg-green-500 text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed">
                             Next lesson
                         </button>
                     </div>

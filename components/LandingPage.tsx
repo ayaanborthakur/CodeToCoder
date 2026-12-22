@@ -54,7 +54,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ signedIn, onStart, onS
         return () => window.removeEventListener('hashchange', go);
     }, []);
 
-    const primary = 'no-hover inline-flex items-center h-11 px-5 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-semibold';
+    const primary = 'no-hover inline-flex items-center h-11 px-5 rounded-md bg-green-600 hover:bg-green-500 text-white font-semibold';
     const secondary = 'no-hover inline-flex items-center h-11 px-5 rounded-md border border-zinc-700 hover:border-zinc-500 text-zinc-100 font-medium';
     const h2 = 'font-mono text-[2.125rem] leading-tight font-medium tracking-[-0.04em] text-zinc-50';
 
@@ -107,9 +107,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ signedIn, onStart, onS
 
                 <figure className="lp-rise flex-[1_1_480px] min-w-0 m-0 rounded-[10px] border border-zinc-800 bg-[#0B0B0D] overflow-hidden" style={{ animationDelay: '.2s' }} aria-label="A short program being typed, run, and answered by the tutor">
                     <div className="flex items-center h-10 border-b border-zinc-800/70 font-mono text-[0.8125rem]">
-                        <span className="h-full flex items-center px-4 border-r border-zinc-800/70 bg-[#0E0E10] shadow-[inset_0_2px_0_#F59E0B]">liftoff.py</span>
+                        <span className="h-full flex items-center px-4 border-r border-zinc-800/70 bg-[#0E0E10] shadow-[inset_0_2px_0_#22C55E]">liftoff.py</span>
                         <span className="flex-1" />
-                        <span className="lp-show mr-3 px-3 py-0.5 rounded bg-amber-500 text-[#1A1206] font-sans text-xs font-semibold" style={{ animationDelay: '5.2s' }}>Running</span>
+                        <span className="lp-show mr-3 px-3 py-0.5 rounded bg-green-600 text-white font-sans text-xs font-semibold" style={{ animationDelay: '5.2s' }}>Running</span>
                     </div>
                     <pre className="m-0 py-4 font-mono text-[0.9375rem] leading-[1.85] text-zinc-200 min-h-[13rem] overflow-x-auto">
                         <Ln n={1} /><Typed ch={27} delay={0.6}>name = input(<Str>&quot;Your name: &quot;</Str>)</Typed>{'\n'}
@@ -117,7 +117,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ signedIn, onStart, onS
                         <Ln n={3} /><Typed ch={16} delay={2.2}><Kw>while</Kw> count &gt; <Num>0</Num>:</Typed>{'\n'}
                         <Ln n={4} /><Typed ch={16} delay={3}>{'    '}print(count)</Typed>{'\n'}
                         <Ln n={5} /><Typed ch={14} delay={3.8}>{'    '}count -= <Num>1</Num></Typed>{'\n'}
-                        <Ln n={6} /><Typed ch={23} delay={4.5}>print(<Str>&quot;Liftoff,&quot;</Str>, name)</Typed><span className="lp-cursor inline-block w-2 h-[1.1rem] ml-0.5 align-[-3px] bg-amber-500" />
+                        <Ln n={6} /><Typed ch={23} delay={4.5}>print(<Str>&quot;Liftoff,&quot;</Str>, name)</Typed><span className="lp-cursor inline-block w-2 h-[1.1rem] ml-0.5 align-[-3px] bg-green-600" />
                     </pre>
                     <div className="border-t border-zinc-800/70 flex flex-wrap">
                         <pre className="flex-[1_1_200px] m-0 px-4 py-3 font-mono text-[0.8125rem] leading-[1.75] text-zinc-400">
@@ -149,7 +149,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ signedIn, onStart, onS
                         <div className="sticky top-24 rounded-[10px] border border-zinc-800 bg-[#0B0B0D] overflow-hidden" aria-hidden="true">
                             <div className="flex items-center gap-2.5 h-9 px-3.5 border-b border-zinc-800/70 font-mono text-xs text-zinc-500">
                                 Loops / while loops<span className="flex-1" />
-                                <span className="lp-t2 px-2.5 py-px rounded bg-amber-500 text-[#1A1206]">Run</span>
+                                <span className="lp-t2 px-2.5 py-px rounded bg-green-600 text-white">Run</span>
                             </div>
                             <div className="flex h-[23.75rem]">
                                 <div className="basis-[42%] shrink-0 relative p-4 border-r border-zinc-800/70">
@@ -160,12 +160,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ signedIn, onStart, onS
                                         <p className="m-0 mb-0.5 font-mono text-xs text-zinc-500">Tutor</p>
                                         <p className="m-0 text-zinc-300">When count reaches 0, is 0 &gt; 0 true?</p>
                                     </div>
-                                    <span className="lp-r1 absolute inset-x-2 top-2 bottom-[6.875rem] border border-amber-500 rounded-md opacity-0" />
+                                    <span className="lp-r1 absolute inset-x-2 top-2 bottom-[6.875rem] border border-green-500 rounded-md opacity-0" />
                                 </div>
                                 <div className="flex-1 flex flex-col relative">
                                     <pre className="flex-1 m-0 p-4 font-mono text-[0.8125rem] leading-[1.8] text-zinc-200">count = <Num>3</Num>{'\n'}<Kw>while</Kw> count &gt; <Num>0</Num>:{'\n'}{'    '}print(count){'\n'}{'    '}count -= <Num>1</Num>{'\n'}print(<Str>&quot;Liftoff!&quot;</Str>)</pre>
                                     <pre className="lp-t2 basis-[7.5rem] shrink-0 m-0 px-4 py-2.5 border-t border-zinc-800/70 font-mono text-xs leading-[1.7] text-zinc-400">3{'\n'}2{'\n'}1{'\n'}Liftoff!</pre>
-                                    <span className="lp-r2 absolute inset-2 border border-amber-500 rounded-md opacity-0" />
+                                    <span className="lp-r2 absolute inset-2 border border-green-500 rounded-md opacity-0" />
                                 </div>
                             </div>
                         </div>
@@ -173,15 +173,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ signedIn, onStart, onS
                     <div className="flex-[1_1_320px] min-w-0">
                         <h2 id="tour-h" className={h2}>Inside a lesson</h2>
                         <div className="lp-s1 min-h-[30rem] pt-16">
-                            <p className="m-0 font-mono text-xs text-amber-500">Read</p>
+                            <p className="m-0 font-mono text-xs text-green-500">Read</p>
                             <p className="mt-2 text-[1.0625rem] text-zinc-300 max-w-sm">A short idea and a clear task, next to the editor.</p>
                         </div>
                         <div className="lp-s2 min-h-[30rem]">
-                            <p className="m-0 font-mono text-xs text-amber-500">Write and run</p>
+                            <p className="m-0 font-mono text-xs text-green-500">Write and run</p>
                             <p className="mt-2 text-[1.0625rem] text-zinc-300 max-w-sm">Real Python, run in the browser. Output shows up instantly.</p>
                         </div>
                         <div className="lp-s3 min-h-[30rem]">
-                            <p className="m-0 font-mono text-xs text-amber-500">Ask</p>
+                            <p className="m-0 font-mono text-xs text-green-500">Ask</p>
                             <p className="mt-2 text-[1.0625rem] text-zinc-300 max-w-sm">The tutor points at the line and asks a question back.</p>
                         </div>
                     </div>
@@ -202,7 +202,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ signedIn, onStart, onS
                             ))}
                         </div>
                         <p className="mt-6 text-sm">
-                            <button onClick={() => { setShowRegister(v => !v); window.setTimeout(() => scrollToSection('register-school'), 50); }} className="no-hover text-amber-400 hover:text-amber-300">
+                            <button onClick={() => { setShowRegister(v => !v); window.setTimeout(() => scrollToSection('register-school'), 50); }} className="no-hover text-green-400 hover:text-green-300">
                                 {showRegister ? 'Hide the school form' : 'Register your school'}
                             </button>
                         </p>
@@ -219,10 +219,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ signedIn, onStart, onS
                                         {STUDENTS.map(([name, where, pct, stuck], i) => (
                                             <tr key={name} className={i < STUDENTS.length - 1 ? 'border-b border-zinc-800/70' : ''}>
                                                 <td className="px-4 py-3">{name}</td>
-                                                <td className={stuck ? 'text-amber-400' : 'text-zinc-400'}>{where}</td>
+                                                <td className={stuck ? 'text-green-400' : 'text-zinc-400'}>{where}</td>
                                                 <td className="px-4 w-40">
                                                     <div className="h-1 rounded-full bg-zinc-800">
-                                                        <div className={`lp-bar h-1 rounded-full ${stuck ? 'bg-amber-500' : 'bg-zinc-100'}`} style={{ width: `${pct}%`, animationDelay: `${i * 0.1}s` }} />
+                                                        <div className={`lp-bar h-1 rounded-full ${stuck ? 'bg-green-600' : 'bg-zinc-100'}`} style={{ width: `${pct}%`, animationDelay: `${i * 0.1}s` }} />
                                                     </div>
                                                 </td>
                                             </tr>
@@ -242,7 +242,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ signedIn, onStart, onS
                                             <tr key={name} className={i < 2 ? 'border-b border-zinc-800/70' : ''}>
                                                 <td className="px-4 py-3">{name}</td>
                                                 <td className="text-zinc-400">Checks {checks}</td>
-                                                <td className="px-4 text-right text-amber-400">Grade</td>
+                                                <td className="px-4 text-right text-green-400">Grade</td>
                                             </tr>
                                         ))}
                                     </tbody>

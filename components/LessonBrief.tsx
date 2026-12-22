@@ -17,8 +17,8 @@ export const LessonBrief: React.FC<{ lesson: Lesson; isCompleted: boolean }> = (
         )}
 
         {lesson.goal && (
-            <div className="border-l-2 border-amber-500 pl-4 py-1 mb-6 text-gray-800 dark:text-gray-200">
-                <h3 className="font-mono text-xs text-amber-600 dark:text-amber-400 mb-1">Goal</h3>
+            <div className="border-l-2 border-green-500 pl-4 py-1 mb-6 text-gray-800 dark:text-gray-200">
+                <h3 className="font-mono text-xs text-green-600 dark:text-green-400 mb-1">Goal</h3>
                 <Markdown className="text-sm prose prose-sm max-w-none dark:prose-invert prose-p:m-0">{lesson.goal}</Markdown>
             </div>
         )}

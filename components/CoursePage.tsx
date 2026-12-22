@@ -94,12 +94,12 @@ export const CoursePage: React.FC<CoursePageProps> = ({
                 )}
                 <span className="flex-1" />
                 {unlocked && next && !isTeacher && (
-                    <Link to={`/lessons/${next.module.id}/${next.lesson.id}`} className="no-hover inline-flex items-center h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">
+                    <Link to={`/lessons/${next.module.id}/${next.lesson.id}`} className="no-hover inline-flex items-center h-9 px-4 rounded-md bg-green-600 hover:bg-green-500 text-white text-sm font-semibold">
                         {progress.completed > 0 ? 'Continue' : 'Start'}: {next.lesson.title}
                     </Link>
                 )}
                 {unlocked && !isTeacher && progress.total > 0 && progress.completed === progress.total && (
-                    <Link to={`/certificate/${course.id}`} className="no-hover inline-flex items-center h-9 px-4 rounded-md bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold">Get your certificate</Link>
+                    <Link to={`/certificate/${course.id}`} className="no-hover inline-flex items-center h-9 px-4 rounded-md bg-green-600 hover:bg-green-500 text-white text-sm font-semibold">Get your certificate</Link>
                 )}
             </header>
             {course.description && <p className="-mt-2 mb-6 max-w-3xl text-gray-600 dark:text-gray-400">{course.description}</p>}
@@ -131,14 +131,14 @@ export const CoursePage: React.FC<CoursePageProps> = ({
                                         aria-expanded={open}
                                         className="no-hover w-full flex items-center gap-4 px-4 h-14 text-left disabled:cursor-not-allowed bg-gray-100 dark:bg-gray-800/70 hover:bg-gray-200/70 dark:hover:bg-gray-800"
                                     >
-                                        <span className="w-10 font-mono text-sm text-amber-600 dark:text-amber-500">{n}</span>
+                                        <span className="w-10 font-mono text-sm text-green-600 dark:text-green-500">{n}</span>
                                         <span className={`flex-1 min-w-0 truncate font-display text-[0.95rem] font-medium tracking-tight ${locked ? 'text-gray-400 dark:text-gray-600' : 'text-gray-900 dark:text-white'}`}>{module.title}<span className="ml-2 font-sans text-xs font-normal text-gray-500">{module.lessons.length} lessons</span></span>
                                         {locked ? (
                                             <span className="font-mono text-xs text-gray-500">{teacherLocked(index) ? 'locked by teacher' : 'locked'}</span>
                                         ) : (
                                             <>
                                                 <span className="hidden sm:block w-28 h-1 rounded-full bg-gray-200 dark:bg-gray-800">
-                                                    <span className={`block h-1 rounded-full ${containsNext ? 'bg-amber-500' : 'bg-gray-800 dark:bg-gray-200'}`} style={{ width: `${module.lessons.length ? Math.round(done / module.lessons.length * 100) : 0}%` }} />
+                                                    <span className={`block h-1 rounded-full ${containsNext ? 'bg-green-600' : 'bg-gray-800 dark:bg-gray-200'}`} style={{ width: `${module.lessons.length ? Math.round(done / module.lessons.length * 100) : 0}%` }} />
                                                 </span>
                                                 <span className="w-12 text-right font-mono text-xs text-gray-500">{done}/{module.lessons.length}</span>
                                                 <span className="w-4 font-mono text-xs text-gray-400" aria-hidden="true">{open ? '−' : '+'}</span>
@@ -157,12 +157,12 @@ export const CoursePage: React.FC<CoursePageProps> = ({
                                                         ? { text: `graded ${sub.score}/${assignmentPoints(a)}`, cls: 'text-green-600 dark:text-green-400' }
                                                         : sub && sub.submittedAt > 0
                                                             ? { text: 'submitted', cls: 'text-gray-600 dark:text-gray-300' }
-                                                            : { text: `due ${dueLabel(a.dueAt).text.toLowerCase().replace(/^due /, '')}`, cls: dueLabel(a.dueAt).tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400' })
+                                                            : { text: `due ${dueLabel(a.dueAt).text.toLowerCase().replace(/^due /, '')}`, cls: dueLabel(a.dueAt).tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400' })
                                                     : isDone ? { text: 'done', cls: 'text-green-600 dark:text-green-400' }
-                                                    : isNext ? { text: 'next', cls: 'text-amber-600 dark:text-amber-400' }
+                                                    : isNext ? { text: 'next', cls: 'text-green-600 dark:text-green-400' }
                                                     : { text: '', cls: '' };
                                                 return (
-                                                    <li key={lesson.id} className={`grid grid-cols-[3.5rem_minmax(0,1fr)_6rem_7rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_9rem_auto] items-center pl-4 pr-4 h-10 border-t border-gray-100 dark:border-gray-800/80 text-sm ${isNext ? 'bg-amber-500/[0.06]' : ''}`}>
+                                                    <li key={lesson.id} className={`grid grid-cols-[3.5rem_minmax(0,1fr)_6rem_7rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_9rem_auto] items-center pl-4 pr-4 h-10 border-t border-gray-100 dark:border-gray-800/80 text-sm ${isNext ? 'bg-green-600/[0.06]' : ''}`}>
                                                         <span className="font-mono text-xs text-gray-400"><span className="text-gray-400 dark:text-gray-600 mr-1.5" aria-hidden="true">{li === module.lessons.length - 1 ? '└' : '├'}</span>{index + 1}.{li + 1}</span>
                                                         <Link to={`/lessons/${module.id}/${lesson.id}`} className={`no-hover truncate hover:underline underline-offset-2 ${isNext ? 'font-semibold text-gray-900 dark:text-white' : isDone ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200'}`}>
                                                             {lesson.title}

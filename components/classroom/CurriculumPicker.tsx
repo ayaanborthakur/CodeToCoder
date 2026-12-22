@@ -75,11 +75,11 @@ export const CurriculumPicker: React.FC<{
                             aria-selected={active}
                             disabled={!usable}
                             onClick={() => { setCourseId(course.id); setOpenModules(new Set(mods.slice(0, 1).map(m => m.id))); }}
-                            className={`no-hover -mb-px h-10 border-b-2 ${active ? 'border-amber-500 text-gray-900 dark:text-white font-medium' : usable ? 'border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white' : 'border-transparent text-gray-400 dark:text-gray-600 cursor-not-allowed'}`}
+                            className={`no-hover -mb-px h-10 border-b-2 ${active ? 'border-green-500 text-gray-900 dark:text-white font-medium' : usable ? 'border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white' : 'border-transparent text-gray-400 dark:text-gray-600 cursor-not-allowed'}`}
                         >
                             {course.title}
                             {!usable && <span className="ml-1.5 font-mono text-xs">soon</span>}
-                            {count > 0 && <span className="ml-1.5 font-mono text-xs text-amber-600 dark:text-amber-400">{count}</span>}
+                            {count > 0 && <span className="ml-1.5 font-mono text-xs text-green-600 dark:text-green-400">{count}</span>}
                         </button>
                     );
                 })}
@@ -98,9 +98,9 @@ export const CurriculumPicker: React.FC<{
                                 <div className="flex items-center gap-3 px-4 h-14 bg-gray-100 dark:bg-gray-800/70">
                                     <Checkbox checked={all} mixed={some} onChange={() => toggleModule(module)} label={`Select every lesson in ${module.title}`} />
                                     <button onClick={() => toggleOpen(module.id)} aria-expanded={open} className="no-hover flex-1 min-w-0 flex items-center gap-4 text-left h-full">
-                                        <span className="w-6 font-mono text-sm text-amber-600 dark:text-amber-500">{String(mi + 1).padStart(2, '0')}</span>
+                                        <span className="w-6 font-mono text-sm text-green-600 dark:text-green-500">{String(mi + 1).padStart(2, '0')}</span>
                                         <span className="flex-1 min-w-0 truncate font-display text-[0.95rem] font-medium tracking-tight text-gray-900 dark:text-white">{module.title}</span>
-                                        {picked > 0 && <span className="font-mono text-xs text-amber-600 dark:text-amber-400">{picked} picked</span>}
+                                        {picked > 0 && <span className="font-mono text-xs text-green-600 dark:text-green-400">{picked} picked</span>}
                                         {doneAssigning > 0 && <span className="hidden sm:inline font-mono text-xs text-gray-500">{doneAssigning} assigned</span>}
                                         <span className="w-10 text-right font-mono text-xs text-gray-500">{module.lessons.length}</span>
                                         <span className="w-4 font-mono text-xs text-gray-400" aria-hidden="true">{open ? '−' : '+'}</span>
@@ -112,7 +112,7 @@ export const CurriculumPicker: React.FC<{
                                             const on = selected.has(lesson.id);
                                             return (
                                                 <li key={lesson.id}>
-                                                    <label className={`flex items-center gap-3 px-4 h-10 border-t border-gray-100 dark:border-gray-800/80 cursor-pointer text-sm ${on ? 'bg-amber-500/[0.07]' : 'hover:bg-gray-50 dark:hover:bg-gray-800/40'}`}>
+                                                    <label className={`flex items-center gap-3 px-4 h-10 border-t border-gray-100 dark:border-gray-800/80 cursor-pointer text-sm ${on ? 'bg-green-600/[0.07]' : 'hover:bg-gray-50 dark:hover:bg-gray-800/40'}`}>
                                                         <Checkbox checked={on} onChange={() => toggle(module, lesson)} label={lesson.title} />
                                                         <span className="w-14 font-mono text-xs text-gray-400"><span className="text-gray-400 dark:text-gray-600 mr-1.5" aria-hidden="true">{i === module.lessons.length - 1 ? '└' : '├'}</span>{mi + 1}.{i + 1}</span>
                                                         <span className="flex-1 min-w-0 text-gray-800 dark:text-gray-200 truncate">{lesson.title}</span>
@@ -151,7 +151,7 @@ const Checkbox: React.FC<{ checked: boolean; mixed?: boolean; onChange: () => vo
             checked={checked}
             onChange={onChange}
             aria-label={label}
-            className="w-4 h-4 flex-shrink-0 cursor-pointer accent-amber-500"
+            className="w-4 h-4 flex-shrink-0 cursor-pointer accent-green-500"
         />
     );
 };

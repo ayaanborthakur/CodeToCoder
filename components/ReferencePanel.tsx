@@ -358,7 +358,7 @@ export const ReferencePanel: React.FC<ReferencePanelProps> = ({ embedded = false
                             <button
                                 type="submit"
                                 disabled={!generatorInput.trim() || isGenerating}
-                                className="w-full py-4 bg-amber-500 hover:bg-amber-400 text-[#1A1206] font-bold rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                className="w-full py-4 bg-green-600 hover:bg-green-500 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
                                 {isGenerating ? (
                                     <>

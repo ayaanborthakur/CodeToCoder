@@ -153,7 +153,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
                             <button
                                 type="submit"
                                 disabled={submitting || !draft.trim()}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-xs font-bold rounded-md disabled:opacity-50"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-500 text-white text-xs font-bold rounded-md disabled:opacity-50"
                             >
                                 {submitting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
                                 Post

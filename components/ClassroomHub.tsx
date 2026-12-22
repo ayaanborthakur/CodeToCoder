@@ -333,7 +333,7 @@ const AssignmentsView: React.FC<{ rows: Row[] }> = ({ rows }) => {
 
 const TONE_TEXT: Record<string, string> = {
     success: 'text-green-600 dark:text-green-400',
-    info: 'text-amber-600 dark:text-amber-400',
+    info: 'text-green-600 dark:text-green-400',
     warning: 'text-amber-600 dark:text-amber-400',
     danger: 'text-red-600 dark:text-red-400',
     neutral: 'text-gray-500',

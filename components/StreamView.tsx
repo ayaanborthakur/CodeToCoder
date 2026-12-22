@@ -127,7 +127,7 @@ export const StreamView: React.FC<StreamViewProps> = ({
                         <button
                             type="submit"
                             disabled={submitting || !draft.trim()}
-                            className="px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-sm font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 shadow-sm transition-colors"
+                            className="px-4 py-1.5 bg-green-600 hover:bg-green-500 text-white text-sm font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 shadow-sm transition-colors"
                         >
                             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Post'}
                         </button>
@@ -264,11 +264,11 @@ const AssignmentCard: React.FC<{
         <article className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200/80 dark:border-gray-700/70 p-4 transition-shadow hover:shadow-sm">
             <header className="flex items-start justify-between gap-3 mb-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-900/30 ring-1 ring-amber-500/15 flex items-center justify-center flex-shrink-0">
-                        <ClipboardList className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <div className="w-8 h-8 rounded-full bg-green-50 dark:bg-green-900/30 ring-1 ring-green-500/15 flex items-center justify-center flex-shrink-0">
+                        <ClipboardList className="w-4 h-4 text-green-600 dark:text-green-400" />
                     </div>
                     <div className="min-w-0">
-                        <div className="text-xs font-semibold text-amber-700 dark:text-amber-400">{kindLabel}</div>
+                        <div className="text-xs font-semibold text-green-700 dark:text-green-400">{kindLabel}</div>
                         <div className="text-xs text-gray-400 dark:text-gray-500">{relativeTime(assignment.assignedAt)}</div>
                     </div>
                 </div>
@@ -286,7 +286,7 @@ const AssignmentCard: React.FC<{
             <div className="font-semibold text-sm text-gray-900 dark:text-white">{assignmentTitle(assignment)}</div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-gray-500 dark:text-gray-400">
                 {assignmentSubtitle(assignment) && <span>{assignmentSubtitle(assignment)}</span>}
-                <span className={`inline-flex items-center gap-1 font-medium ${dueSoon ? 'text-amber-700 dark:text-amber-400' : ''}`}>
+                <span className={`inline-flex items-center gap-1 font-medium ${dueSoon ? 'text-green-700 dark:text-green-400' : ''}`}>
                     <Calendar className="w-3 h-3" />
                     {due}
                 </span>
@@ -299,7 +299,7 @@ const AssignmentCard: React.FC<{
                     href={assignmentOpenPath(assignment)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-[#1A1206] text-xs font-semibold rounded-lg shadow-sm transition-colors"
+                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-500 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors"
                 >
                     Open
                     <ExternalLink className="w-3 h-3" />
