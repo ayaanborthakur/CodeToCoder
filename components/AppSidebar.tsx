@@ -72,6 +72,11 @@ export const AppSidebar: React.FC<SidebarProps> = ({
                 || (path === '/lessons' && (pathname.startsWith('/courses/') || pathname.startsWith('/certificate/')));
     };
 
+    const REWARDS: NavGroup = {
+        id: 'rewards', label: 'Rewards', to: '/marketplace', stars: true,
+        subs: [{ to: '/marketplace', label: 'Star Market' }, { to: '/marketplace?tab=collection', label: 'Collection' }, { to: '/badges', label: 'Badges' }, { to: '/leaderboard', label: 'Leaderboard' }],
+    };
+
     const groups: NavGroup[] = isTeacher
         ? [
             { id: 'today', label: 'Today', to: '/dashboard', subs: [] },
@@ -85,6 +90,7 @@ export const AppSidebar: React.FC<SidebarProps> = ({
                 subs: [{ to: '/lessons', label: 'Course' }, { to: '/practice', label: 'Practice' }, { to: '/playground', label: 'Playground' }, { to: '/reference', label: 'Reference' }],
             },
             { id: 'calendar', label: 'Calendar', to: '/calendar', subs: [] },
+            REWARDS,
         ]
         : [
             { id: 'today', label: 'Today', to: '/dashboard', subs: [] },
@@ -100,10 +106,7 @@ export const AppSidebar: React.FC<SidebarProps> = ({
                 id: 'class', label: 'Class', to: '/classroom', badge: todoCount,
                 subs: [{ to: '/classroom', label: 'Assignments' }, { to: '/classroom/grades', label: 'Grades' }, { to: '/classroom/announcements', label: 'Announcements' }, { to: '/calendar', label: 'Calendar' }],
             },
-            {
-                id: 'rewards', label: 'Rewards', to: '/marketplace', stars: true,
-                subs: [{ to: '/marketplace', label: 'Market' }, { to: '/marketplace?tab=collection', label: 'Collection' }, { to: '/profile?tab=badges', label: 'Badges' }, { to: '/leaderboard', label: 'Leaderboard' }],
-            },
+            REWARDS,
         ];
 
     const groupActive = (g: NavGroup) => g.subs.length ? g.subs.some(sub => here(sub.to)) || (g.id === 'classes' && pathname.startsWith('/teacher')) : here(g.to);

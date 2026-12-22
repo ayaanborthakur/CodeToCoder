@@ -42,6 +42,7 @@ import { BadgeNotification } from './components/BadgeNotification';
 import { MarketplacePage } from './components/MarketplacePage';
 import { LoadingScreen } from './components/LoadingScreen';
 import { LeaderboardPage } from './components/LeaderboardPage';
+import { BadgesPage } from './components/BadgesPage';
 import { UsernameModal } from './components/UsernameModal';
 import { AssignDialog } from './components/AssignDialog';
 import { SignupPage } from './components/SignupPage';
@@ -168,6 +169,7 @@ const App: React.FC = () => {
         if (path.startsWith('/profile')) return 'profile';
         if (path.startsWith('/marketplace')) return 'marketplace';
         if (path.startsWith('/leaderboard')) return 'leaderboard';
+        if (path.startsWith('/badges')) return 'badges';
         if (path.startsWith('/about')) return 'about';
         if (path.startsWith('/reference')) return 'reference';
         if (path.startsWith('/teacher')) return 'teacher';
@@ -2433,6 +2435,8 @@ const App: React.FC = () => {
                         <Route path="/signup" element={<SignupPage />} />
 
                         <Route path="/leaderboard" element={gate(<LeaderboardPage />)} />
+
+                        <Route path="/badges" element={gate(<BadgesPage achievements={achievements} counts={{ lesson: completedLessons.size, streak: currentStreak, totalLessons }} />)} />
 
 
                         <Route path="/playground" element={gate(

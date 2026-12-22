@@ -4,16 +4,16 @@ import { useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../contexts/AuthContext';
 import { useProgress } from '../hooks/useProgress';
-import { Lock, Pencil, Camera, X, Settings, Award, Layers, BarChart3, Star, Code, Zap, FileCode } from 'lucide-react';
+import { Pencil, Camera, X, Settings, Award, Layers, BarChart3, Star, Code, Zap, FileCode } from 'lucide-react';
 import { uploadProfilePicture, deleteProfilePicture } from '../services/profilePictureService';
 import { getMarketplaceData, getOwnedCollectibles } from '../services/marketplaceService';
 import { usePlaygroundFiles } from '../hooks/usePlaygroundFiles';
-import { getBadgeColor, getEarnedBadges, getAllBadges, getBadgesByType, BADGE_CATEGORIES } from '../services/achievementService';
 import { RARITY_COLORS, RARITY_BG_COLORS } from '../data/collectiblesData';
 import { resetTutorial } from '../services/tutorialService';
 import { getUserSettings, updateUserSettings } from '../services/userSettingsService';
 import { getSchool } from '../services/schoolService';
-import { Collectible, UserAchievements, BadgeTier } from '../types';
+import { Collectible, UserAchievements } from '../types';
+import { BadgeGrid } from './BadgesPage';
 import { ConfirmationModal } from './ConfirmationModal';
 import { UsernameModal } from './UsernameModal';
 import { formatCompactNumber } from '../utils/formatters';
@@ -245,7 +245,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, theme, set
         );
     }
 
-    const earnedBadges = getEarnedBadges(achievements);
 
     return (
         <div className="h-full w-full bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-200 overflow-y-auto">
@@ -476,101 +475,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, theme, set
                             )}
 
                             {activeTab === 'badges' && (
-                                <div className="p-8 animate-fade-in space-y-10">
-                                    {/* Stats Summary */}
-                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                                        <div className="bg-yellow-500 rounded-lg p-4 text-white">
-                                            <div className="text-3xl font-bold">{earnedBadges.length}</div>
-                                            <div className="text-xs font-bold  opacity-80">Badges Earned</div>
-                                        </div>
-                                        <div className="bg-white dark:bg-gray-700 rounded-lg p-4 border border-gray-100 dark:border-gray-600">
-                                            <div className="text-3xl font-bold text-gray-400">{getAllBadges().length}</div>
-                                            <div className="text-xs font-bold  text-gray-400">Total Available</div>
-                                        </div>
-                                    </div>
-
-                                    {/* Badges grouped by category */}
-                                    {(Object.entries(getBadgesByType()) as [keyof typeof BADGE_CATEGORIES, any][]).map(([type, badges]) => {
-                                        const category = BADGE_CATEGORIES[type];
-                                        if (!category || badges.length === 0) return null;
-
-                                        return (
-                                            <div key={type} className="space-y-4">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-xl">
-                                                        {category.icon}
-                                                    </div>
-                                                    <div>
-                                                        <h4 className="text-lg font-bold text-gray-900 dark:text-white leading-none">{category.label}</h4>
-                                                        <p className="text-xs text-gray-500 font-medium mt-1">
-                                                            {badges.filter((b: any) => earnedBadges.some(eb => eb.id === b.id)).length} / {badges.length} earned
-                                                        </p>
-                                                    </div>
-                                                </div>
-
-                                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                                                    {badges.map((badge: any) => {
-                                                        const isEarned = earnedBadges.some(eb => eb.id === badge.id);
-                                                        const badgeColor = getBadgeColor(badge.tier as BadgeTier);
-                                                        
-                                                        return (
-                                                            <div 
-                                                                key={badge.id} 
-                                                                className={`
-                                                                    group relative flex flex-col items-center text-center p-4 rounded-lg transition-all duration-300 border
-                                                                    ${isEarned 
-                                                                        ? 'bg-gray-50 dark:bg-gray-900/50 border-transparent hover:scale-105' 
-                                                                        : 'bg-gray-50/50 dark:bg-gray-800/30 border-gray-100 dark:border-gray-800/50 grayscale opacity-70 hover:opacity-100'}
-                                                                `}
-                                                            >
-                                                                <div 
-                                                                    className={`
-                                                                        w-16 h-16 rounded-lg flex items-center justify-center text-3xl mb-3 transition-transform duration-500
-                                                                        ${isEarned ? 'shadow-sm group-hover:rotate-12 group-hover:scale-110' : ''}
-                                                                    `} 
-                                                                    style={{ 
-                                                                        backgroundColor: isEarned ? `${badgeColor}15` : 'rgba(156, 163, 175, 0.1)', 
-                                                                        color: isEarned ? badgeColor : '#9CA3AF' 
-                                                                    }}
-                                                                >
-                                                                    {badge.icon || '🏅'}
-                                                                    {!isEarned && (
-                                                                        <div className="absolute inset-0 flex items-center justify-center bg-gray-100/50 dark:bg-gray-800/50 rounded-lg backdrop-blur-[1px]">
-                                                                            <Lock className="w-5 h-5 text-gray-400" />
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                                
-                                                                <p className={`font-bold text-sm truncate w-full ${isEarned ? 'text-gray-900 dark:text-white' : 'text-gray-500'}`}>
-                                                                    {badge.name}
-                                                                </p>
-                                                                
-                                                                <div className="mt-2 w-full text-center">
-                                                                    {isEarned ? (
-                                                                        <span className="inline-block text-xs font-bold text-white px-2 py-0.5 rounded-full " style={{ backgroundColor: badgeColor }}>
-                                                                            Earned
-                                                                        </span>
-                                                                    ) : (
-                                                                        <span className="text-xs font-medium text-gray-400">
-                                                                            {badge.requirement} {type === 'collection' ? 'Stars' : type === 'streak' ? 'Days' : 'Completed'}
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-
-                                                                {/* Hover Tooltip */}
-                                                                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none flex items-center justify-center p-2">
-                                                                    <div className="bg-gray-900 text-white text-xs p-2 rounded-lg translate-y-8 max-w-full text-center z-10">
-                                                                        <p className="font-bold mb-1">{badge.description}</p>
-                                                                        <p className="text-gray-400 text-xs ">{badge.tier} Tier</p>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
+                                <div className="p-6">
+                                    <BadgeGrid achievements={achievements} counts={{ lesson: stats.lessons }} />
                                 </div>
                             )}
 

@@ -1244,3 +1244,55 @@ pre[class*="language-"] {
 .dark .prose blockquote { background-color: transparent; }
 .prose blockquote p { color: inherit; }
 .dark .prose blockquote p { color: inherit; }
+
+/* ---- Rewards: Star Market, pack opening, badges, leaderboard ----
+   Resting styles are the finished look; keyframes only describe the way in.
+   Reduced motion turns every one of these off. */
+@keyframes rw-float { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-10px) rotate(1.5deg); } }
+@keyframes rw-sheen { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(220%) skewX(-18deg); } }
+@keyframes rw-enter { from { opacity: 0; transform: translateY(60px) scale(.85); } }
+@keyframes rw-tear { to { transform: translate(140px, -120px) rotate(38deg); opacity: 0; } }
+@keyframes rw-drop { to { transform: translateY(220px) scale(.9); opacity: 0; } }
+@keyframes rw-rise { from { opacity: 0; transform: translate(var(--from-x, 0), 120px) scale(.6) rotateY(180deg); } }
+@keyframes rw-burst { from { transform: scale(.2); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes rw-spark { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+@keyframes rw-shake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-4px) rotate(-2deg); } 75% { transform: translateX(4px) rotate(2deg); } }
+@keyframes rw-pop { from { opacity: 0; transform: scale(.8) translateY(6px); } }
+@keyframes rw-fill { from { transform: scaleX(0); } }
+@keyframes rw-row { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rw-grow { from { transform: scaleY(0); } }
+@keyframes rw-fade { from { opacity: 0; } }
+@keyframes rw-glint { 0%, 70%, 100% { opacity: 0; } 80% { opacity: 1; } }
+.rw-float { animation: rw-float 3.2s ease-in-out infinite; }
+.rw-enter { animation: rw-enter .6s cubic-bezier(.2, .9, .25, 1.15) both; }
+.rw-tear { animation: rw-tear .55s cubic-bezier(.5, 0, .75, .3) forwards; }
+.rw-drop { animation: rw-drop .6s .15s cubic-bezier(.5, 0, .75, .3) forwards; }
+.rw-rise { animation: rw-rise .7s cubic-bezier(.2, .9, .25, 1.1) both; }
+.rw-burst { animation: rw-burst .8s ease-out forwards; }
+.rw-spark { animation: rw-spark .9s cubic-bezier(.1, .7, .3, 1) forwards; }
+.rw-shake { animation: rw-shake .35s ease-in-out; }
+.rw-pop { animation: rw-pop .45s cubic-bezier(.2, .9, .25, 1.2) both; }
+.rw-fill { transform-origin: left; animation: rw-fill .9s cubic-bezier(.2, .7, .2, 1) both; }
+.rw-row { animation: rw-row .4s ease-out both; }
+.rw-grow { transform-origin: bottom; animation: rw-grow .8s cubic-bezier(.2, .8, .2, 1) both; }
+.rw-fade { animation: rw-fade .3s ease-out both; }
+/* A bright band that sweeps across on hover (packs, earned badges). */
+.rw-sheen { overflow: hidden; isolation: isolate; } /* caller sets relative or absolute */
+.rw-sheen::after {
+  content: ""; position: absolute; inset: -20% auto -20% 0; width: 35%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+}
+.rw-sheen:hover::after, .rw-sheen-auto::after { animation: rw-sheen .9s ease-out; }
+.rw-sheen-auto::after { animation: rw-sheen 2.8s ease-in-out infinite; }
+/* 3D card flip */
+.rw-card { perspective: 1000px; }
+.rw-card-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); }
+.rw-card-inner.is-flipped { transform: rotateY(180deg); }
+.rw-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rw-face-front { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .rw-float, .rw-enter, .rw-tear, .rw-drop, .rw-rise, .rw-burst, .rw-spark, .rw-shake, .rw-pop, .rw-fill, .rw-row, .rw-grow, .rw-fade,
+  .rw-sheen::after, .rw-sheen-auto::after { animation: none !important; }
+  .rw-card-inner { transition: none; }
+}

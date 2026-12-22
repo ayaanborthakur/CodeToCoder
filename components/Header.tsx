@@ -5,7 +5,7 @@ import { FEEDBACK_FORM_URL } from '../utils/feedback';
 
 // 'classroom' = curriculum/IDE (URL /lessons, labelled "Lessons").
 // 'classhub' = classroom-management tab (URL /classroom, labelled "Classroom").
-export type ViewState = 'home' | 'classroom' | 'classhub' | 'playground' | 'practice' | 'about' | 'mission' | 'profile' | 'marketplace' | 'reference' | 'leaderboard' | 'teacher' | 'schools' | 'grading' | 'calendar' | 'legal' | 'certificate';
+export type ViewState = 'home' | 'classroom' | 'classhub' | 'playground' | 'practice' | 'about' | 'mission' | 'profile' | 'marketplace' | 'reference' | 'leaderboard' | 'badges' | 'teacher' | 'schools' | 'grading' | 'calendar' | 'legal' | 'certificate';
 
 interface HeaderProps {
   currentView: ViewState;

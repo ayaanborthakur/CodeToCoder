@@ -2,21 +2,60 @@ import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { getLeaderboardData, getClassLeaderboardData, getSchoolLeaderboardData, LeaderboardEntry } from '../services/leaderboardService';
 import { useAuth } from '../contexts/AuthContext';
-import { Medal, Star, Crown, Trophy, Calendar, Search, Globe, GraduationCap, School } from 'lucide-react';
+import { PageHeader, Spinner, inputClass } from './ui';
+import { TIER_METAL } from './rewards/BadgeMedal';
 
 type LeaderboardScope = 'global' | 'class' | 'school';
 
-const RankBadge = ({ rank }: { rank: number }) => {
-    if (rank === 1) return <Crown className="w-6 h-6 text-yellow-400 fill-yellow-400 animate-bounce-slow" />;
-    if (rank === 2) return <Medal className="w-6 h-6 text-gray-300 fill-gray-300" />;
-    if (rank === 3) return <Medal className="w-6 h-6 text-amber-700 fill-amber-700" />;
-    return <span className="font-mono font-bold text-gray-400">#{rank}</span>;
+/** Gold, silver, bronze for places 1–3. */
+const PLACE_METAL = [TIER_METAL.gold, TIER_METAL.silver, TIER_METAL.bronze];
+
+const Avatar: React.FC<{ entry: LeaderboardEntry; size: number; ring?: string }> = ({ entry, size, ring }) => (
+    <span className="rounded-full overflow-hidden flex items-center justify-center bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-semibold flex-shrink-0"
+        style={{ width: size, height: size, boxShadow: ring ? `0 0 0 2px ${ring}` : undefined, fontSize: size * 0.38 }}>
+        {entry.avatar ? <img src={entry.avatar} alt="" className="w-full h-full object-cover" /> : entry.username.charAt(0).toUpperCase()}
+    </span>
+);
+
+const memberSince = (timestamp?: number) => {
+    if (!timestamp) return '—';
+    const days = Math.ceil(Math.abs(Date.now() - timestamp) / 86400000);
+    if (days < 30) return `${days}d`;
+    return new Date(timestamp).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+};
+
+/** Places 1–3 standing on bars that grow in, second and third either side. */
+const Podium: React.FC<{ top: LeaderboardEntry[]; meId?: string }> = ({ top, meId }) => {
+    const order = [1, 0, 2].filter(i => top[i]);
+    const heights = [148, 108, 80];
+    return (
+        <div className="flex items-end justify-center gap-3 sm:gap-6 pt-4">
+            {order.map(i => {
+                const e = top[i];
+                const [, mid, dark] = PLACE_METAL[i];
+                return (
+                    <div key={e.userId} className="flex flex-col items-center w-28 sm:w-40">
+                        <div className="rw-pop flex flex-col items-center mb-3" style={{ animationDelay: `${500 + (2 - i) * 120}ms` }}>
+                            <Avatar entry={e} size={i === 0 ? 64 : 52} ring={mid} />
+                            <div className={`mt-2 text-sm font-medium truncate max-w-full ${e.userId === meId ? 'text-green-600 dark:text-green-400' : 'text-gray-900 dark:text-white'}`}>@{e.username}</div>
+                            <div className="font-mono text-xs text-gray-500 tabular-nums"><span className="text-amber-500">★</span> {e.net_value.toLocaleString()}</div>
+                        </div>
+                        <div className="rw-grow w-full rounded-t-lg border-x border-t flex items-start justify-center pt-3"
+                            style={{ height: heights[i], animationDelay: `${(2 - i) * 120}ms`, background: `linear-gradient(to bottom, ${mid}26, transparent)`, borderColor: `${mid}55` }}>
+                            <span className="font-mono text-2xl font-semibold" style={{ color: i === 1 ? dark : mid }}>{i + 1}</span>
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
+    );
 };
 
 export const LeaderboardPage: React.FC = () => {
     const { user } = useAuth();
     const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [scope, setScope] = useState<LeaderboardScope>('global');
 
@@ -25,303 +64,112 @@ export const LeaderboardPage: React.FC = () => {
     const hasSchool = !!user?.schoolId && !user?.schoolJoinPending;
 
     useEffect(() => {
-        const load = async () => {
+        let live = true;
+        (async () => {
+            setLoading(true);
+            setFailed(false);
             try {
-                setLoading(true);
-                let data: LeaderboardEntry[];
-                if (scope === 'class' && user?.classId) {
-                    data = await getClassLeaderboardData(user.classId);
-                } else if (scope === 'school' && user?.schoolId) {
-                    data = await getSchoolLeaderboardData(user.schoolId);
-                } else {
-                    // Top 100 is plenty for the UI (podium + visible list).
-                    // 500 was burning 400 extra reads per Leaderboard view.
-                    data = await getLeaderboardData(100);
-                }
-                setEntries(data);
+                const data = scope === 'class' && user?.classId ? await getClassLeaderboardData(user.classId)
+                    : scope === 'school' && user?.schoolId ? await getSchoolLeaderboardData(user.schoolId)
+                        // Top 100 is plenty for the podium and list.
+                        : await getLeaderboardData(100);
+                if (live) setEntries(data);
             } catch (error) {
-                console.error("Failed to load leaderboard:", error);
+                console.error('Failed to load leaderboard:', error);
+                if (live) setFailed(true);
             } finally {
-                setLoading(false);
+                if (live) setLoading(false);
             }
-        };
-        load();
+        })();
+        return () => { live = false; };
     }, [scope, user?.classId, user?.schoolId]);
 
-    const filteredEntries = entries.filter(e => 
-        e.username.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const q = searchQuery.trim().toLowerCase();
+    const rows = q ? entries.filter(e => e.username.toLowerCase().includes(q)) : entries;
+    const topValue = Math.max(1, entries[0]?.net_value ?? 1);
+    const me = entries.find(e => e.userId === user?.id);
+    const ahead = me && me.rank > 1 ? entries.find(e => e.rank === me.rank - 1) : undefined;
 
-    const top3 = entries.slice(0, 3);
-    const tableEntries = filteredEntries; // Show all entries in the table, including top 3
-
-    const getMemberSince = (timestamp?: number) => {
-        if (!timestamp) return 'Unknown';
-        const date = new Date(timestamp);
-        const now = new Date();
-        const diffTime = Math.abs(now.getTime() - date.getTime());
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        
-        if (diffDays < 30) return `${diffDays} days`;
-        return date.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
-    };
+    const scopes: [LeaderboardScope, string, boolean, string][] = [
+        ['global', 'Everyone', true, ''],
+        ['class', 'My class', hasClass, 'Join a class to see class rankings'],
+        ['school', 'My school', hasSchool, 'Join a school to see school rankings'],
+    ];
 
     return (
-        <div className="h-full w-full bg-[#0B1120] text-white overflow-y-auto">
-            <Helmet>
-                <title>Leaderboard - Global Rankings</title>
-            </Helmet>
+        <div className="h-full w-full overflow-y-auto">
+            <Helmet><title>Leaderboard</title></Helmet>
+            <div className="px-4 sm:px-8 py-6 sm:py-8">
+                <PageHeader
+                    eyebrow="Rewards"
+                    title="Leaderboard"
+                    meta={loading ? '' : `${entries.length} coders · by net worth`}
+                    actions={
+                        <input type="search" placeholder="Find a username" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+                            className={`${inputClass} !h-9 !py-1 w-48 text-sm`} aria-label="Find a username" />
+                    }
+                />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-10">
-                {/* Header Section */}
-                <div className="space-y-3 relative">
-                    <h1 className="text-xl sm:text-2xl font-semibold text-white relative z-10">
-                        Leaderboard
-                    </h1>
-                    <p className="text-slate-400 text-sm relative z-10">
-                        {scope === 'class' ? 'Your class, ranked by net worth.' : scope === 'school' ? 'Your school, ranked by net worth.' : 'Everyone, ranked by net worth.'}
-                    </p>
-
-                    {/* Scope toggle */}
-                    <div className="inline-flex items-center bg-gray-900/60 border border-gray-800 rounded-full p-1 relative z-10 mt-2">
-                        <button
-                            onClick={() => setScope('global')}
-                            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
-                                scope === 'global'
-                                    ? 'bg-cyan-500 text-white shadow-sm'
-                                    : 'text-gray-400 hover:text-gray-200'
-                            }`}
-                        >
-                            <Globe className="w-3.5 h-3.5" />
-                            Global
+                <div className="-mt-3 mb-6 flex gap-6 border-b border-gray-200 dark:border-gray-800 text-sm" role="tablist">
+                    {scopes.map(([id, label, ok, why]) => (
+                        <button key={id} role="tab" aria-selected={scope === id} disabled={!ok} title={ok ? undefined : why} onClick={() => setScope(id)}
+                            className={`no-hover -mb-px py-2.5 border-b-2 ${scope === id
+                                ? 'border-green-500 text-gray-900 dark:text-white font-medium'
+                                : ok ? 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-white' : 'border-transparent text-gray-400 dark:text-gray-700 cursor-not-allowed'}`}>
+                            {label}
                         </button>
-                        <button
-                            onClick={() => hasClass && setScope('class')}
-                            disabled={!hasClass}
-                            title={hasClass ? '' : 'Join a classroom to see class rankings'}
-                            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
-                                scope === 'class'
-                                    ? 'bg-cyan-500 text-white shadow-sm'
-                                    : hasClass
-                                        ? 'text-gray-400 hover:text-gray-200'
-                                        : 'text-gray-600 cursor-not-allowed'
-                            }`}
-                        >
-                            <GraduationCap className="w-3.5 h-3.5" />
-                            My Class
-                        </button>
-                        <button
-                            onClick={() => hasSchool && setScope('school')}
-                            disabled={!hasSchool}
-                            title={hasSchool ? '' : 'Join a school to see school rankings'}
-                            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
-                                scope === 'school'
-                                    ? 'bg-cyan-500 text-white shadow-sm'
-                                    : hasSchool
-                                        ? 'text-gray-400 hover:text-gray-200'
-                                        : 'text-gray-600 cursor-not-allowed'
-                            }`}
-                        >
-                            <School className="w-3.5 h-3.5" />
-                            My School
-                        </button>
-                    </div>
+                    ))}
                 </div>
 
                 {loading ? (
-                    <div className="flex justify-center py-20">
-                        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-cyan-500"></div>
-                    </div>
+                    <div className="py-24 flex justify-center"><Spinner label="Loading rankings" /></div>
+                ) : failed ? (
+                    <div className="py-16 text-center text-sm text-gray-500">Couldn't load the rankings. Check your connection and try again.</div>
+                ) : entries.length === 0 ? (
+                    <div className="py-16 text-center text-sm text-gray-500">No one is ranked here yet.</div>
                 ) : (
                     <>
-                        {/* Podium Section */}
-                        {top3.length > 0 && (
-                            <div className="flex flex-col md:flex-row justify-center items-end gap-4 md:gap-8 pb-8 relative z-10">
-                                {/* Rank 2 */}
-                                {top3[1] && (
-                                    <div className="order-2 md:order-1 flex flex-col items-center w-full md:w-1/3 max-w-[280px]">
-                                        <div className="mb-6 relative">
-                                            <div className="w-24 h-24 rounded-full border-4 border-gray-300 overflow-hidden shadow-[0_0_20px_rgba(209,213,219,0.3)] bg-gray-800">
-                                                {top3[1].avatar ? (
-                                                    <img src={top3[1].avatar} alt={top3[1].username} className="w-full h-full object-cover" />
-                                                ) : (
-                                                    <div className="w-full h-full flex items-center justify-center bg-gray-700 text-3xl font-bold text-gray-400">
-                                                        {top3[1].username[0].toUpperCase()}
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-gray-300 text-gray-900 font-bold text-xs px-3 py-1 rounded-full shadow-lg z-20 whitespace-nowrap">
-                                                RANK 2
-                                            </div>
-                                        </div>
-                                        <div className="w-full bg-gray-900/80 backdrop-blur-md rounded-t-2xl border-t border-gray-700 p-6 text-center h-[200px] flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
-                                            <div>
-                                                <h3 className="font-bold text-xl truncate text-gray-200">@{top3[1].username}</h3>
-                                                <p className="text-gray-500 text-sm mt-1">{getMemberSince(top3[1].joinedAt)}</p>
-                                            </div>
-                                            <div className="flex items-center justify-center gap-2 text-gray-300 font-bold text-xl bg-gray-800/50 py-2 rounded-xl">
-                                                <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />
-                                                {top3[1].net_value.toLocaleString()}
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
+                        {!q && <Podium top={entries.slice(0, 3)} meId={user?.id} />}
 
-                                {/* Rank 1 */}
-                                {top3[0] && (
-                                    <div className="order-1 md:order-2 flex flex-col items-center w-full md:w-1/3 max-w-[320px] z-20 -mt-12 md:mt-0">
-                                        <div className="mb-6 relative">
-                                            <Crown className="absolute -top-10 left-1/2 -translate-x-1/2 w-10 h-10 text-yellow-400 fill-yellow-400 animate-bounce" />
-                                            <div className="w-32 h-32 rounded-full border-4 border-yellow-400 overflow-hidden shadow-[0_0_40px_rgba(250,204,21,0.4)] bg-gray-800 relative z-10">
-                                                {top3[0].avatar ? (
-                                                    <img src={top3[0].avatar} alt={top3[0].username} className="w-full h-full object-cover" />
-                                                ) : (
-                                                    <div className="w-full h-full flex items-center justify-center bg-yellow-500 text-4xl font-bold text-yellow-900">
-                                                        {top3[0].username[0].toUpperCase()}
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-yellow-400 text-white font-bold text-sm px-4 py-1.5 rounded-full shadow-xl z-20 whitespace-nowrap">
-                                                CHAMPION
-                                            </div>
-                                        </div>
-                                        <div className="w-full bg-yellow-900/40 backdrop-blur-xl rounded-t-3xl border-t border-yellow-500/50 p-8 text-center h-[240px] flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300 shadow-[0_10px_40px_-10px_rgba(234,179,8,0.2)]">
-                                            <div>
-                                                <h3 className="font-bold text-2xl truncate text-yellow-100">@{top3[0].username}</h3>
-                                                <p className="text-yellow-200/60 text-sm mt-1 font-medium">{getMemberSince(top3[0].joinedAt)}</p>
-                                            </div>
-                                            <div className="space-y-2">
-                                                <div className="text-yellow-500 text-xs font-boldst">Net Worth</div>
-                                                <div className="flex items-center justify-center gap-2 text-white font-bold text-3xl bg-yellow-500/20 py-3 rounded-2xl border border-yellow-500/30">
-                                                    <Star className="w-6 h-6 text-yellow-400 fill-yellow-400" />
-                                                    {top3[0].net_value.toLocaleString()}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Rank 3 */}
-                                {top3[2] && (
-                                    <div className="order-3 flex flex-col items-center w-full md:w-1/3 max-w-[280px]">
-                                        <div className="mb-6 relative">
-                                            <div className="w-24 h-24 rounded-full border-4 border-green-700 overflow-hidden shadow-[0_0_20px_rgba(180,83,9,0.3)] bg-gray-800">
-                                                {top3[2].avatar ? (
-                                                    <img src={top3[2].avatar} alt={top3[2].username} className="w-full h-full object-cover" />
-                                                ) : (
-                                                    <div className="w-full h-full flex items-center justify-center bg-gray-700 text-3xl font-bold text-gray-400">
-                                                        {top3[2].username[0].toUpperCase()}
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-amber-700 text-white font-bold text-xs px-3 py-1 rounded-full shadow-lg z-20 whitespace-nowrap">
-                                                RANK 3
-                                            </div>
-                                        </div>
-                                        <div className="w-full bg-gray-900/80 backdrop-blur-md rounded-t-2xl border-t border-gray-700 p-6 text-center h-[180px] flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
-                                            <div>
-                                                <h3 className="font-bold text-xl truncate text-gray-200">@{top3[2].username}</h3>
-                                                <p className="text-gray-500 text-sm mt-1">{getMemberSince(top3[2].joinedAt)}</p>
-                                            </div>
-                                            <div className="flex items-center justify-center gap-2 text-green-500 font-bold text-xl bg-gray-800/50 py-2 rounded-xl">
-                                                <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
-                                                {top3[2].net_value.toLocaleString()}
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
+                        {me && !q && (
+                            <div className="rw-row mt-6 mb-4 flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border border-green-600/40 bg-green-600/[0.06] px-4 py-3 text-sm" style={{ animationDelay: '700ms' }}>
+                                <span className="text-gray-500">Your rank</span>
+                                <span className="font-mono text-lg font-semibold text-gray-900 dark:text-white">#{me.rank}</span>
+                                <span className="font-mono text-gray-500"><span className="text-amber-500">★</span> {me.net_value.toLocaleString()}</span>
+                                <span className="flex-1" />
+                                <span className="text-gray-500">
+                                    {ahead ? <><span className="font-mono text-gray-900 dark:text-white">{(ahead.net_value - me.net_value + 1).toLocaleString()} ★</span> to pass @{ahead.username}</> : 'You are in first place.'}
+                                </span>
                             </div>
                         )}
 
-                        {/* Search & List Section */}
-                        <div className="bg-slate-900/50 backdrop-blur-xl rounded-3xl border border-slate-800 overflow-hidden shadow-2xl relative z-10">
-                            {/* Toolbar */}
-                            <div className="p-6 border-b border-slate-800 flex flex-col sm:flex-row gap-4 justify-between items-center">
-                                <h3 className="text-xl font-bold flex items-center gap-2">
-                                    <Trophy className="w-5 h-5 text-cyan-500" />
-                                    {scope === 'class' ? 'Class Rankings' : scope === 'school' ? 'School Rankings' : 'Global Rankings'}
-                                </h3>
-                                <div className="relative w-full sm:w-64">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                                    <input 
-                                        type="text" 
-                                        placeholder="Search coders..." 
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="w-full bg-slate-800 border-none rounded-xl py-2 pl-9 pr-4 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-cyan-500 transition-all"
-                                    />
-                                </div>
+                        <div className={`${me && !q ? '' : 'mt-6'} rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden`}>
+                            <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_7rem] md:grid-cols-[4rem_minmax(0,1fr)_7rem_minmax(0,14rem)] gap-x-4 px-4 py-2.5 border-b border-gray-200 dark:border-gray-800 text-xs text-gray-500">
+                                <span>Rank</span><span>Coder</span><span className="hidden md:block">Joined</span><span className="text-right md:text-left">Net worth</span>
                             </div>
-                            
-                            {/* Table */}
-                            <div className="overflow-x-auto">
-                                <table className="w-full">
-                                    <thead className="bg-slate-900/80 text-xs text-slate-400 font-bold">
-                                        <tr>
-                                            <th className="px-6 py-4 text-center w-24">Rank</th>
-                                            <th className="px-6 py-4 text-left">Coder</th>
-                                            <th className="px-6 py-4 text-right hidden md:table-cell">Member Since</th>
-                                            <th className="px-6 py-4 text-right">Net Value</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-800">
-                                        {tableEntries.length === 0 && searchQuery ? (
-                                            <tr>
-                                                <td colSpan={4} className="px-6 py-12 text-center text-slate-500">
-                                                    No results found for "{searchQuery}"
-                                                </td>
-                                            </tr>
-                                        ) : (
-                                            tableEntries.map((entry) => (
-                                                <tr 
-                                                    key={entry.userId} 
-                                                    className={`
-                                                        group transition-colors duration-200 hover:bg-white/5
-                                                        ${user?.id === entry.userId ? 'bg-cyan-500/10 hover:bg-cyan-500/20' : ''}
-                                                    `}
-                                                >
-                                                    <td className="px-6 py-4 text-center">
-                                                        <div className="flex justify-center items-center">
-                                                            <RankBadge rank={entry.rank} />
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="flex items-center gap-4">
-                                                            <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center overflow-hidden ring-2 ring-transparent group-hover:ring-cyan-500/50 transition-all">
-                                                                {entry.avatar ? (
-                                                                    <img src={entry.avatar} alt={entry.username} className="w-full h-full object-cover" />
-                                                                ) : (
-                                                                    <span className="font-bold text-slate-300">{entry.username[0].toUpperCase()}</span>
-                                                                )}
-                                                            </div>
-                                                            <div>
-                                                                <div className={`font-bold ${user?.id === entry.userId ? 'text-cyan-400' : 'text-white'}`}>
-                                                                    @{entry.username}
-                                                                </div>
-                                                                <div className="md:hidden text-xs text-slate-500 mt-1">
-                                                                    {getMemberSince(entry.joinedAt)}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right hidden md:table-cell">
-                                                        <div className="flex items-center justify-end gap-2 text-slate-400 text-sm font-medium bg-slate-800/30 py-1 px-3 rounded-full w-fit ml-auto">
-                                                            <Calendar className="w-3.5 h-3.5" />
-                                                            {getMemberSince(entry.joinedAt)}
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right">
-                                                        <div className="flex items-center justify-end gap-2 font-bold text-yellow-400">
-                                                            <Star className="w-4 h-4 fill-yellow-400" />
-                                                            {entry.net_value.toLocaleString()}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            ))
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
+                            {rows.length === 0 && <div className="px-4 py-10 text-center text-sm text-gray-500">No one called “{searchQuery}”.</div>}
+                            {rows.map((e, i) => {
+                                const mine = e.userId === user?.id;
+                                const metal = e.rank <= 3 ? PLACE_METAL[e.rank - 1][1] : undefined;
+                                return (
+                                    <div key={e.userId}
+                                        className={`rw-row grid grid-cols-[3.5rem_minmax(0,1fr)_7rem] md:grid-cols-[4rem_minmax(0,1fr)_7rem_minmax(0,14rem)] gap-x-4 items-center px-4 py-2.5 border-b last:border-b-0 border-gray-100 dark:border-gray-800/70 transition-colors ${mine ? 'bg-green-600/[0.07]' : 'hover:bg-gray-50 dark:hover:bg-gray-800/40'}`}
+                                        style={{ animationDelay: `${Math.min(i, 15) * 35}ms`, boxShadow: mine ? 'inset 2px 0 0 #16a34a' : undefined }}>
+                                        <span className="font-mono text-sm tabular-nums" style={{ color: metal }}>{metal ? '' : '#'}{e.rank}</span>
+                                        <span className="flex items-center gap-3 min-w-0">
+                                            <Avatar entry={e} size={30} ring={metal} />
+                                            <span className={`truncate text-sm ${mine ? 'text-green-700 dark:text-green-400 font-medium' : 'text-gray-900 dark:text-white'}`}>@{e.username}{mine && <span className="ml-1.5 font-mono text-xs text-gray-500">you</span>}</span>
+                                        </span>
+                                        <span className="hidden md:block font-mono text-xs text-gray-500">{memberSince(e.joinedAt)}</span>
+                                        <span className="flex items-center gap-3 justify-end md:justify-start">
+                                            <span className="hidden md:block flex-1 h-1 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                                                <span className="rw-fill block h-full rounded-full" style={{ width: `${(e.net_value / topValue) * 100}%`, background: metal ?? (mine ? '#16a34a' : '#71717a'), animationDelay: `${200 + Math.min(i, 15) * 35}ms` }} />
+                                            </span>
+                                            <span className="font-mono text-sm text-gray-900 dark:text-white tabular-nums w-16 text-right">{e.net_value.toLocaleString()}</span>
+                                        </span>
+                                    </div>
+                                );
+                            })}
                         </div>
                     </>
                 )}
