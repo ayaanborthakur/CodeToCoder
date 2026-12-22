@@ -2505,7 +2505,7 @@ const App: React.FC = () => {
 
                         <Route path="/grading" element={
                             user?.role === 'teacher'
-                                ? <GradingQueue classes={teacherData.classes} loaded={teacherData.loaded} />
+                                ? <GradingQueue classes={teacherData.classes} loaded={teacherData.loaded} onRefresh={teacherData.reload} refreshing={teacherData.refreshing} updatedAt={teacherData.updatedAt} failed={teacherData.failed} />
                                 : <Navigate to="/" replace />
                         } />
                         <Route path="/calendar" element={gate(

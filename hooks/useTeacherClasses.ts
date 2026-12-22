@@ -14,30 +14,56 @@ export interface TeacherClassData {
  */
 export const useTeacherClasses = (user: User | null) => {
     const [classes, setClasses] = useState<TeacherClassData[]>([]);
-    const [loaded, setLoaded] = useState(false);
+    // Which teacher the data is for. Before sign-in finishes there is no
+    // teacher yet, and an empty list then must not read as "nothing to grade".
+    const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
+    const [refreshing, setRefreshing] = useState(false);
+    const [updatedAt, setUpdatedAt] = useState<number | null>(null);
+    const [failed, setFailed] = useState(false);
     const teacherId = user?.role === 'teacher' ? user.id : null;
+    const loaded = loadedFor === teacherId && loadedFor !== undefined;
 
     const reload = useCallback(async () => {
-        if (!teacherId) { setClasses([]); setLoaded(true); return; }
+        if (!teacherId) { setClasses([]); setLoadedFor(null); return; }
+        setRefreshing(true);
         const [{ listTeacherClassrooms }, { listAssignmentsForClassroom }, { listSubmissionsForClassroom }] = await Promise.all([
             import('../services/classroomService'),
             import('../services/assignmentsService'),
             import('../services/submissionsService'),
         ]);
+        let anyFailed = false;
         try {
             const list = (await listTeacherClassrooms(teacherId)).filter(c => !c.archived);
             const data = await Promise.all(list.map(async classroom => ({
                 classroom,
-                assignments: await listAssignmentsForClassroom(classroom.classId).catch(() => [] as Assignment[]),
-                submissions: await listSubmissionsForClassroom(classroom.classId).catch(() => [] as Submission[]),
+                assignments: await listAssignmentsForClassroom(classroom.classId).catch(() => { anyFailed = true; return [] as Assignment[]; }),
+                submissions: await listSubmissionsForClassroom(classroom.classId).catch(() => { anyFailed = true; return [] as Submission[]; }),
             })));
             setClasses(data);
         } catch {
-            setClasses([]);
+            anyFailed = true;
+            // Keep what we had rather than blanking the queue on a network blip.
         } finally {
-            setLoaded(true);
+            setFailed(anyFailed);
+            setUpdatedAt(Date.now());
+            setLoadedFor(teacherId);
+            setRefreshing(false);
         }
     }, [teacherId]);
+
+    // Coming back to the tab picks up work handed in meanwhile.
+    useEffect(() => {
+        if (!teacherId) return;
+        let last = Date.now();
+        const onFocus = () => {
+            if (document.visibilityState !== 'visible' || Date.now() - last < 30_000) return;
+            last = Date.now();
+            reload();
+        };
+        window.addEventListener('focus', onFocus);
+        document.addEventListener('visibilitychange', onFocus);
+        return () => { window.removeEventListener('focus', onFocus); document.removeEventListener('visibilitychange', onFocus); };
+    }, [teacherId, reload]);
 
     useEffect(() => { reload(); }, [reload]);
 
@@ -55,5 +81,5 @@ export const useTeacherClasses = (user: User | null) => {
         return n + c.submissions.filter(s => s.status === 'submitted' && s.submittedAt > 0 && live.has(s.assignmentId)).length;
     }, 0);
 
-    return { classes, loaded, toGrade, reload };
+    return { classes, loaded, toGrade, reload, refreshing, updatedAt, failed };
 };
