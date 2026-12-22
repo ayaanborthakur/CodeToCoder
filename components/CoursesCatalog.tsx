@@ -58,10 +58,10 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ modules, complet
                             const prereq = COURSES.find(c => c.id === course.prerequisiteCourseId)?.title;
                             const ready = open && !course.comingSoon && progress.total > 0;
                             return (
-                                <tr key={course.id} className="border-t first:border-t-0 border-gray-100 dark:border-gray-800/80">
-                                    <td className="px-4 py-4 font-mono text-gray-400">{String(i + 1).padStart(2, '0')}</td>
+                                <tr key={course.id} className={`border-t first:border-t-0 border-gray-200 dark:border-gray-800 ${ready ? 'bg-gray-100 dark:bg-gray-800/70' : ''}`}>
+                                    <td className={`px-4 py-4 font-mono ${ready ? 'text-amber-600 dark:text-amber-500' : 'text-amber-600/50 dark:text-amber-500/40'}`}>{String(i + 1).padStart(2, '0')}</td>
                                     <td className="py-4 pr-4">
-                                        <span className={`font-medium ${open ? 'text-gray-900 dark:text-white' : 'text-gray-500'}`}>{course.title}</span>
+                                        <span className={`font-display text-[0.95rem] font-medium tracking-tight ${ready ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>{course.title}</span>
                                     </td>
                                     <td className="py-4 pr-4 text-gray-600 dark:text-gray-400 hidden md:table-cell">{course.description}</td>
                                     <td className="px-4 py-4">
@@ -70,7 +70,7 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ modules, complet
                                         ) : !unlocked ? (
                                             <span className="text-xs text-gray-500">Finish {prereq} first</span>
                                         ) : isTeacher ? (
-                                            <span className="font-mono text-xs text-gray-500">{moduleCount} modules · {progress.total} lessons</span>
+                                            <span className="font-mono text-xs text-gray-500 whitespace-nowrap">{moduleCount} modules · {progress.total} lessons</span>
                                         ) : (
                                             <span className="flex items-center gap-3">
                                                 <span className="flex-1 h-1 rounded-full bg-gray-200 dark:bg-gray-800">
