@@ -135,10 +135,6 @@ const App: React.FC = () => {
     const classAssignments = useClassAssignments(user);
     const teacherData = useTeacherClasses(user);
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
-    const [editorNavOpen, setEditorNavOpen] = useState(false);
-    const [navCollapsed, setNavCollapsed] = useState(() => {
-        try { return localStorage.getItem('code2coder_nav_collapsed') === 'true'; } catch { return false; }
-    });
     const { completedLessons, markLessonAsCompleted, markLessonAsIncomplete, isProgressLoaded, completedPracticeItems, markPracticeAsCompleted, achievements, newlyEarnedBadges, clearNewBadges } = useProgress();
     const { files: playgroundFiles, isLoaded: isPlaygroundLoaded, createFile, updateFile, deleteFile } = usePlaygroundFiles();
     const { customQuizzes, addCustomQuiz, isLoaded: isQuizzesLoaded } = useCustomQuizzes();
@@ -146,10 +142,10 @@ const App: React.FC = () => {
 
     const handleThemeChange = useCallback((newTheme: 'light' | 'dark') => {
         setTheme(newTheme);
-        try { localStorage.setItem('theme_picked', '1'); } catch { /* storage unavailable */ }
+        try { localStorage.setItem('theme_picked_v2', '1'); } catch { /* storage unavailable */ }
         if (user) {
             import('./services/userSettingsService').then(({ updateUserSettings }) => {
-                updateUserSettings(user.id, { theme: newTheme, themePicked: true });
+                updateUserSettings(user.id, { theme: newTheme, themePickedV2: true });
             });
         }
     }, [user, setTheme]);
@@ -1738,17 +1734,6 @@ const App: React.FC = () => {
     // Signed-in pages sit beside the sidebar; the landing page and signup
     // keep their own full-width layout.
     const useShell = !!user && currentView !== 'signup' && currentView !== 'mission';
-    const inEditor = (currentView === 'classroom' && !!currentLessonId)
-        || (currentView === 'practice' && !!activePracticeItem)
-        || (currentView === 'playground' && !!activePlaygroundFileId);
-    const sidebarCollapsed = inEditor ? !editorNavOpen : navCollapsed;
-    const toggleSidebar = () => {
-        if (inEditor) { setEditorNavOpen(v => !v); return; }
-        setNavCollapsed(v => {
-            try { localStorage.setItem('code2coder_nav_collapsed', String(!v)); } catch { /* preference only */ }
-            return !v;
-        });
-    };
     const studentTodo = classAssignments.assignments.filter(a => {
         const sub = classAssignments.submissions.get(a.id);
         const finished = a.kind === 'practice'
@@ -2346,9 +2331,10 @@ const App: React.FC = () => {
 
                 {useShell && <SearchPalette modules={modules} isTeacher={user?.role === 'teacher'} classes={teacherData.classes.map(c => c.classroom)} />}
                 <div className="flex-1 flex min-h-0">
-                {useShell && !inEditor && (
+                {useShell && (
                     <div className="hidden md:flex">
-                        <AppSidebar {...sidebarProps} collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} />
+                        {/* Always open, on every screen including lessons and the editor. */}
+                        <AppSidebar {...sidebarProps} collapsed={false} onToggleCollapsed={() => {}} hideCollapse />
                     </div>
                 )}
                 {useShell && mobileNavOpen && (

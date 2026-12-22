@@ -4,12 +4,12 @@ import { db } from './firebase';
 export interface UserSettings {
     theme: 'light' | 'dark';
     aiAssistanceLevel: number; // 0-10
-    /** Set once the person picks a theme themselves. */
-    themePicked?: boolean;
+    /** Set once the person picks a theme themselves, after dark became the default. */
+    themePickedV2?: boolean;
 }
 
 const DEFAULT_SETTINGS: UserSettings = {
-    theme: 'light',
+    theme: 'dark',
     aiAssistanceLevel: 7
 };
 
@@ -24,9 +24,9 @@ export const getUserSettings = async (userId: string): Promise<UserSettings> => 
         if (settingsSnap.exists()) {
             const data = settingsSnap.data();
             return {
-                // Picks saved before the light default (themeChosen) are ignored;
-                // only a theme picked since then overrides light.
-                theme: data.themePicked ? (data.theme || DEFAULT_SETTINGS.theme) : DEFAULT_SETTINGS.theme,
+                // Dark is the default. Older picks (themePicked) are ignored;
+                // only a theme picked since dark became the default counts.
+                theme: data.themePickedV2 ? (data.theme || DEFAULT_SETTINGS.theme) : DEFAULT_SETTINGS.theme,
                 aiAssistanceLevel: typeof data.aiAssistanceLevel === 'number'
                     ? Math.max(0, Math.min(10, data.aiAssistanceLevel))
                     : DEFAULT_SETTINGS.aiAssistanceLevel
@@ -83,9 +83,9 @@ export const subscribeToUserSettings = (
         if (snapshot.exists()) {
             const data = snapshot.data();
             const settings: UserSettings = {
-                // Picks saved before the light default (themeChosen) are ignored;
-                // only a theme picked since then overrides light.
-                theme: data.themePicked ? (data.theme || DEFAULT_SETTINGS.theme) : DEFAULT_SETTINGS.theme,
+                // Dark is the default. Older picks (themePicked) are ignored;
+                // only a theme picked since dark became the default counts.
+                theme: data.themePickedV2 ? (data.theme || DEFAULT_SETTINGS.theme) : DEFAULT_SETTINGS.theme,
                 aiAssistanceLevel: typeof data.aiAssistanceLevel === 'number'
                     ? Math.max(0, Math.min(10, data.aiAssistanceLevel))
                     : DEFAULT_SETTINGS.aiAssistanceLevel

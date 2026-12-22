@@ -5,11 +5,11 @@ type Theme = 'light' | 'dark';
 
 export const useTheme = (): [Theme, (theme: Theme) => void] => {
     const [theme, setTheme] = useState<Theme>(
-        // The saved theme only counts if the person picked it since the light
-        // default shipped (theme_picked); everyone else gets the dark Workbench look.
+        // Dark is the default. A saved theme only counts if the person picked it
+        // since dark became the default (theme_picked_v2).
         () => {
             try {
-                if (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem('theme_picked') === '1') {
+                if (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem('theme_picked_v2') === '1') {
                     return (window.localStorage.getItem('theme') as Theme) || 'dark';
                 }
             } catch (error) {

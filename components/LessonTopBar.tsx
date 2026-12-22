@@ -25,9 +25,7 @@ export const LessonTopBar: React.FC<{
 
     return (
         <header data-tour="lesson-bar" className="flex-shrink-0 flex flex-nowrap items-center gap-x-2 sm:gap-x-3 px-3 sm:px-4 h-12 min-w-0 overflow-hidden bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 text-sm">
-            <Link to="/dashboard" className="no-hover hidden sm:inline font-bold text-gray-900 dark:text-white mr-1">code2coder</Link>
-            <span className="hidden sm:inline text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>
-            <Link to={courseHref} className="no-hover flex-shrink-0 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white truncate max-w-[12rem]">
+                        <Link to={courseHref} className="no-hover flex-shrink-0 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white truncate max-w-[12rem]">
                 <span className="hidden sm:inline">{courseTitle}</span><span className="sm:hidden">Course</span>
             </Link>
             {module.title !== courseTitle && <span className="text-gray-300 dark:text-gray-700" aria-hidden="true">/</span>}

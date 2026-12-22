@@ -19,6 +19,8 @@ export interface SidebarProps {
     /** Icons only, to give a code editor more room. */
     collapsed: boolean;
     onToggleCollapsed: () => void;
+    /** No Collapse button: the sidebar stays open. */
+    hideCollapse?: boolean;
     /** Called after a link is followed (closes the phone drawer). */
     onNavigated?: () => void;
 }
@@ -37,7 +39,7 @@ const CLASS_SUBTABS: [string, string][] = [
  * sub-tabs underneath; the tab you're in stays open.
  */
 export const AppSidebar: React.FC<SidebarProps> = ({
-    theme, setTheme, starTargetRef, starBalance, todoCount, teacherClasses, toGradeCount, collapsed, onToggleCollapsed, onNavigated,
+    theme, setTheme, starTargetRef, starBalance, todoCount, teacherClasses, toGradeCount, collapsed, onToggleCollapsed, hideCollapse, onNavigated,
 }) => {
     const { user, logout } = useAuth();
     const { pathname, search } = useLocation();
@@ -262,6 +264,7 @@ export const AppSidebar: React.FC<SidebarProps> = ({
                     )}
                 </div>
 
+                {!hideCollapse && (
                 <button
                     onClick={onToggleCollapsed}
                     className="no-hover hidden md:block text-left rounded-md px-2.5 py-1.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
@@ -269,6 +272,7 @@ export const AppSidebar: React.FC<SidebarProps> = ({
                 >
                     Collapse
                 </button>
+                )}
             </div>
         </nav>
     );
